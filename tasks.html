@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <title>Tasks &amp; To-Do Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans:['"Inter"','system-ui','sans-serif'] }, colors:{ royal:{50:'#EFF6FF',100:'#DBEAFE',600:'#2563EB',700:'#1D4ED8',800:'#1E40AF',900:'#1E3A8A',950:'#172554'} } } }
+    };
+  </script>
+  <style>
+    body { background:#EFF6FF; color:#0F172A; font-family:'Inter',system-ui,sans-serif; margin:0; }
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .chevron { transition: transform .2s ease; }
+    .collapsed .chevron { transform: rotate(-90deg); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="w-full max-w-lg mx-auto flex-1 flex flex-col">
+    <header class="bg-gradient-to-br from-royal-950 via-royal-800 to-royal-600 text-white px-4 pt-4 pb-4 rounded-b-3xl shadow-lg">
+      <div class="flex items-center justify-between gap-2">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-royal-200">Tasks Ledger</span>
+            <button id="sync-btn" type="button" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15">
+              <svg id="sync-icon" class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Sync</span>
+            </button>
+            <a href="/habits.html" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-royal-100">Habits</a>
+            <a href="/due-calendar.html" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-royal-900">Due Cal</a>
+            <button id="config-btn" type="button" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10">⚙️</button>
+          </div>
+          <h1 id="today-heading" class="text-lg font-extrabold truncate">My Tasks</h1>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span id="open-pill" class="px-2 py-0.5 rounded-full bg-white/15 font-semibold">0 open</span>
+            <span id="sheet-link-wrap"></span>
+          </div>
+        </div>
+        <div class="w-14 h-14 rounded-2xl bg-white/15 flex flex-col items-center justify-center flex-shrink-0">
+          <span id="pct-label" class="text-base font-extrabold tabular-nums">0%</span>
+          <span class="text-[9px] uppercase text-royal-200">Done</span>
+        </div>
+      </div>
+      <form id="add-form" class="mt-3 pt-3 border-t border-white/15 flex items-center gap-1.5">
+        <input id="task-title" type="text" placeholder="Add a permanent task..." class="flex-1 min-w-0 rounded-xl bg-white/15 border border-white/25 px-3 py-2 text-xs text-white placeholder:text-royal-200"/>
+        <input id="task-date" type="date" class="rounded-xl bg-white/15 border border-white/25 px-2 py-2 text-[11px] text-white"/>
+        <button type="submit" class="px-3 py-2 rounded-xl bg-white text-royal-900 font-bold text-xs">Add</button>
+      </form>
+    </header>
+
+    <main class="flex-1 px-3 pt-3 pb-6 space-y-3">
+      <div id="buckets-wrap" class="space-y-3"></div>
+      <footer class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+        <span id="sync-status">Not synced</span>
+        <button id="clear-done" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-royal-200 text-royal-800 font-semibold">Clear Done</button>
+      </footer>
+    </main>
+  </div>
+
+  <div id="config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-royal-950/50 p-4">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full space-y-3 shadow-xl">
+      <h3 class="text-sm font-extrabold">Sync Settings</h3>
+      <input id="cfg-url" type="url" class="w-full rounded-xl border border-royal-200 px-3 py-2 text-xs"/>
+      <input id="cfg-key" type="text" class="w-full rounded-xl border border-royal-200 px-3 py-2 text-xs"/>
+      <div class="flex justify-end gap-2">
+        <button id="cfg-cancel" type="button" class="px-3 py-1.5 text-xs text-slate-600">Cancel</button>
+        <button id="cfg-save" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-royal-700 text-white">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CFG_KEY = 'royal_sync_config_v1';
+    const CACHE_KEY = 'royal_tasks_cache_v3';
+    let syncedTasks = [];
+    let userState = { manualTasks:[], completedIds:[], dismissedIds:[], bucketOverrides:{} };
+    let collapseState = { today:false, week:false, upcoming:false, open:false };
+    let todayKey = new Date().toISOString().slice(0,10);
+
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if (c) { syncedTasks = c.syncedTasks || []; userState = c.userState || userState; }
+    } catch {}
+
+    function getCfg() {
+      const q = new URLSearchParams(location.search);
+      if (q.get('api') && q.get('key')) return { url:q.get('api'), key:q.get('key') };
+      try { return JSON.parse(localStorage.getItem(CFG_KEY)) || { url:'', key:'' }; } catch { return { url:'', key:'' }; }
+    }
+    function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify({ syncedTasks, userState })); }
+
+    async function pullCloud() {
+      const cfg = getCfg();
+      if (!cfg.url || !cfg.key) return;
+      document.getElementById('sync-icon').classList.add('spin');
+      try {
+        const sep = cfg.url.includes('?') ? '&' : '?';
+        const res = await fetch(`${cfg.url}${sep}key=${encodeURIComponent(cfg.key)}`, { redirect:'follow' });
+        const data = await res.json();
+        if (data.todayKey) todayKey = data.todayKey;
+        syncedTasks = data.syncedTasks || [];
+        userState = data.userState || userState;
+        if (data.collapseState && data.collapseState.tasks) collapseState = { ...collapseState, ...data.collapseState.tasks };
+        if (data.sheetUrl) document.getElementById('sheet-link-wrap').innerHTML = `<a href="${data.sheetUrl}" target="_blank" class="px-2 py-0.5 rounded-full bg-white/15 underline">Sheet</a>`;
+        saveCache();
+        document.getElementById('sync-status').textContent = `Synced ${data.syncedAt}`;
+        render();
+      } catch { document.getElementById('sync-status').textContent = 'Sync error'; }
+      finally { document.getElementById('sync-icon').classList.remove('spin'); }
+    }
+
+    async function pushCloud() {
+      saveCache();
+      const cfg = getCfg();
+      if (!cfg.url || !cfg.key) return;
+      try {
+        await fetch(cfg.url, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ key:cfg.key, action:'saveTasks', userState }) });
+      } catch {}
+    }
+
+    async function pushCollapse() {
+      const cfg = getCfg();
+      if (!cfg.url || !cfg.key) return;
+      try {
+        await fetch(cfg.url, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ key:cfg.key, action:'saveCollapse', page:'tasks', collapse:collapseState }) });
+      } catch {}
+    }
+
+    function allItems() {
+      const dis = new Set(userState.dismissedIds || []);
+      const comp = new Set(userState.completedIds || []);
+      const manuals = (userState.manualTasks || []).filter((t) => !t.dismissed).map((t) => {
+        let bucket = t.bucket || 'open';
+        if (t.dueDate) {
+          const diff = Math.round((new Date(t.dueDate+'T00:00:00') - new Date(todayKey+'T00:00:00'))/86400000);
+          bucket = diff <= 0 ? 'today' : (diff <= 7 ? 'week' : 'upcoming');
+        }
+        return { ...t, bucket, source:'manual' };
+      });
+      const synced = syncedTasks.filter((t) => {
+        if (dis.has(t.id)) return false;
+        if (t.isRoutine && t.bucket !== 'today') return false;
+        return true;
+      }).map((t) => ({ ...t, completed: comp.has(t.id) }));
+      return [...manuals, ...synced];
+    }
+
+    function toggleItem(item) {
+      if (item.source === 'manual') {
+        const m = userState.manualTasks.find((x) => x.id === item.id);
+        if (m) m.completed = !m.completed;
+      } else {
+        const i = userState.completedIds.indexOf(item.id);
+        if (i >= 0) userState.completedIds.splice(i,1); else userState.completedIds.push(item.id);
+      }
+      render(); pushCloud();
+    }
+
+    function dismissItem(item) {
+      if (item.source === 'manual') {
+        userState.manualTasks = userState.manualTasks.filter((x) => x.id !== item.id);
+      } else {
+        const key = item.isRoutine ? `${item.baseId || item.id}:${todayKey}` : item.id;
+        if (!userState.dismissedIds.includes(key)) userState.dismissedIds.push(key);
+      }
+      render(); pushCloud();
+    }
+
+    function render() {
+      document.getElementById('today-heading').textContent = new Date(todayKey+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
+      const items = allItems();
+      const done = items.filter((i) => i.completed).length;
+      const pct = items.length ? Math.round((done/items.length)*100) : 0;
+      document.getElementById('open-pill').textContent = `${items.length - done} open`;
+      document.getElementById('pct-label').textContent = `${pct}%`;
+
+      const defs = [
+        { id:'today', title:"Today's Focus (incl. Routines)" },
+        { id:'week', title:'Due This Week' },
+        { id:'upcoming', title:'Upcoming Deadlines (2+ Wks)' },
+        { id:'open', title:'Open Tasks (No Deadline)' }
+      ];
+      const wrap = document.getElementById('buckets-wrap'); wrap.innerHTML = '';
+
+      defs.forEach((b) => {
+        const list = items.filter((i) => i.bucket === b.id);
+        const isCol = !!collapseState[b.id];
+        const sec = document.createElement('section');
+        sec.className = `bg-white rounded-2xl border border-royal-100 overflow-hidden shadow-sm ${isCol?'collapsed':''}`;
+        sec.innerHTML = `
+          <button type="button" class="w-full px-4 py-3 bg-royal-50/70 flex items-center justify-between text-left">
+            <span class="font-bold text-sm text-slate-900">${b.title}</span>
+            <span class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-royal-100 text-royal-800 tabular-nums">${list.filter(x=>x.completed).length}/${list.length}</span>
+              <svg class="chevron w-4 h-4 text-royal-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div class="${isCol?'hidden':''} divide-y divide-royal-50 px-3 py-1" data-list></div>`;
+        sec.querySelector('button').onclick = () => { collapseState[b.id] = !collapseState[b.id]; render(); pushCollapse(); };
+        const ul = sec.querySelector('[data-list]');
+        if (!list.length) ul.innerHTML = `<div class="py-3 text-center text-xs text-slate-400">All clear.</div>`;
+        list.forEach((it) => {
+          const row = document.createElement('div');
+          row.className = 'py-2 flex items-start justify-between gap-2';
+          row.innerHTML = `
+            <button type="button" class="flex items-start gap-2.5 text-left flex-1 min-w-0">
+              <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs ${it.completed?'bg-royal-700 border-royal-700 text-white':'border-royal-200'}">${it.completed?'✓':''}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium ${it.completed?'line-through text-slate-400':'text-slate-800'}">${it.title}</div>
+                <div class="text-[10px] text-slate-500">${it.source}${it.dueDate?' · due '+it.dueDate:''}${it.isRoutine?' · daily routine':''}</div>
+              </div>
+            </button>
+            <button type="button" class="text-slate-400 hover:text-rose-600 text-xs px-1.5">✕</button>`;
+          row.querySelector('button').onclick = () => toggleItem(it);
+          row.querySelectorAll('button')[1].onclick = () => dismissItem(it);
+          ul.appendChild(row);
+        });
+        wrap.appendChild(sec);
+      });
+    }
+
+    document.getElementById('add-form').onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value.trim();
+      const dueDate = document.getElementById('task-date').value;
+      if (!title) return;
+      userState.manualTasks.unshift({ id:'man_'+Date.now(), title, dueDate, bucket: dueDate ? 'today' : 'open', priority:'normal', completed:false });
+      document.getElementById('task-title').value = '';
+      render(); pushCloud();
+    };
+    document.getElementById('sync-btn').onclick = pullCloud;
+    document.getElementById('clear-done').onclick = () => {
+      userState.manualTasks = userState.manualTasks.filter((t) => !t.completed);
+      (userState.completedIds||[]).forEach((id) => { if (!userState.dismissedIds.includes(id)) userState.dismissedIds.push(id); });
+      userState.completedIds = [];
+      render(); pushCloud();
+    };
+
+    const cModal = document.getElementById('config-modal');
+    document.getElementById('config-btn').onclick = () => {
+      const cfg = getCfg();
+      document.getElementById('cfg-url').value = cfg.url || '';
+      document.getElementById('cfg-key').value = cfg.key || 'smuland2026';
+      cModal.classList.remove('hidden'); cModal.classList.add('flex');
+    };
+    document.getElementById('cfg-cancel').onclick = () => { cModal.classList.add('hidden'); cModal.classList.remove('flex'); };
+    document.getElementById('cfg-save').onclick = () => {
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url:document.getElementById('cfg-url').value.trim(), key:document.getElementById('cfg-key').value.trim() }));
+      cModal.classList.add('hidden'); cModal.classList.remove('flex');
+      pullCloud();
+    };
+
+    render();
+    pullCloud();
+  </script>
+</body>
+</html>

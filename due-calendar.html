@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <title>Due Calendar — What Is Owed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily:{sans:['"Inter"','system-ui','sans-serif']}, colors:{royal:{50:'#EFF6FF',100:'#DBEAFE',700:'#1D4ED8',800:'#1E40AF',900:'#1E3A8A',950:'#172554'}} } } };
+  </script>
+  <style>body{background:#EFF6FF;color:#0F172A;font-family:'Inter',system-ui,sans-serif;margin:0;}</style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="w-full max-w-lg mx-auto flex-1 flex flex-col">
+    <header class="bg-gradient-to-br from-royal-950 via-royal-800 to-royal-700 text-white px-4 pt-4 pb-4 rounded-b-3xl shadow-lg">
+      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-royal-200">Due-Only Calendar</span>
+        <a href="/habits.html" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15">Habits</a>
+        <a href="/tasks.html" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15">Tasks</a>
+      </div>
+      <h1 class="text-lg font-extrabold">What Is Owed By Day</h1>
+      <p class="text-[11px] text-royal-200">Excludes daily routines, kids' bedtimes, and informational calendar holds.</p>
+    </header>
+    <main id="calendar-grid" class="flex-1 px-3 pt-3 pb-6 space-y-2.5"></main>
+  </div>
+  <script>
+    const CFG_KEY = 'royal_sync_config_v1';
+    const CACHE_KEY = 'royal_tasks_cache_v3';
+    function getCfg() {
+      const q = new URLSearchParams(location.search);
+      if (q.get('api') && q.get('key')) return { url:q.get('api'), key:q.get('key') };
+      try { return JSON.parse(localStorage.getItem(CFG_KEY)) || { url:'', key:'' }; } catch { return { url:'', key:'' }; }
+    }
+    async function load() {
+      let payload = null;
+      try { payload = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch {}
+      const cfg = getCfg();
+      if (cfg.url && cfg.key) {
+        try {
+          const sep = cfg.url.includes('?') ? '&' : '?';
+          const res = await fetch(`${cfg.url}${sep}key=${encodeURIComponent(cfg.key)}`, { redirect:'follow' });
+          payload = await res.json();
+        } catch {}
+      }
+      const today = new Date();
+      const days = [];
+      for (let i=0;i<21;i++) {
+        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i);
+        days.push(dt.toISOString().slice(0,10));
+      }
+      const manuals = (payload?.userState?.manualTasks || []).filter((t) => !t.completed && t.dueDate);
+      const synced = (payload?.syncedTasks || []).filter((t) => !t.isRoutine && t.dueDate);
+      const dueAll = [...manuals, ...synced];
+
+      const grid = document.getElementById('calendar-grid'); grid.innerHTML = '';
+      days.forEach((dk) => {
+        const matching = dueAll.filter((t) => t.dueDate === dk);
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-royal-100 p-3 shadow-sm';
+        const label = new Date(dk+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+        card.innerHTML = `<div class="flex items-center justify-between mb-1"><span class="text-xs font-extrabold text-royal-900">${label}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${matching.length?'bg-royal-700 text-white':'bg-slate-100 text-slate-400'}">${matching.length} due</span></div>`;
+        if (!matching.length) {
+          card.innerHTML += `<div class="text-[11px] text-slate-400">Nothing owed.</div>`;
+        } else {
+          const ul = document.createElement('ul'); ul.className = 'space-y-1';
+          matching.forEach((m) => { const li = document.createElement('li'); li.className='text-xs font-medium text-slate-800'; li.textContent = `• ${m.title}`; ul.appendChild(li); });
+          card.appendChild(ul);
+        }
+        grid.appendChild(card);
+      });
+    }
+    load();
+  </script>
+</body>
+</html>
