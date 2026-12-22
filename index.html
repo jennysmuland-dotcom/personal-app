@@ -21,9 +21,10 @@
       --royal-600: #2563eb;
       --royal-100: #dbeafe;
       --ok: #0f766e;
+      --warn: #b45309;
       --border: #cbd5e1;
       --radius: 18px;
-      --tap: 54px;
+      --tap: 52px;
     }
 
     * { box-sizing: border-box; }
@@ -35,7 +36,7 @@
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 55%, #e2e8f0 100%);
       color: var(--ink);
-      font-size: clamp(16px, 1.1vw, 19px);
+      font-size: clamp(16px, 1.05vw, 18.5px);
       line-height: 1.45;
     }
 
@@ -61,14 +62,39 @@
     .tabs, .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn {
-      min-height: var(--tap); padding: 0 16px; border-radius: 999px;
+      min-height: var(--tap); padding: 0 15px; border-radius: 999px;
       border: 1.5px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.14);
-      color: #fff; font-weight: 700; font-size: 0.93rem; cursor: pointer;
+      color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer;
     }
     .btn[aria-selected="true"] { background: #fff; color: var(--royal-900); border-color: #fff; }
     .btn.light { background: var(--surface-soft); color: var(--ink); border-color: var(--border); }
     .btn.primary { background: var(--royal-700); color: #fff; border-color: var(--royal-700); }
-    .btn.danger { background: #fff1f2; color: #9f1239; border-color: #fecdd3; min-height: 42px; padding: 0 12px; font-size: 0.85rem; }
+    .btn.danger { background: #fff1f2; color: #9f1239; border-color: #fecdd3; min-height: 40px; padding: 0 12px; font-size: 0.85rem; }
+
+    .yn-group { display: inline-flex; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
+    .yn-btn {
+      border: 0; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.82rem;
+      padding: 6px 11px; min-height: 34px; cursor: pointer;
+    }
+    .yn-btn.active-y { background: var(--royal-700); color: #fff; }
+    .yn-btn.active-n { background: #e2e8f0; color: var(--ink); }
+
+    .day-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; border-radius: 16px; border: 1.5px solid var(--royal-100); background: #fff; margin: 14px 0 12px;
+    }
+    .day-banner.off-today { border-color: #f59e0b; background: #fffbeb; }
+
+    .badge-today {
+      display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      background: #dcfce7; color: #166534;
+    }
+    .badge-other {
+      display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      background: #fef3c7; color: var(--warn);
+    }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
     .card {
@@ -108,9 +134,10 @@
     .calendar-wrap { display: flex; flex-direction: column; gap: 12px; }
     @media (min-width: 768px) {
       .calendar-wrap { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
-      .day-col { min-width: 245px; flex: 0 0 245px; }
+      .day-col { min-width: 265px; flex: 0 0 265px; }
     }
     .day-col { background: var(--surface-soft); border: 1px solid var(--royal-100); border-radius: 16px; padding: 14px; }
+    .day-col.office-active { border-color: var(--royal-600); background: #eff6ff; }
 
     .celestial-hero {
       background: radial-gradient(circle at 80% 20%, #3b82f6 0%, #1e3a8a 48%, #0f172a 100%);
@@ -195,12 +222,18 @@
         </div>
       </div>
 
-      <div class="controls" style="margin:14px 0 12px;">
-        <button class="btn light" id="prevDay" type="button">Prev Day</button>
-        <strong id="dayLabel">2026-12-22</strong>
-        <button class="btn light" id="nextDay" type="button">Next Day</button>
-        <button class="btn light" id="hideDoneToggle" type="button">Completed sections: Hidden</button>
-        <button class="btn primary" id="saveHabitsBtn" type="button">Save Habits</button>
+      <div id="dayBanner" class="day-banner">
+        <div class="controls">
+          <button class="btn light" id="prevDay" type="button">Prev Day</button>
+          <span id="dayPositionBadge" class="badge-today">TODAY</span>
+          <strong id="dayLabel">2026-12-22</strong>
+          <button class="btn light" id="nextDay" type="button">Next Day</button>
+          <button class="btn primary hidden" id="jumpTodayBtn" type="button" style="min-height:42px;">Back to Today</button>
+        </div>
+        <div class="controls">
+          <button class="btn light" id="hideDoneToggle" type="button">Completed sections: Hidden</button>
+          <button class="btn primary" id="saveHabitsBtn" type="button">Save Habits</button>
+        </div>
       </div>
 
       <div id="sectionsWrap"></div>
@@ -211,7 +244,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
             <h2 style="margin:0;">Calendar, Priority Inbox &amp; LinkedIn</h2>
-            <div style="color:var(--muted);">No synthetic classes. Shows real synced events, LinkedIn, and personal/time-bound emails; hides promos &amp; newsletters by default.</div>
+            <div style="color:var(--muted);">Shows real synced events with times, LinkedIn, and personal/time-bound emails; hides promos &amp; newsletters by default.</div>
           </div>
           <button class="btn light" id="noiseToggle" type="button">Promos/Newsletters: Hidden</button>
         </div>
@@ -228,7 +261,13 @@
               Home: <strong>12201 Galesville Dr, Gaithersburg</strong> &rarr; Office: <strong>9737 Washingtonian Blvd, Gaithersburg</strong>
             </div>
           </div>
-          <button class="btn light" id="restoreClearedBtn" type="button" style="min-height:42px;">Restore Cleared</button>
+          <div class="controls">
+            <label style="display:flex;align-items:center;gap:6px;min-height:auto;font-size:0.88rem;">
+              Target Arrival
+              <input id="targetArrival" type="time" value="09:00" style="width:130px;min-height:42px;padding:6px 10px;" />
+            </label>
+            <button class="btn light" id="restoreClearedBtn" type="button" style="min-height:42px;">Restore Cleared</button>
+          </div>
         </div>
         <div id="calendarWrap" class="calendar-wrap"></div>
       </div>
@@ -317,7 +356,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v7";
+    const STORAGE_KEY = "jenny_hub_v8";
     const STEP_GOAL = 11000;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const HAS_GAS_BRIDGE = typeof google !== "undefined" && google.script && google.script.run;
@@ -353,6 +392,7 @@
       hideCompleted: true,
       showNoise: false,
       todayKey: "2026-12-22",
+      targetArrival: "09:00",
       execUrl: DEFAULT_EXEC_URL,
       syncKey: "smuland2026",
       allowanceEnabled: false,
@@ -384,6 +424,26 @@
     function fmtSec(s) {
       const v = Math.max(0, Number(s || 0));
       return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
+    }
+
+    function formatTaskTime(t) {
+      if (t.timeLabel) return t.timeLabel;
+      const raw = t.startTime || t.dueTime || t.sortTime;
+      if (!raw) return "";
+      const dt = new Date(raw);
+      if (isNaN(dt.getTime())) return "";
+      return dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function subtractMinutesFromHHMM(hhmm, minsToSubtract) {
+      const parts = String(hhmm || "09:00").split(":").map(Number);
+      const baseMins = (parts[0] || 9) * 60 + (parts[1] || 0);
+      const total = (((baseMins - Number(minsToSubtract || 0)) % 1440) + 1440) % 1440;
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      const suffix = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 || 12;
+      return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
     }
 
     function toggleHabitTimer(goalId, defaultSec) {
@@ -472,12 +532,24 @@
         b.setAttribute("aria-selected", active ? "true" : "false");
         document.getElementById("tab-" + b.dataset.tab).classList.toggle("hidden", !active);
       });
+
       const dk = activeKey();
+      const isToday = state.dayOffset === 0;
+      const banner = document.getElementById("dayBanner");
+      const posBadge = document.getElementById("dayPositionBadge");
+      const jumpBtn = document.getElementById("jumpTodayBtn");
+      banner.classList.toggle("off-today", !isToday);
+      posBadge.className = isToday ? "badge-today" : "badge-other";
+      posBadge.textContent = isToday ? "TODAY" : (state.dayOffset < 0 ? `${Math.abs(state.dayOffset)}d AGO` : `+${state.dayOffset}d AHEAD`);
+      jumpBtn.classList.toggle("hidden", isToday);
       document.getElementById("dayLabel").textContent = dk;
+
       document.getElementById("hideDoneToggle").textContent = `Completed sections: ${state.hideCompleted ? "Hidden" : "Shown"}`;
       document.getElementById("noiseToggle").textContent = `Promos/Newsletters: ${state.showNoise ? "Shown" : "Hidden"}`;
       document.getElementById("contextMoon").textContent = `${state.context.moonName || "Lunar"} • ${state.context.illumination ?? "--"}%`;
       document.getElementById("lunarSummary").textContent = state.context.note || "Steady pacing; honor high-weight anchors first.";
+      document.getElementById("targetArrival").value = state.targetArrival || "09:00";
+
       const steps = Number(state.stepsByDay[dk] || 0);
       document.getElementById("stepsDisplay").textContent = `${steps.toLocaleString()} / ${STEP_GOAL.toLocaleString()}`;
       document.getElementById("stepsBar").style.width = `${Math.min(100, (steps / STEP_GOAL) * 100)}%`;
@@ -538,7 +610,9 @@
       document.getElementById("tasksWrap").innerHTML = visibleTasks.length
         ? visibleTasks.map((t) => {
             const done = state.completedTaskIds.includes(t.id);
-            return `<div class="row ${done ? "done" : ""}"><div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;" onclick="toggleTaskDone('${t.id}')"><input class="check" type="checkbox" ${done ? "checked" : ""} /><div style="min-width:0;"><div class="title-text" style="font-weight:700;">${t.title}</div><div style="font-size:0.88rem;color:var(--muted);">${t.dueLabel || ""} &bull; ${t.source || "task"}</div></div></div><button class="btn danger" type="button" onclick="clearTask('${t.id}')">Clear</button></div>`;
+            const tm = formatTaskTime(t);
+            const meta = [t.dueLabel, tm, t.source || "task"].filter(Boolean).join(" • ");
+            return `<div class="row ${done ? "done" : ""}"><div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;" onclick="toggleTaskDone('${t.id}')"><input class="check" type="checkbox" ${done ? "checked" : ""} /><div style="min-width:0;"><div class="title-text" style="font-weight:700;">${t.title}</div><div style="font-size:0.88rem;color:var(--muted);">${meta}</div></div></div><button class="btn danger" type="button" onclick="clearTask('${t.id}')">Clear</button></div>`;
           }).join("")
         : `<div style="color:var(--muted);">No synced tasks yet. Tap Sync to pull your live Calendar, LinkedIn, and priority inbox.</div>`;
 
@@ -548,13 +622,38 @@
         const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() + i);
         const dayKey = d.toISOString().slice(0, 10);
         const label = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-        const cfg = state.dayCommute[dayKey] || { office: false, prepMin: 30, driveMin: 35 };
+        const cfg = state.dayCommute[dayKey] || { office: "N", prepMin: 30, driveMin: 35 };
+        const isOffice = cfg.office === "Y";
+        const totalBuffer = isOffice ? (Number(cfg.prepMin || 0) + Number(cfg.driveMin || 0)) : 0;
+        const leaveBy = isOffice ? subtractMinutesFromHHMM(state.targetArrival, totalBuffer) : "";
         const dayEvents = state.syncedTasks.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dayKey);
-        const col = document.createElement("div"); col.className = "day-col";
-        col.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;"><strong>${label}</strong><button class="btn light" type="button" style="min-height:34px;padding:0 10px;font-size:0.78rem;" data-office="${dayKey}">${cfg.office ? "Office ✓" : "Office?"}</button></div><div class="grid-2" style="gap:8px;margin:0 0 10px;"><label style="font-size:0.78rem;">Prep (m)<input type="number" min="0" value="${cfg.prepMin}" data-prep="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label><label style="font-size:0.78rem;">Drive (m)<input type="number" min="0" value="${cfg.driveMin}" data-drive="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label></div>${dayEvents.length ? dayEvents.map((ev) => { const done = state.completedTaskIds.includes(ev.id); return `<div class="row ${done ? "done" : ""}" style="padding:10px;min-height:auto;margin-bottom:8px;"><div style="flex:1;min-width:0;" onclick="toggleTaskDone('${ev.id}')"><div class="title-text" style="font-size:0.88rem;font-weight:700;">${ev.title}</div></div><button class="btn danger" type="button" style="min-height:32px;padding:0 8px;" onclick="clearTask('${ev.id}')">×</button></div>`; }).join("") : `<div style="font-size:0.85rem;color:var(--muted);">No events on this day</div>`}`;
-        col.querySelector(`[data-office="${dayKey}"]`).addEventListener("click", () => { cfg.office = !cfg.office; state.dayCommute[dayKey] = cfg; saveLocal(); render(); });
-        col.querySelector(`[data-prep="${dayKey}"]`).addEventListener("change", (e) => { cfg.prepMin = Math.max(0, Number(e.target.value || 0)); state.dayCommute[dayKey] = cfg; saveLocal(); });
-        col.querySelector(`[data-drive="${dayKey}"]`).addEventListener("change", (e) => { cfg.driveMin = Math.max(0, Number(e.target.value || 0)); state.dayCommute[dayKey] = cfg; saveLocal(); });
+
+        const col = document.createElement("div");
+        col.className = `day-col ${isOffice ? "office-active" : ""}`;
+        col.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+            <strong>${label}</strong>
+            <div class="yn-group" role="group" aria-label="Office ${label}">
+              <button type="button" class="yn-btn ${isOffice ? "active-y" : ""}" data-yn="${dayKey}:Y">Y</button>
+              <button type="button" class="yn-btn ${!isOffice ? "active-n" : ""}" data-yn="${dayKey}:N">N</button>
+            </div>
+          </div>
+          <div class="grid-2" style="gap:8px;margin:0 0 8px;">
+            <label style="font-size:0.78rem;">Prep (m)<input type="number" min="0" value="${cfg.prepMin}" data-prep="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label>
+            <label style="font-size:0.78rem;">Drive (m)<input type="number" min="0" value="${cfg.driveMin}" data-drive="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label>
+          </div>
+          ${isOffice ? `<div class="pill" style="margin-bottom:10px;">Buffer ${totalBuffer}m • Leave ~${leaveBy}</div>` : `<div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Office: N (no commute buffer)</div>`}
+          ${dayEvents.length ? dayEvents.map((ev) => {
+            const done = state.completedTaskIds.includes(ev.id);
+            const tm = formatTaskTime(ev);
+            return `<div class="row ${done ? "done" : ""}" style="padding:10px;min-height:auto;margin-bottom:8px;"><div style="flex:1;min-width:0;" onclick="toggleTaskDone('${ev.id}')"><div class="title-text" style="font-size:0.88rem;font-weight:700;">${ev.title}</div>${tm ? `<div style="font-size:0.78rem;color:var(--muted);">${tm}</div>` : ""}</div><button class="btn danger" type="button" style="min-height:32px;padding:0 8px;" onclick="clearTask('${ev.id}')">×</button></div>`;
+          }).join("") : `<div style="font-size:0.85rem;color:var(--muted);">No timed events</div>`}
+        `;
+
+        col.querySelector(`[data-yn="${dayKey}:Y"]`).addEventListener("click", () => { cfg.office = "Y"; state.dayCommute[dayKey] = cfg; saveLocal(); render(); });
+        col.querySelector(`[data-yn="${dayKey}:N"]`).addEventListener("click", () => { cfg.office = "N"; state.dayCommute[dayKey] = cfg; saveLocal(); render(); });
+        col.querySelector(`[data-prep="${dayKey}"]`).addEventListener("change", (e) => { cfg.prepMin = Math.max(0, Number(e.target.value || 0)); state.dayCommute[dayKey] = cfg; saveLocal(); render(); });
+        col.querySelector(`[data-drive="${dayKey}"]`).addEventListener("change", (e) => { cfg.driveMin = Math.max(0, Number(e.target.value || 0)); state.dayCommute[dayKey] = cfg; saveLocal(); render(); });
         calWrap.appendChild(col);
       }
 
@@ -604,10 +703,16 @@
     document.getElementById("lunarToggle").addEventListener("click", () => document.getElementById("lunarPanel").classList.toggle("hidden"));
     document.getElementById("prevDay").addEventListener("click", () => { state.dayOffset -= 1; render(); });
     document.getElementById("nextDay").addEventListener("click", () => { state.dayOffset += 1; render(); });
+    document.getElementById("jumpTodayBtn").addEventListener("click", () => { state.dayOffset = 0; render(); });
     document.getElementById("hideDoneToggle").addEventListener("click", () => { state.hideCompleted = !state.hideCompleted; render(); });
     document.getElementById("noiseToggle").addEventListener("click", () => { state.showNoise = !state.showNoise; render(); });
     document.getElementById("syncBtn").addEventListener("click", pullCloud);
     document.getElementById("restoreClearedBtn").addEventListener("click", () => { state.clearedTaskIds = []; saveLocal(); render(); });
+
+    document.getElementById("targetArrival").addEventListener("change", (e) => {
+      state.targetArrival = e.target.value || "09:00";
+      saveLocal(); render();
+    });
 
     document.getElementById("saveCfgBtn").addEventListener("click", () => {
       state.execUrl = document.getElementById("execUrl").value.trim() || DEFAULT_EXEC_URL;
