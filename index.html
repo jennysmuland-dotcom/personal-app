@@ -356,7 +356,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v8";
+    const STORAGE_KEY = "jenny_hub_v9";
     const STEP_GOAL = 11000;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const HAS_GAS_BRIDGE = typeof google !== "undefined" && google.script && google.script.run;
@@ -415,12 +415,22 @@
     } catch (_) {}
 
     const activeTimers = {};
+    let syncInFlight = false;
+    let hasUnsyncedChanges = false;
+
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function markDirty(label = "Unsaved changes (local)") {
+      hasUnsyncedChanges = true;
+      saveLocal();
+      document.getElementById("status").textContent = label;
+    }
+
     function activeKey() {
       const d = new Date(state.todayKey + "T12:00:00");
       d.setDate(d.getDate() + state.dayOffset);
       return d.toISOString().slice(0, 10);
     }
+
     function fmtSec(s) {
       const v = Math.max(0, Number(s || 0));
       return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
@@ -458,7 +468,7 @@
         if (cur <= 1) {
           clearInterval(activeTimers[key]); delete activeTimers[key];
           state.habitDays[dk].timers[goalId] = 0; state.habitDays[dk].checked[goalId] = true;
-          saveLocal(); render(); return;
+          markDirty("Timer complete — save habits"); render(); return;
         }
         state.habitDays[dk].timers[goalId] = cur - 1; render();
       }, 1000);
@@ -474,14 +484,28 @@
     function toggleTaskDone(id) {
       const i = state.completedTaskIds.indexOf(id);
       if (i >= 0) state.completedTaskIds.splice(i, 1); else state.completedTaskIds.push(id);
-      saveLocal(); render();
+      markDirty("Saving task state..."); render();
       postAction("saveTasks", { userState: { manualTasks: [], completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds, bucketOverrides: {} } });
     }
 
     function clearTask(id) {
       if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id);
-      saveLocal(); render();
+      markDirty("Saving cleared item..."); render();
       postAction("saveTasks", { userState: { manualTasks: [], completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds, bucketOverrides: {} } });
+    }
+
+    function mergeHabitDays(cloudDays, localDays) {
+      const out = Object.assign({}, cloudDays || {});
+      Object.keys(localDays || {}).forEach((dk) => {
+        const c = out[dk] || { checked: {}, reps: {}, timers: {} };
+        const l = localDays[dk] || { checked: {}, reps: {}, timers: {} };
+        out[dk] = {
+          checked: Object.assign({}, c.checked || {}, l.checked || {}),
+          reps: Object.assign({}, c.reps || {}, l.reps || {}),
+          timers: Object.assign({}, c.timers || {}, l.timers || {})
+        };
+      });
+      return out;
     }
 
     function renderSyncResult(data, fallbackAction) {
@@ -512,17 +536,21 @@
       if (data.todayKey) state.todayKey = data.todayKey;
       if (data.context) state.context = data.context;
       if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
-      if (data.habitDays) state.habitDays = Object.assign({}, state.habitDays, data.habitDays);
+      if (data.habitDays) {
+        state.habitDays = hasUnsyncedChanges ? mergeHabitDays(data.habitDays, state.habitDays) : Object.assign({}, data.habitDays);
+      }
       if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks;
-      if (data.journal) state.journal = Object.assign({}, state.journal, data.journal);
+      if (data.journal) state.journal = Object.assign({}, data.journal, state.journal);
       if (data.cycle) state.cycle = Object.assign({}, state.cycle, data.cycle);
-      if (typeof data.stepsToday === "number") state.stepsByDay[state.todayKey] = data.stepsToday;
+      if (typeof data.stepsToday === "number" && !hasUnsyncedChanges) {
+        state.stepsByDay[state.todayKey] = data.stepsToday;
+      }
       if (data.userState) {
-        state.completedTaskIds = Array.from(new Set(data.userState.completedIds || state.completedTaskIds));
-        state.clearedTaskIds = Array.from(new Set(data.userState.dismissedIds || state.clearedTaskIds));
+        state.completedTaskIds = Array.from(new Set([...(data.userState.completedIds || []), ...state.completedTaskIds]));
+        state.clearedTaskIds = Array.from(new Set([...(data.userState.dismissedIds || []), ...state.clearedTaskIds]));
       }
       saveLocal(); render();
-      document.getElementById("status").textContent = `Synced ${data.syncedAt || ""}`;
+      document.getElementById("status").textContent = hasUnsyncedChanges ? `Pulled ${data.syncedAt || ""} • Pending push` : `Synced ${data.syncedAt || ""}`;
       renderSyncResult(data, "sync");
     }
 
@@ -585,7 +613,7 @@
               const v = b.dataset.rep;
               day.reps[g.id] = v === "reset" ? 0 : Math.max(0, Math.min(target, reps + Number(v)));
               day.checked[g.id] = day.reps[g.id] >= target;
-              saveLocal(); render();
+              markDirty("Habit edit pending save..."); render();
             }));
             card.appendChild(box);
           } else {
@@ -594,7 +622,7 @@
             row.className = `row ${isChecked ? "done" : ""}`;
             const timerHtml = g.timerSeconds ? `<span class="timer-chip" data-timer="${g.id}">${fmtSec(day.timers[g.id] ?? g.timerSeconds)} ${activeTimers[`${dk}:${g.id}`] ? "Pause" : "Start"}</span>` : "";
             row.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex:1;" data-toggle="${g.id}"><input class="check" type="checkbox" ${isChecked ? "checked" : ""} /><span class="title-text">${g.label} <strong>(+${g.points || 0} pts)</strong></span></div>${timerHtml}`;
-            row.querySelector(`[data-toggle="${g.id}"]`).addEventListener("click", () => { day.checked[g.id] = !day.checked[g.id]; saveLocal(); render(); });
+            row.querySelector(`[data-toggle="${g.id}"]`).addEventListener("click", () => { day.checked[g.id] = !day.checked[g.id]; markDirty("Habit edit pending save..."); render(); });
             const tChip = row.querySelector(`[data-timer="${g.id}"]`);
             if (tChip) tChip.addEventListener("click", () => toggleHabitTimer(g.id, g.timerSeconds));
             card.appendChild(row);
@@ -668,27 +696,68 @@
     }
 
     async function pullCloud() {
+      if (syncInFlight) return;
+      syncInFlight = true;
+      document.getElementById("status").textContent = "Syncing...";
+
       if (HAS_GAS_BRIDGE) {
-        google.script.run.withSuccessHandler((d) => { try { applyCloudData(d); } catch (e) { renderSyncResult({ ok: false, error: e.message }, "sync"); } })
-          .withFailureHandler((e) => renderSyncResult({ ok: false, error: (e && e.message) || "Apps Script error" }, "sync")).getSyncedData();
+        google.script.run
+          .withSuccessHandler((d) => {
+            syncInFlight = false;
+            try { applyCloudData(d); } catch (e) { renderSyncResult({ ok: false, error: e.message }, "sync"); }
+          })
+          .withFailureHandler((e) => {
+            syncInFlight = false;
+            renderSyncResult({ ok: false, error: (e && e.message) || "Apps Script error" }, "sync");
+          })
+          .getSyncedData();
         return;
       }
-      try { const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}`, { cache: "no-store" }); applyCloudData(await res.json()); }
-      catch (err) { document.getElementById("status").textContent = `Sync error: ${err.message}`; renderSyncResult({ ok: false, error: err.message }, "sync"); }
+
+      try {
+        const url = `${state.execUrl}?key=${encodeURIComponent(state.syncKey)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store", redirect: "follow" });
+        const text = await res.text();
+        applyCloudData(JSON.parse(text));
+      } catch (err) {
+        document.getElementById("status").textContent = `Sync error: ${err.message}`;
+        renderSyncResult({ ok: false, error: err.message }, "sync");
+      } finally {
+        syncInFlight = false;
+      }
     }
 
     async function postAction(action, extra) {
       if (HAS_GAS_BRIDGE && action === "saveHabits") {
-        google.script.run.withSuccessHandler(() => renderSyncResult({ ok: true, action }, action))
-          .withFailureHandler((e) => renderSyncResult({ ok: false, action, error: e.message }, action)).saveHabitDays(state.habitDays);
+        google.script.run
+          .withSuccessHandler(() => {
+            hasUnsyncedChanges = false;
+            renderSyncResult({ ok: true, action }, action);
+          })
+          .withFailureHandler((e) => renderSyncResult({ ok: false, action, error: e.message }, action))
+          .saveHabitDays(state.habitDays);
         return;
       }
+
       try {
-        const res = await fetch(state.execUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ key: state.syncKey, action }, extra || {})) });
-        const out = await res.json();
-        document.getElementById("status").textContent = `Saved ${action}`;
+        const res = await fetch(state.execUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({ key: state.syncKey, action }, extra || {}))
+        });
+        const text = await res.text();
+        let out = {};
+        try { out = JSON.parse(text); } catch (_) { throw new Error("Non-JSON response from Apps Script"); }
+        if (!out.ok) throw new Error(out.error || "save_failed");
+
+        hasUnsyncedChanges = false;
+        document.getElementById("status").textContent = `Synced ${action}`;
         renderSyncResult(Object.assign({ action }, out), action);
-      } catch (err) { renderSyncResult({ ok: false, action, error: err.message }, action); }
+      } catch (err) {
+        document.getElementById("status").textContent = `Save queued locally (${err.message})`;
+        renderSyncResult({ ok: false, action, error: err.message }, action);
+      }
     }
 
     document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
@@ -707,7 +776,7 @@
     document.getElementById("hideDoneToggle").addEventListener("click", () => { state.hideCompleted = !state.hideCompleted; render(); });
     document.getElementById("noiseToggle").addEventListener("click", () => { state.showNoise = !state.showNoise; render(); });
     document.getElementById("syncBtn").addEventListener("click", pullCloud);
-    document.getElementById("restoreClearedBtn").addEventListener("click", () => { state.clearedTaskIds = []; saveLocal(); render(); });
+    document.getElementById("restoreClearedBtn").addEventListener("click", () => { state.clearedTaskIds = []; markDirty("Restored cleared items"); render(); });
 
     document.getElementById("targetArrival").addEventListener("change", (e) => {
       state.targetArrival = e.target.value || "09:00";
@@ -720,24 +789,34 @@
       state.allowanceEnabled = document.getElementById("allowanceEnabled").checked;
       saveLocal(); render(); pullCloud();
     });
-    document.getElementById("saveHabitsBtn").addEventListener("click", () => { saveLocal(); postAction("saveHabits", { habitDays: state.habitDays }); });
+
+    document.getElementById("saveHabitsBtn").addEventListener("click", () => {
+      saveLocal();
+      postAction("saveHabits", { habitDays: state.habitDays });
+    });
+
     document.getElementById("logStepsBtn").addEventListener("click", () => {
       const dk = activeKey(), steps = Math.max(0, Number(document.getElementById("stepsInput").value || 0));
-      state.stepsByDay[dk] = steps; saveLocal(); render();
+      state.stepsByDay[dk] = steps;
+      markDirty("Saving step total..."); render();
       postAction("healthLog", { payload: { dateKey: dk, steps, goal: STEP_GOAL, mode: "replace", source: "pwa_manual" } });
     });
+
     document.getElementById("saveCycleBtn").addEventListener("click", () => {
       const dk = activeKey();
       state.cycle[dk] = { day: document.getElementById("cycleDay").value, energy: document.getElementById("cycleEnergy").value, mood: document.getElementById("cycleMood").value };
-      saveLocal();
+      markDirty("Saving cycle check-in..."); render();
       postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: state.cycle[dk].day, energy: state.cycle[dk].energy, mood: state.cycle[dk].mood, entry: { text: state.journal[dk] || "", cycle: state.cycle[dk] } } });
     });
+
     document.getElementById("saveJournalBtn").addEventListener("click", () => {
       const dk = activeKey();
-      state.journal[dk] = document.getElementById("journalBody").value; saveLocal();
+      state.journal[dk] = document.getElementById("journalBody").value;
+      markDirty("Saving journal entry..."); render();
       const cyc = state.cycle[dk] || {};
       postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: cyc.day || "", energy: cyc.energy || "", mood: cyc.mood || "", entry: { text: state.journal[dk], cycle: cyc } } });
     });
+
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `jenny-hub-${activeKey()}.json`; a.click();
