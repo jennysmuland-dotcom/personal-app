@@ -91,7 +91,6 @@
 
     <div id="reactionBar" class="reaction-bar hidden" role="status"></div>
 
-    <!-- HABITS -->
     <main id="tab-habits" style="margin-top:14px;">
       <section class="report-strip">
         <div class="report-tile">
@@ -134,16 +133,15 @@
       <div class="card" id="dayBreakdownCard"><strong>Day Checklist Status</strong><div id="dayBreakdownText" style="color:var(--muted);margin-top:6px;"></div></div>
     </main>
 
-    <!-- TASKS -->
     <section id="tab-tasks" class="hidden" style="margin-top:14px;">
       <div class="card">
         <div class="card-head">
           <div>
             <h2 style="margin:0;">Action Cues &amp; Self-Notes</h2>
-            <div style="color:var(--muted);">Calendar events stay on the Calendar tab; this list tracks follow-ups, insurance/MVA cues, RSVPs, and self-notes.</div>
+            <div style="color:var(--muted);">Managed by <code>Domain_Rules</code> in your Google Sheet (blocks Susie Wiles, Axios, Politico, MyGym, calendar notifications).</div>
           </div>
           <div class="controls">
-            <button class="btn light sm" id="noiseToggle" type="button">Promos: Hidden</button>
+            <button class="btn light sm" id="noiseToggle" type="button">Blocked Rules: Hidden</button>
             <button class="btn primary sm" id="saveTasksBtn" type="button">Save Tasks</button>
           </div>
         </div>
@@ -156,7 +154,6 @@
       </div>
     </section>
 
-    <!-- CALENDAR -->
     <section id="tab-calendar" class="hidden" style="margin-top:14px;">
       <div class="card">
         <div class="card-head">
@@ -191,7 +188,7 @@
         </div>
 
         <div class="card" style="background:var(--surface-soft);margin-bottom:14px;">
-          <div class="card-head"><strong>Bus Schedule Rules (Editable &amp; Syncs to Sheet)</strong><button class="btn primary sm" id="saveBusBtn" type="button">Save Bus Rules</button></div>
+          <div class="card-head"><strong>Bus Schedule Rules</strong><button class="btn primary sm" id="saveBusBtn" type="button">Save Bus Rules</button></div>
           <div class="grid-2" style="margin:0;">
             <label style="font-size:0.85rem;">School Day Bus <input id="busSchool" type="text" value="16:05-16:20" /></label>
             <label style="font-size:0.85rem;">Early Dismissal Bus <input id="busEarly" type="text" value="13:30-13:45" /></label>
@@ -209,18 +206,13 @@
       </div>
     </section>
 
-    <!-- CYCLE & MOON -->
     <section id="tab-cycle" class="hidden" style="margin-top:14px;">
       <div class="card" style="background:linear-gradient(135deg,#172554,#1e3a8a);color:#fff;">
         <span class="pill" style="background:rgba(255,255,255,0.18);color:#fff;">Lunar &amp; Menopause Synthesis</span>
         <h2 style="margin:8px 0 6px;">Moon, Period &amp; Stressor Briefing</h2>
         <p id="cycleSynthesisText" style="margin:0;color:#dbeafe;"></p>
       </div>
-      <div class="grid-2">
-        <div class="card" style="margin:0;"><strong>Thermoregulation &amp; Heat Load</strong><div id="heatProposal" style="color:var(--muted);margin-top:6px;">Pairs hydration + 11k step pacing with warm-surge tags from Journal.</div></div>
-        <div class="card" style="margin:0;"><strong>Nervous-System &amp; Sleep Buffer</strong><div id="sleepProposal" style="color:var(--muted);margin-top:6px;">Flags Full/Waning nights when evening errands stack after 7 PM.</div></div>
-      </div>
-      <div class="card" style="margin-top:14px;">
+      <div class="card">
         <div class="card-head"><strong>Confirm Cycle &amp; Stressors</strong><button class="btn primary sm" id="saveCycleBtn" type="button">Save Check-In</button></div>
         <div class="grid-2">
           <label>Cycle Status <input id="cycleDay" type="text" placeholder="e.g. Menopause / Day 9" /></label>
@@ -230,7 +222,6 @@
       </div>
     </section>
 
-    <!-- JOURNAL -->
     <section id="tab-journal" class="hidden" style="margin-top:14px;">
       <div class="card celestial-journal">
         <div class="card-head">
@@ -267,10 +258,12 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v17";
+    const STORAGE_KEY = "jenny_hub_v18";
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
     const HOLIDAY_FALLBACK = { "2026-12-24": "Christmas Eve", "2026-12-25": "Christmas Day", "2026-12-31": "New Year's Eve" };
+    const DEFAULT_BLOCK = ["politico.com", "politico", "axios.com", "axios", "mygym.com", "mygym", "susie wiles", "calendar-notification@google.com", "notification:"];
+    const DEFAULT_PRIO = ["statefarm.com", "wiles", "mdot.maryland.gov", "mva", "evite.com", "evite", "rsvp", "linkedin.com", "passport", "insurance"];
     const DEFAULT_GOALS = [
       { id: "m_wake", label: "Wake up", section: "morning", points: 2, target: 1, timerSeconds: 0 },
       { id: "m_meds", label: "Take medicine", section: "morning", points: 5, target: 1, timerSeconds: 0 },
@@ -295,14 +288,13 @@
       { id: "cue_gmc_title", title: "State Farm / Jackie Wiles: GMC title number for MD insurance proof", dueDate: "2026-12-31", dueLabel: "Due Dec 31", source: "cue" },
       { id: "cue_evite_jill", title: "Evite: RSVP to Jill Melrose — Reindeer Games Party", dueDate: "2027-01-09", dueLabel: "Jan 9 • RSVP", source: "cue" }
     ];
-    const NOISE_RX = /new yorker|mygym|grouchiest|promo|% off|gift cards?|digest|last chance|newsletter|unsubscribe/i;
-    const CUE_RX = /wiles|state farm|mva|mdot|evite|rsvp|passport|mike|insurance/i;
 
     const state = {
       tab: "habits", dayOffset: 0, hideDone: true, showNoise: false, todayKey: "2026-12-22",
       execUrl: DEFAULT_EXEC_URL, syncKey: "smuland2026", allowanceEnabled: false, pointValue: 0.25,
       targetDays7d: 5, pointsPerFullDay: 25, stepGoal: 11000,
       busSchedule: { schoolDay: "16:05-16:20", earlyDismissal: "13:30-13:45", weekendEnabled: false },
+      domainRules: { block: DEFAULT_BLOCK, prioritize: DEFAULT_PRIO },
       journalCategories: ["Physiology", "Stress & Load", "Family Logistics", "Sleep & Heat", "Gratitude"],
       stepsByDay: {}, completedTaskIds: [], clearedTaskIds: [], selfTasks: [],
       dayCommute: {}, adhocByDay: {}, journalEntries: [], holidays: HOLIDAY_FALLBACK,
@@ -320,6 +312,19 @@
     function getHourFromTask(t) { const raw = t.startTime || t.sortTime; if (!raw) return null; const dt = new Date(raw); return isNaN(dt.getTime()) ? null : dt.getHours(); }
     function formatTaskTime(t) { if (t.timeLabel) return t.timeLabel; const raw = t.startTime || t.sortTime; if (!raw) return ""; const dt = new Date(raw); return isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
 
+    function isBlockedTask(t) {
+      if (t.source === "self_note") return false;
+      const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase();
+      const blockList = [...DEFAULT_BLOCK, ...((state.domainRules && state.domainRules.block) || [])];
+      return blockList.some((p) => hay.includes(String(p).toLowerCase()));
+    }
+    function isPrioritizedTask(t) {
+      if (t.source === "self_note" || t.source === "cue") return true;
+      const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase();
+      const prioList = [...DEFAULT_PRIO, ...((state.domainRules && state.domainRules.prioritize) || [])];
+      return prioList.some((p) => hay.includes(String(p).toLowerCase()));
+    }
+
     function ensureDraft(dk) {
       if (!draftDays[dk]) {
         const src = state.habitDays[dk] || { checked: {}, reps: {}, timers: {} };
@@ -330,9 +335,7 @@
 
     function isDayFullComplete(dk) {
       const day = state.habitDays[dk]; if (!day) return false;
-      const ch = day.checked || {};
-      const doneCount = Object.values(ch).filter(Boolean).length;
-      return doneCount >= Math.min(16, state.goals.length);
+      return Object.values(day.checked || {}).filter(Boolean).length >= Math.min(16, state.goals.length);
     }
     function countRollingFullDays() {
       let n = 0;
@@ -383,6 +386,7 @@
         if (data.context) state.context = data.context;
         if (data.scoringConfig) { state.targetDays7d = Number(data.scoringConfig.targetDays7d || 5); state.pointsPerFullDay = Number(data.scoringConfig.pointsPerFullDay || 25); state.stepGoal = Number(data.scoringConfig.stepGoal || 11000); state.pointValue = Number(data.scoringConfig.allowanceMultiplier || 0.25); }
         if (data.busSchedule) state.busSchedule = Object.assign({}, state.busSchedule, data.busSchedule);
+        if (data.domainRules) state.domainRules = Object.assign({ block: DEFAULT_BLOCK, prioritize: DEFAULT_PRIO }, data.domainRules);
         if (data.holidays) state.holidays = Object.assign({}, HOLIDAY_FALLBACK, data.holidays);
         if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
         if (data.habitDays) { Object.assign(state.habitDays, data.habitDays); Object.keys(draftDays).forEach((k) => delete draftDays[k]); }
@@ -421,11 +425,10 @@
       document.getElementById("jumpTodayBtn").classList.toggle("hidden", isToday);
       document.getElementById("dayLabel").textContent = dk; document.getElementById("calDayLabel").textContent = dk;
       document.getElementById("hideDoneToggle").textContent = `Hide Done: ${state.hideDone ? "ON" : "OFF"}`;
+      document.getElementById("noiseToggle").textContent = `Blocked Rules: ${state.showNoise ? "Shown" : "Hidden"}`;
 
       const holidayName = (state.holidays && state.holidays[dk]) || HOLIDAY_FALLBACK[dk] || "";
-      const hPill = document.getElementById("holidayPill");
-      hPill.textContent = holidayName;
-      hPill.classList.toggle("hidden", !holidayName);
+      const hPill = document.getElementById("holidayPill"); hPill.textContent = holidayName; hPill.classList.toggle("hidden", !holidayName);
 
       const steps = Number(state.stepsByDay[dk] || 0);
       document.getElementById("stepsDisplay").textContent = `${steps.toLocaleString()} / ${stepGoal.toLocaleString()}`;
@@ -435,35 +438,24 @@
 
       const dr = ensureDraft(dk), savedDay = state.habitDays[dk] || { checked: {}, reps: {} };
       const wrap = document.getElementById("sectionsWrap"); wrap.innerHTML = "";
-      let hitCount = 0;
-      const missingLabels = [], hitLabels = [];
+      let hitCount = 0; const missingLabels = [], hitLabels = [];
 
       ["morning", "strength", "night"].forEach((sec) => {
         const items = state.goals.filter((g) => g.section === sec);
         const savedDone = items.filter((g) => (g.target || 1) > 1 ? Number(savedDay.reps?.[g.id] || 0) >= g.target : !!savedDay.checked?.[g.id]).length;
         const draftDone = items.filter((g) => (g.target || 1) > 1 ? Number(dr.reps[g.id] || 0) >= g.target : !!dr.checked[g.id]).length;
-        items.forEach((g) => {
-          const ok = (g.target || 1) > 1 ? Number(savedDay.reps?.[g.id] || 0) >= g.target : !!savedDay.checked?.[g.id];
-          if (ok) { hitCount++; hitLabels.push(g.label); } else missingLabels.push(g.label);
-        });
+        items.forEach((g) => { const ok = (g.target || 1) > 1 ? Number(savedDay.reps?.[g.id] || 0) >= g.target : !!savedDay.checked?.[g.id]; if (ok) { hitCount++; hitLabels.push(g.label); } else missingLabels.push(g.label); });
         if (state.hideDone && savedDone === items.length) return;
-
         const card = document.createElement("div"); card.className = "card";
         card.innerHTML = `<div class="card-head"><strong>${SECTION_ICONS[sec] || ""} ${sec.toUpperCase()} (${draftDone}/${items.length})</strong><button class="btn primary sm" data-save-sec="${sec}">Save ${sec}</button></div>`;
-        card.querySelector(`[data-save-sec="${sec}"]`).addEventListener("click", () => {
-          state.habitDays[dk] = { checked: Object.assign({}, dr.checked), reps: Object.assign({}, dr.reps), timers: Object.assign({}, dr.timers) };
-          saveLocal(); render();
-          postAction("saveHabits", { habitDays: state.habitDays }, `Saved ${sec} — completed rows hidden when Hide Done is ON.`);
-        });
-
+        card.querySelector(`[data-save-sec="${sec}"]`).addEventListener("click", () => { state.habitDays[dk] = { checked: Object.assign({}, dr.checked), reps: Object.assign({}, dr.reps), timers: Object.assign({}, dr.timers) }; saveLocal(); render(); postAction("saveHabits", { habitDays: state.habitDays }, `Saved ${sec} — completed rows hidden when Hide Done is ON.`); });
         items.forEach((g) => {
           const target = Number(g.target || 1);
           const isSavedDone = target > 1 ? Number(savedDay.reps?.[g.id] || 0) >= target : !!savedDay.checked?.[g.id];
           if (state.hideDone && isSavedDone) return;
-
           if (target > 1) {
-            const reps = Number(dr.reps[g.id] || 0), exceeded = reps > target;
-            const box = document.createElement("div"); box.className = `row ${reps >= target ? "done" : ""}`; box.style.flexDirection = "column"; box.style.alignItems = "stretch";
+            const reps = Number(dr.reps[g.id] || 0), exceeded = reps > target, box = document.createElement("div");
+            box.className = `row ${reps >= target ? "done" : ""}`; box.style.flexDirection = "column"; box.style.alignItems = "stretch";
             box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="title-text" style="font-weight:700;">${g.label} (+${g.points} pts)</span><div class="controls"><span class="pill">${reps} / ${target}</span>${exceeded ? `<span class="pill ok">Exceeded!</span>` : ""}</div></div><div class="meter"><span style="width:${Math.min(100, (reps / target) * 100)}%"></span></div><div class="rep-btns"><button class="btn light" data-rep="10">+10</button><button class="btn light" data-rep="20">+20</button><button class="btn light" data-rep="-10">-10</button><button class="btn danger" data-rep="reset">Reset</button></div>`;
             box.querySelectorAll("[data-rep]").forEach((b) => b.addEventListener("click", () => { const v = b.dataset.rep; dr.reps[g.id] = v === "reset" ? 0 : Math.max(0, reps + Number(v)); dr.checked[g.id] = dr.reps[g.id] >= target; render(); }));
             card.appendChild(box);
@@ -492,30 +484,24 @@
       document.getElementById("pointsSummary").textContent = `${rollingDays} of last 7 days complete (target: ${targetDays}/7)${state.allowanceEnabled ? ` • $${(splurgePts * state.pointValue).toFixed(2)}` : ""}`;
       document.getElementById("splurgePill").textContent = `${splurgePts} pts`;
 
-      // Strict Tasks separation: self-notes + action cues only (no calendar events)
       const tasks = [...state.selfTasks, ...SEED_CUES, ...state.syncedTasks]
-        .filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || t.source === "self_note" || t.source === "cue" || CUE_RX.test(t.title || "") || !NOISE_RX.test(t.title || "")))
+        .filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || !isBlockedTask(t)) && (state.showNoise || isPrioritizedTask(t)))
         .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0));
       document.getElementById("tasksWrap").innerHTML = tasks.length ? tasks.map((t) => {
-        const done = state.completedTaskIds.includes(t.id);
-        const pill = t.source === "self_note" ? `<span class="pill vip">Self-Note</span>` : `<span class="pill vip">Action Cue</span>`;
+        const done = state.completedTaskIds.includes(t.id), blocked = isBlockedTask(t);
+        const pill = blocked ? `<span class="pill danger">Blocked</span>` : (t.source === "self_note" ? `<span class="pill vip">Self-Note</span>` : `<span class="pill vip">Action Cue</span>`);
         return `<div class="row ${done ? "done" : ""} priority-high"><div style="flex:1;" onclick="toggleTaskDone('${t.id}')"><strong class="title-text">${t.title}</strong><div style="font-size:0.85rem;color:var(--muted);">${[t.dueDate || t.dueLabel, formatTaskTime(t)].filter(Boolean).join(" • ")}</div></div>${pill}<button class="btn danger" onclick="clearTask('${t.id}')">Clear</button></div>`;
       }).join("") : `<div style="color:var(--muted);">No pending action cues.</div>`;
 
-      // Reflexive Calendar + Bus + Holiday Overlay
       const cfg = state.dayCommute[dk] || { office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 };
       const isOffice = cfg.office === "Y";
       document.getElementById("officeYBtn").className = `yn-btn ${isOffice ? "active-y" : ""}`;
       document.getElementById("officeNBtn").className = `yn-btn ${!isOffice ? "active-n" : ""}`;
       document.getElementById("commuteControls").classList.toggle("hidden", !isOffice);
-      document.getElementById("prepMinSelect").value = String(cfg.prepMin ?? 30);
-      document.getElementById("driveMinSelect").value = String(cfg.driveMin ?? 15);
-      document.getElementById("prepHourSelect").value = String(cfg.prepHour ?? 8);
-      document.getElementById("driveHourSelect").value = String(cfg.driveHour ?? 9);
+      document.getElementById("prepMinSelect").value = String(cfg.prepMin ?? 30); document.getElementById("driveMinSelect").value = String(cfg.driveMin ?? 15);
+      document.getElementById("prepHourSelect").value = String(cfg.prepHour ?? 8); document.getElementById("driveHourSelect").value = String(cfg.driveHour ?? 9);
       document.getElementById("returnHourSelect").value = String(cfg.returnHour ?? 17);
-
-      document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20";
-      document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45";
+      document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45";
       document.getElementById("busWeekend").checked = !!state.busSchedule.weekendEnabled;
 
       const dayObj = new Date(dk + "T12:00:00"), dow = dayObj.getDay();
@@ -527,8 +513,7 @@
       const slots = state.adhocByDay[dk] || [], tl = document.getElementById("timelineWrap"); tl.innerHTML = "";
       for (let h = 6; h <= 22; h++) {
         const evAtH = dayEvs.filter((t) => getHourFromTask(t) === h), slotAtH = slots.filter((s) => Number(s.hour) === h);
-        const isPrep = isOffice && Number(cfg.prepHour) === h, isDriveIn = isOffice && Number(cfg.driveHour) === h, isDriveOut = isOffice && Number(cfg.returnHour) === h;
-        const isBus = busHour === h;
+        const isPrep = isOffice && Number(cfg.prepHour) === h, isDriveIn = isOffice && Number(cfg.driveHour) === h, isDriveOut = isOffice && Number(cfg.returnHour) === h, isBus = busHour === h;
         let title = "Open slot", cls = "slot-open", badge = "Open", actions = "";
         if (evAtH.length) { title = evAtH.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = evAtH.some((e) => state.completedTaskIds.includes(e.id)) ? "done" : "slot-booked"; badge = evAtH.some((e) => e.calendarSource === "family") ? "Family cal" : "Calendar"; }
         else if (isBus) { title = busText; cls = "slot-booked"; badge = "Bus"; }
@@ -576,13 +561,7 @@
     document.getElementById("saveTasksBtn").addEventListener("click", () => { saveLocal(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Saved tasks to Sheet."); });
     document.getElementById("officeYBtn").addEventListener("click", () => { const dk = activeKey(); state.dayCommute[dk] = Object.assign({ office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, state.dayCommute[dk], { office: "Y" }); saveLocal(); render(); });
     document.getElementById("officeNBtn").addEventListener("click", () => { const dk = activeKey(); state.dayCommute[dk] = Object.assign({ office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, state.dayCommute[dk], { office: "N" }); saveLocal(); render(); });
-    ["prepMinSelect", "driveMinSelect", "prepHourSelect", "driveHourSelect", "returnHourSelect"].forEach((id) => document.getElementById(id).addEventListener("change", () => {
-      const dk = activeKey(), prepHour = Number(document.getElementById("prepHourSelect").value), prepMin = Number(document.getElementById("prepMinSelect").value);
-      let driveHour = Number(document.getElementById("driveHourSelect").value);
-      if (driveHour <= prepHour && prepMin >= 30) driveHour = Math.min(22, prepHour + 1);
-      state.dayCommute[dk] = { office: "Y", prepMin, driveMin: Number(document.getElementById("driveMinSelect").value), prepHour, driveHour, returnHour: Number(document.getElementById("returnHourSelect").value) };
-      saveLocal(); render();
-    }));
+    ["prepMinSelect", "driveMinSelect", "prepHourSelect", "driveHourSelect", "returnHourSelect"].forEach((id) => document.getElementById(id).addEventListener("change", () => { const dk = activeKey(), prepHour = Number(document.getElementById("prepHourSelect").value), prepMin = Number(document.getElementById("prepMinSelect").value); let driveHour = Number(document.getElementById("driveHourSelect").value); if (driveHour <= prepHour && prepMin >= 30) driveHour = Math.min(22, prepHour + 1); state.dayCommute[dk] = { office: "Y", prepMin, driveMin: Number(document.getElementById("driveMinSelect").value), prepHour, driveHour, returnHour: Number(document.getElementById("returnHourSelect").value) }; saveLocal(); render(); }));
     document.getElementById("saveCommuteBtn").addEventListener("click", () => { saveLocal(); react("Saved commute slots for this day."); });
     document.getElementById("saveBusBtn").addEventListener("click", () => { state.busSchedule = { schoolDay: document.getElementById("busSchool").value.trim() || "16:05-16:20", earlyDismissal: document.getElementById("busEarly").value.trim() || "13:30-13:45", weekendEnabled: document.getElementById("busWeekend").checked }; saveLocal(); render(); postAction("saveBusSchedule", { busSchedule: state.busSchedule }, "Saved bus pickup rules to Sheet."); });
     document.getElementById("addAdhocBtn").addEventListener("click", () => { const dk = activeKey(), title = document.getElementById("adhocTitle").value.trim(), hour = Number(document.getElementById("adhocHour").value || 12); if (!title) return; state.adhocByDay[dk] = state.adhocByDay[dk] || []; state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, hour, accepted: false }); document.getElementById("adhocTitle").value = ""; saveLocal(); render(); react(`Proposed "${title}" at ${fmtHour(hour)}.`); });
