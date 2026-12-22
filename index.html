@@ -20,7 +20,7 @@
       --ok: #0f766e;
       --border: #cbd5e1;
       --radius: 20px;
-      --tap: 54px;
+      --tap: 52px;
     }
 
     * { box-sizing: border-box; }
@@ -29,12 +29,12 @@
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      font-size: clamp(16px, 1.1vw, 19px);
+      font-size: clamp(16px, 1.05vw, 18.5px);
       line-height: 1.45;
     }
 
     .shell {
-      max-width: 1280px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -49,10 +49,8 @@
       color: #fff;
       border-radius: var(--radius);
       padding: 16px 20px;
-      position: sticky;
-      top: 10px;
-      z-index: 20;
-      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.25);
+      position: relative;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.22);
     }
 
     .tabs, .controls {
@@ -64,15 +62,17 @@
 
     .btn {
       min-height: var(--tap);
-      padding: 0 18px;
+      padding: 0 16px;
       border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
+    .btn:active { transform: scale(0.98); }
 
     .btn[aria-selected="true"] {
       background: #fff;
@@ -85,12 +85,14 @@
       color: var(--ink);
       border-color: var(--border);
     }
+    .btn.light:hover { border-color: var(--royal-600); }
 
     .btn.primary {
       background: var(--royal-700);
       color: #fff;
       border-color: var(--royal-700);
     }
+    .btn.primary:hover { background: var(--royal-900); border-color: var(--royal-900); }
 
     .grid-2 {
       display: grid;
@@ -103,7 +105,7 @@
       background: var(--surface);
       border: 1px solid var(--royal-100);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 18px 20px;
       margin-bottom: 14px;
       box-shadow: 0 6px 20px rgba(30, 58, 138, 0.06);
     }
@@ -113,14 +115,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      min-height: 66px;
+      min-height: 64px;
       padding: 12px 16px;
       border-radius: 14px;
       border: 1px solid var(--royal-100);
       background: var(--surface-soft);
       margin-bottom: 10px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
+    .row:hover { border-color: var(--royal-600); }
 
     .row.done {
       background: #ecfdf5;
@@ -128,8 +132,8 @@
     }
 
     .check {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       accent-color: var(--ok);
       flex-shrink: 0;
     }
@@ -157,13 +161,48 @@
     textarea { min-height: 130px; }
 
     .pill {
-      display: inline-block;
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
       background: var(--royal-100);
       color: var(--royal-900);
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--royal-100);
+      background: var(--surface-soft);
+    }
+
+    .status-tiles {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .status-tile {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--royal-100);
+    }
+
+    .sheet-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--royal-900);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
     }
 
     body.wall .shell { max-width: 100%; padding: 24px; }
@@ -195,7 +234,7 @@
 
     <section class="grid-2">
       <div class="card" style="margin:0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <strong>Splurge Points</strong>
           <span class="pill" id="contextMoon">Waxing Gibbous &bull; 97%</span>
         </div>
@@ -203,7 +242,7 @@
       </div>
 
       <div class="card" style="margin:0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <strong>Steps &amp; Health Bridge</strong>
           <span class="pill" id="stepsDisplay">-- steps</span>
         </div>
@@ -305,16 +344,31 @@
           Allowance multiplier active (keep OFF for Jenny)
         </label>
       </div>
-      <pre id="debugLog" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:auto;max-height:220px;margin-top:12px;"></pre>
+
+      <div id="syncCard" class="status-banner hidden" aria-live="polite">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="syncBadge" class="pill">Ready</span>
+            <strong id="syncSummary">No sync response yet</strong>
+          </div>
+          <span id="syncMeta" style="font-size:0.9rem;color:var(--muted);"></span>
+        </div>
+        <div id="syncDetails" class="status-tiles"></div>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--royal-900);">Technical details (optional)</summary>
+          <pre id="debugLog" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:auto;max-height:220px;margin-top:8px;font-size:0.85rem;"></pre>
+        </details>
+      </div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v3";
+    const STORAGE_KEY = "jenny_hub_v4";
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const NOISE_RX = /bedtime|screens?\s*off|promo|% off|gift cards?|digest|last chance|free expedited shipping|saved homes|heloc/i;
     const DEADLINE_RX = /permission slip|bill|autopay|due|appointment|dental|pediatric|tax|renew/i;
     const CLASS_RX = /class|classes|swim|piano|gym|art|music/i;
+    const HAS_GAS_BRIDGE = typeof google !== "undefined" && google.script && google.script.run;
 
     const state = {
       tab: "habits",
@@ -357,6 +411,62 @@
       const d = new Date(state.todayKey + "T12:00:00");
       d.setDate(d.getDate() + state.dayOffset);
       return d.toISOString().slice(0, 10);
+    }
+
+    function renderSyncResult(data, fallbackAction) {
+      const card = document.getElementById("syncCard");
+      const badge = document.getElementById("syncBadge");
+      const summary = document.getElementById("syncSummary");
+      const meta = document.getElementById("syncMeta");
+      const details = document.getElementById("syncDetails");
+      const log = document.getElementById("debugLog");
+
+      card.classList.remove("hidden");
+      const ok = Boolean(data && data.ok);
+      badge.textContent = ok ? "Connected" : "Needs attention";
+      badge.style.background = ok ? "#dcfce7" : "#fee2e2";
+      badge.style.color = ok ? "#166534" : "#991b1b";
+
+      const actionLabel = (data && data.action) || fallbackAction || "sync";
+      summary.textContent = ok
+        ? (actionLabel === "sync" ? "Synced with Google" : `Saved (${actionLabel})`)
+        : ((data && data.error) || "Sync issue");
+      meta.textContent = (data && (data.syncedAt || data.updatedAt)) || new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+      const tiles = [
+        ["Active Date", (data && data.todayKey) || activeKey()],
+        ["Goals", Array.isArray(data && data.goals) ? `${data.goals.length} loaded` : `${state.goals.length} local`],
+        ["Tasks", Array.isArray(data && data.syncedTasks) ? `${data.syncedTasks.length} synced` : `${state.syncedTasks.length} local`]
+      ];
+
+      details.innerHTML = tiles.map(([label, val]) => `
+        <div class="status-tile">
+          <div style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);">${label}</div>
+          <div style="font-weight:700;margin-top:2px;">${val}</div>
+        </div>
+      `).join("");
+
+      if (data && data.sheetUrl) {
+        details.innerHTML += `<a class="sheet-link" href="${data.sheetUrl}" target="_blank" rel="noopener">Open Warehouse Sheet</a>`;
+      }
+
+      log.textContent = JSON.stringify(data || {}, null, 2).slice(0, 1800);
+    }
+
+    function applyCloudData(data) {
+      if (!data || !data.ok) throw new Error((data && data.error) || "unauthorized");
+      if (data.todayKey) state.todayKey = data.todayKey;
+      if (data.context) state.context = data.context;
+      if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
+      if (data.habitDays) state.habitDays = Object.assign({}, state.habitDays, data.habitDays);
+      if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks;
+      if (data.journal) state.journal = Object.assign({}, state.journal, data.journal);
+      if (data.cycle) state.cycle = Object.assign({}, state.cycle, data.cycle);
+      if (typeof data.stepsToday === "number") state.stepsToday = data.stepsToday;
+      saveLocal();
+      render();
+      document.getElementById("status").textContent = `Synced ${data.syncedAt || ""}`;
+      renderSyncResult(data, "sync");
     }
 
     function render() {
@@ -433,31 +543,37 @@
     }
 
     async function pullCloud() {
-      const log = document.getElementById("debugLog");
+      if (HAS_GAS_BRIDGE) {
+        google.script.run
+          .withSuccessHandler((data) => {
+            try { applyCloudData(data); } catch (err) { renderSyncResult({ ok: false, error: err.message }, "sync"); }
+          })
+          .withFailureHandler((err) => {
+            renderSyncResult({ ok: false, error: (err && err.message) || "Apps Script error" }, "sync");
+          })
+          .getSyncedData();
+        return;
+      }
+
       try {
         const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}`, { cache: "no-store" });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "unauthorized");
-        if (data.todayKey) state.todayKey = data.todayKey;
-        if (data.context) state.context = data.context;
-        if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
-        if (data.habitDays) state.habitDays = Object.assign({}, state.habitDays, data.habitDays);
-        if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks;
-        if (data.journal) state.journal = Object.assign({}, state.journal, data.journal);
-        if (data.cycle) state.cycle = Object.assign({}, state.cycle, data.cycle);
-        if (typeof data.stepsToday === "number") state.stepsToday = data.stepsToday;
-        saveLocal();
-        render();
-        document.getElementById("status").textContent = `Synced ${data.syncedAt || ""}`;
-        log.textContent = JSON.stringify(data, null, 2).slice(0, 1800);
+        applyCloudData(data);
       } catch (err) {
         document.getElementById("status").textContent = `Sync error: ${err.message}`;
-        log.textContent = String(err);
+        renderSyncResult({ ok: false, error: err.message }, "sync");
       }
     }
 
     async function postAction(action, extra) {
-      const log = document.getElementById("debugLog");
+      if (HAS_GAS_BRIDGE && action === "saveHabits") {
+        google.script.run
+          .withSuccessHandler(() => renderSyncResult({ ok: true, action }, action))
+          .withFailureHandler((err) => renderSyncResult({ ok: false, action, error: err.message }, action))
+          .saveHabitDays(state.habitDays);
+        return;
+      }
+
       try {
         const res = await fetch(state.execUrl, {
           method: "POST",
@@ -465,10 +581,10 @@
           body: JSON.stringify(Object.assign({ key: state.syncKey, action }, extra || {}))
         });
         const out = await res.json();
-        log.textContent = JSON.stringify(out, null, 2);
         document.getElementById("status").textContent = `Saved ${action}`;
+        renderSyncResult(Object.assign({ action }, out), action);
       } catch (err) {
-        log.textContent = String(err);
+        renderSyncResult({ ok: false, action, error: err.message }, action);
       }
     }
 
