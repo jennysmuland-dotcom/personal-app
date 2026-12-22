@@ -1,11 +1,12 @@
 {
-  "name": "Lunar Rituals & Tasks",
-  "short_name": "Rituals",
-  "start_url": "./habits.html",
+  "name": "Jenny — Habit & Cycle Hub",
+  "short_name": "Jenny",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#EFF6FF",
-  "theme_color": "#1E3A8A",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#172554",
+  "theme_color": "#1D4ED8",
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
