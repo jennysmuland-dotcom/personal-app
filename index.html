@@ -35,6 +35,8 @@
     .row.slot-open { border-style: dashed; background: #f8fafc; color: var(--muted); }
     .row.slot-booked { background: #eff6ff; border: 2px solid var(--royal-700); }
     .row.slot-proposed { background: #fffbeb; border: 2px dashed #d97706; }
+    .row.slot-buffer { background: #fefce8; border: 2px solid #ca8a04; }
+    .row.slot-conflict { background: #fff1f2; border: 2px solid #e11d48; }
     .row.priority-high { border-left: 6px solid var(--royal-900); background: #f0f7ff; }
     .check { width: 28px; height: 28px; accent-color: var(--ok); flex-shrink: 0; cursor: pointer; }
     .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--royal-100); color: var(--royal-900); }
@@ -43,6 +45,7 @@
     .pill.family { background: #e0e7ff; color: #3730a3; }
     .pill.holiday { background: #fef08a; color: #713f12; }
     .pill.danger { background: #ffe4e6; color: #9f1239; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
     .reaction-bar { padding: 10px 14px; border-radius: 12px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-weight: 700; margin-top: 12px; }
     .meter { height: 11px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 8px; }
     .meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--royal-700), #0f766e); }
@@ -176,6 +179,7 @@
             <span id="calPositionBadge" class="badge-today">TODAY</span>
             <strong id="calDayLabel">2026-12-22</strong>
             <span id="holidayPill" class="pill holiday hidden"></span>
+            <span id="conflictSummaryPill" class="pill ok">0 conflicts</span>
             <button class="btn light sm" id="nextCalDay" type="button">Next</button>
             <button class="btn primary hidden" id="jumpTodayCalBtn" type="button" style="min-height:38px;">Back to Today</button>
           </div>
@@ -210,7 +214,7 @@
 
         <div class="card" style="background:var(--surface-soft);margin-bottom:14px;">
           <div class="grid-2" style="margin:0;">
-            <input id="adhocTitle" type="text" placeholder="Propose a slot (e.g., CVS pickup)" />
+            <input id="adhocTitle" type="text" placeholder="Propose an appointment or slot (e.g., CVS pickup)" />
             <div class="controls"><select id="adhocHour" style="max-width:150px;"></select><button class="btn primary sm" id="addAdhocBtn" type="button">Propose Slot</button></div>
           </div>
         </div>
@@ -272,7 +276,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v20";
+    const STORAGE_KEY = "jenny_hub_v21";
     const TASK_LIMIT = 500;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
@@ -326,6 +330,65 @@
     function fmtSec(s) { const v = Math.max(0, Number(s || 0)); return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`; }
     function getHourFromTask(t) { const raw = t.startTime || t.sortTime; if (!raw) return null; const dt = new Date(raw); return isNaN(dt.getTime()) ? null : dt.getHours(); }
     function formatTaskTime(t) { if (t.timeLabel) return t.timeLabel; const raw = t.startTime || t.sortTime; if (!raw) return ""; const dt = new Date(raw); return isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+
+    function parseHhMmToMins(hhmm) {
+      const m = String(hhmm || "").match(/(\d{1,2}):(\d{2})/);
+      return m ? (Number(m[1]) * 60 + Number(m[2])) : null;
+    }
+
+    function buildDayIntervals(dk, dayEvs, cfg, slots, busHour, busText) {
+      const intervals = [];
+      dayEvs.forEach((ev) => {
+        const s = new Date(ev.startTime || ev.sortTime);
+        if (isNaN(s.getTime())) return;
+        const e = ev.endTime ? new Date(ev.endTime) : new Date(s.getTime() + 60 * 60000);
+        const startMin = s.getHours() * 60 + s.getMinutes();
+        const endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes());
+        intervals.push({ kind: "calendar", title: ev.title, startMin, endMin, hour: s.getHours(), raw: ev });
+      });
+      if (busHour !== null && busText) {
+        const parts = (busHour === 13 ? state.busSchedule.earlyDismissal : state.busSchedule.schoolDay).split("-");
+        const sMin = parseHhMmToMins(parts[0]) ?? (busHour * 60 + 5);
+        const eMin = parseHhMmToMins(parts[1]) ?? (sMin + 15);
+        intervals.push({ kind: "bus", title: busText, startMin: sMin, endMin: eMin, hour: busHour });
+      }
+      if (cfg.office === "Y") {
+        const prepStart = Number(cfg.prepHour ?? 8) * 60;
+        const prepMin = Number(cfg.prepMin ?? 30);
+        intervals.push({ kind: "prep", title: `Get Ready (${prepMin}m • Galesville Dr)`, startMin: prepStart, endMin: prepStart + prepMin, hour: Number(cfg.prepHour ?? 8) });
+
+        const driveStart = Number(cfg.driveHour ?? 9) * 60;
+        const driveMin = Number(cfg.driveMin ?? 15);
+        intervals.push({ kind: "drive_in", title: `Drive In (${driveMin}m • Washingtonian Blvd)`, startMin: driveStart, endMin: driveStart + driveMin, hour: Number(cfg.driveHour ?? 9) });
+
+        const retStart = Number(cfg.returnHour ?? 17) * 60;
+        intervals.push({ kind: "drive_out", title: `Drive Home (${driveMin}m • Independent)`, startMin: retStart, endMin: retStart + driveMin, hour: Number(cfg.returnHour ?? 17) });
+      }
+      slots.forEach((s) => {
+        const startMin = Number(s.hour || 12) * 60;
+        intervals.push({ kind: "slot", title: s.title, startMin, endMin: startMin + 60, hour: Number(s.hour || 12), slot: s });
+      });
+
+      const hourStatus = {};
+      let conflictCount = 0, bufferCount = 0;
+      for (let i = 0; i < intervals.length; i++) {
+        for (let j = i + 1; j < intervals.length; j++) {
+          const a = intervals[i], b = intervals[j];
+          const overlaps = a.startMin < b.endMin && b.startMin < a.endMin;
+          const gap = Math.max(b.startMin - a.endMin, a.startMin - b.endMin);
+          if (overlaps) {
+            conflictCount++;
+            hourStatus[a.hour] = "conflict";
+            hourStatus[b.hour] = "conflict";
+          } else if (gap >= 0 && gap < 15) {
+            bufferCount++;
+            if (hourStatus[a.hour] !== "conflict") hourStatus[a.hour] = "buffer";
+            if (hourStatus[b.hour] !== "conflict") hourStatus[b.hour] = "buffer";
+          }
+        }
+      }
+      return { intervals, hourStatus, conflictCount, bufferCount };
+    }
 
     function extractPattern(sender, title) {
       const m = String(sender || "").match(/@([a-z0-9.-]+\.[a-z]{2,})/i);
@@ -405,6 +468,7 @@
         if (data.scoringConfig) { state.targetDays7d = Number(data.scoringConfig.targetDays7d || 5); state.pointsPerFullDay = Number(data.scoringConfig.pointsPerFullDay || 25); state.stepGoal = Number(data.scoringConfig.stepGoal || 11000); state.pointValue = Number(data.scoringConfig.allowanceMultiplier || 0.25); }
         if (data.busSchedule) state.busSchedule = Object.assign({}, state.busSchedule, data.busSchedule);
         if (data.domainRules) state.domainRules = Object.assign({ block: DEFAULT_BLOCK, prioritize: DEFAULT_PRIO }, data.domainRules);
+        if (data.calendarSlots) state.adhocByDay = Object.assign({}, state.adhocByDay, data.calendarSlots);
         if (data.holidays) state.holidays = Object.assign({}, HOLIDAY_FALLBACK, data.holidays);
         if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
         if (data.habitDays) { Object.assign(state.habitDays, data.habitDays); Object.keys(draftDays).forEach((k) => delete draftDays[k]); }
@@ -543,17 +607,24 @@
       document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45";
       document.getElementById("busWeekend").checked = !!state.busSchedule.weekendEnabled;
 
-      const deadlineEvents = state.selfTasks.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: `Deadline: ${t.title}`, startTime: `${dk}T10:00:00`, timeLabel: "Deadline", calendarSource: "deadline" }));
+      const deadlineEvents = state.selfTasks.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: `Deadline: ${t.title}`, startTime: `${dk}T10:00:00`, endTime: `${dk}T11:00:00`, timeLabel: "Deadline", calendarSource: "deadline" }));
       const dayEvs = [...state.calendarEvents.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dk), ...deadlineEvents];
       const dayObj = new Date(dk + "T12:00:00"), dow = dayObj.getDay();
       const isEarly = dayEvs.some((e) => /early release|early dismissal/i.test(e.title || ""));
       const busHour = (dow === 0 || dow === 6) ? (state.busSchedule.weekendEnabled ? 16 : null) : (isEarly ? 13 : 16);
       const busText = busHour === 13 ? `Bus Pickup (${state.busSchedule.earlyDismissal} • Early Dismissal)` : (busHour === 16 ? `Bus Pickup (${state.busSchedule.schoolDay})` : null);
 
-      const slots = state.adhocByDay[dk] || [], tl = document.getElementById("timelineWrap"); tl.innerHTML = "";
+      const slots = state.adhocByDay[dk] || [];
+      const { hourStatus, conflictCount, bufferCount } = buildDayIntervals(dk, dayEvs, cfg, slots, busHour, busText);
+      const cPill = document.getElementById("conflictSummaryPill");
+      cPill.textContent = conflictCount ? `${conflictCount} conflict(s)` : (bufferCount ? `${bufferCount} tight buffer(s)` : "No conflicts");
+      cPill.className = `pill ${conflictCount ? "danger" : (bufferCount ? "warn" : "ok")}`;
+
+      const tl = document.getElementById("timelineWrap"); tl.innerHTML = "";
       for (let h = 6; h <= 22; h++) {
         const evAtH = dayEvs.filter((t) => getHourFromTask(t) === h), slotAtH = slots.filter((s) => Number(s.hour) === h);
         const isPrep = isOffice && Number(cfg.prepHour) === h, isDriveIn = isOffice && Number(cfg.driveHour) === h, isDriveOut = isOffice && Number(cfg.returnHour) === h, isBus = busHour === h;
+        const hFlag = hourStatus[h];
         let title = "Open slot", cls = "slot-open", badge = "Open", actions = "";
         if (evAtH.length) { title = evAtH.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = evAtH.some((e) => state.completedTaskIds.includes(e.id)) ? "done" : "slot-booked"; badge = evAtH.some((e) => e.calendarSource === "deadline") ? "Deadline" : (evAtH.some((e) => e.calendarSource === "family") ? "Family cal" : "Calendar"); }
         else if (isBus) { title = busText; cls = "slot-booked"; badge = "Bus"; }
@@ -561,8 +632,10 @@
         else if (isDriveIn) { title = `Drive In (${cfg.driveMin}m • Washingtonian Blvd)`; cls = "slot-booked"; badge = "Drive In"; }
         else if (isDriveOut) { title = `Drive Home (${cfg.driveMin}m • Independent)`; cls = "slot-booked"; badge = "Drive Home"; }
         else if (slotAtH.length) { const s = slotAtH[0]; title = s.title; cls = s.accepted ? "slot-booked" : "slot-proposed"; badge = s.accepted ? "Accepted" : "Proposed"; actions = `<button class="btn light sm" onclick="acceptSlot('${dk}','${s.id}')">${s.accepted ? "Accepted ✓" : "Accept"}</button>` + (s.accepted ? `<button class="btn primary sm" onclick="downloadIcsBackup('${s.title.replace(/'/g, "")}','${dk}',${h})">GCal (.ics)</button>` : ""); }
+        if (hFlag === "conflict") { cls = "slot-conflict"; badge = `Conflict • ${badge}`; }
+        else if (hFlag === "buffer") { cls = "slot-buffer"; badge = `Tight Buffer • ${badge}`; }
         const row = document.createElement("div"); row.className = `row ${cls}`;
-        row.innerHTML = `<strong style="min-width:86px;">${fmtHour(h)}</strong><span class="title-text" style="flex:1;">${title}</span><span class="pill">${badge}</span><div class="controls">${actions}</div>`;
+        row.innerHTML = `<strong style="min-width:86px;">${fmtHour(h)}</strong><span class="title-text" style="flex:1;">${title}</span><span class="pill ${hFlag === "conflict" ? "danger" : (hFlag === "buffer" ? "warn" : "")}">${badge}</span><div class="controls">${actions}</div>`;
         tl.appendChild(row);
       }
 
@@ -582,7 +655,7 @@
 
     function toggleTaskDone(id) { const i = state.completedTaskIds.indexOf(id); if (i >= 0) state.completedTaskIds.splice(i, 1); else state.completedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Updated task completion."); }
     function clearTask(id) { if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Cleared task."); }
-    function acceptSlot(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (s) { s.accepted = !s.accepted; saveLocal(); render(); react(s.accepted ? "Slot accepted — ready for .ics backup." : "Moved back to Proposed."); } }
+    function acceptSlot(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (s) { s.accepted = !s.accepted; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, s.accepted ? "Accepted & synced slot to Sheet." : "Moved back to Proposed & synced."); } }
 
     document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
     document.getElementById("wallBtn").addEventListener("click", () => document.documentElement.requestFullscreen?.().catch(() => {}));
@@ -615,7 +688,17 @@
     ["prepMinSelect", "driveMinSelect", "prepHourSelect", "driveHourSelect", "returnHourSelect"].forEach((id) => document.getElementById(id).addEventListener("change", () => { const dk = activeKey(), prepHour = Number(document.getElementById("prepHourSelect").value), prepMin = Number(document.getElementById("prepMinSelect").value); let driveHour = Number(document.getElementById("driveHourSelect").value); if (driveHour <= prepHour && prepMin >= 30) driveHour = Math.min(22, prepHour + 1); state.dayCommute[dk] = { office: "Y", prepMin, driveMin: Number(document.getElementById("driveMinSelect").value), prepHour, driveHour, returnHour: Number(document.getElementById("returnHourSelect").value) }; saveLocal(); render(); }));
     document.getElementById("saveCommuteBtn").addEventListener("click", () => { saveLocal(); react("Saved commute slots for this day."); });
     document.getElementById("saveBusBtn").addEventListener("click", () => { state.busSchedule = { schoolDay: document.getElementById("busSchool").value.trim() || "16:05-16:20", earlyDismissal: document.getElementById("busEarly").value.trim() || "13:30-13:45", weekendEnabled: document.getElementById("busWeekend").checked }; saveLocal(); render(); postAction("saveBusSchedule", { busSchedule: state.busSchedule }, "Saved bus pickup rules to Sheet."); });
-    document.getElementById("addAdhocBtn").addEventListener("click", () => { const dk = activeKey(), title = document.getElementById("adhocTitle").value.trim(), hour = Number(document.getElementById("adhocHour").value || 12); if (!title) return; state.adhocByDay[dk] = state.adhocByDay[dk] || []; state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, hour, accepted: false }); document.getElementById("adhocTitle").value = ""; saveLocal(); render(); react(`Proposed "${title}" at ${fmtHour(hour)}.`); });
+
+    document.getElementById("addAdhocBtn").addEventListener("click", () => {
+      const dk = activeKey(), title = document.getElementById("adhocTitle").value.trim(), hour = Number(document.getElementById("adhocHour").value || 12);
+      if (!title) return;
+      state.adhocByDay[dk] = state.adhocByDay[dk] || [];
+      state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, hour, accepted: false });
+      document.getElementById("adhocTitle").value = "";
+      saveLocal(); render();
+      postAction("saveSlots", { calendarSlots: state.adhocByDay }, `Proposed "${title}" at ${fmtHour(hour)} & synced to Sheet.`);
+    });
+
     document.getElementById("saveCycleBtn").addEventListener("click", () => { const dk = activeKey(); state.cycle[dk] = { day: document.getElementById("cycleDay").value, energy: document.getElementById("cycleEnergy").value, mood: document.getElementById("cycleMood").value }; saveLocal(); postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: state.cycle[dk].day, energy: state.cycle[dk].energy, mood: state.cycle[dk].mood, entry: { text: state.journal[dk] || "", cycle: state.cycle[dk] } } }, "Saved cycle & stressor check-in."); });
     document.getElementById("addCategoryBtn").addEventListener("click", () => { const inp = document.getElementById("newCategoryInput"), val = inp.value.trim(); if (!val) return; if (!state.journalCategories.includes(val)) state.journalCategories.push(val); inp.value = ""; saveLocal(); render(); react(`Added journal category "${val}".`); });
     document.getElementById("saveJournalBtn").addEventListener("click", () => { const dk = activeKey(), text = document.getElementById("journalBody").value.trim(), theme = document.getElementById("journalTheme").value, feeling = document.getElementById("journalFeeling").value, score = Math.max(1, Math.min(5, Number(document.getElementById("journalScore").value || 3))); if (!text) return; const entry = { id: "je_" + Date.now(), dateKey: dk, theme, feeling, score, text }; state.journalEntries.push(entry); state.journal[dk] = text; saveLocal(); document.getElementById("journalBody").value = ""; document.getElementById("journalScore").value = "3"; render(); const cyc = state.cycle[dk] || {}; postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: cyc.day || "", energy: cyc.energy || "", mood: feeling, entry } }, "Saved entry & reset form for next note."); });
