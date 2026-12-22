@@ -22,11 +22,11 @@
     .btn[aria-selected="true"] { background: #fff; color: var(--royal-900); border-color: #fff; }
     .btn.light { background: var(--surface-soft); color: var(--ink); border-color: var(--border); }
     .btn.primary { background: var(--royal-700); color: #fff; border-color: var(--royal-700); }
-    .btn.sm { min-height: 40px; padding: 0 13px; font-size: 0.85rem; }
+    .btn.sm { min-height: 38px; padding: 0 12px; font-size: 0.82rem; }
     .btn.danger { background: #fff1f2; color: #9f1239; border-color: #fecdd3; min-height: 38px; padding: 0 11px; font-size: 0.82rem; }
     .card { background: var(--surface); border: 1px solid var(--royal-100); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 8px 22px rgba(30,58,138,0.06); }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
     .report-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .report-tile { background: #fff; border: 1.5px solid var(--royal-100); border-radius: 16px; padding: 14px 16px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 11px 15px; border-radius: 14px; border: 1px solid var(--royal-100); background: var(--surface-soft); margin-bottom: 8px; }
@@ -37,7 +37,7 @@
     .row.slot-proposed { background: #fffbeb; border: 2px dashed #d97706; }
     .row.priority-high { border-left: 6px solid var(--royal-900); background: #f0f7ff; }
     .check { width: 28px; height: 28px; accent-color: var(--ok); flex-shrink: 0; cursor: pointer; }
-    .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: var(--royal-100); color: var(--royal-900); }
+    .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--royal-100); color: var(--royal-900); }
     .pill.ok { background: #dcfce7; color: #166534; }
     .pill.vip { background: #fef3c7; color: #92400e; }
     .pill.family { background: #e0e7ff; color: #3730a3; }
@@ -91,6 +91,7 @@
 
     <div id="reactionBar" class="reaction-bar hidden" role="status"></div>
 
+    <!-- HABITS -->
     <main id="tab-habits" style="margin-top:14px;">
       <section class="report-strip">
         <div class="report-tile">
@@ -133,12 +134,13 @@
       <div class="card" id="dayBreakdownCard"><strong>Day Checklist Status</strong><div id="dayBreakdownText" style="color:var(--muted);margin-top:6px;"></div></div>
     </main>
 
+    <!-- TASKS -->
     <section id="tab-tasks" class="hidden" style="margin-top:14px;">
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 style="margin:0;">Action Cues &amp; Self-Notes</h2>
-            <div style="color:var(--muted);">Managed by <code>Domain_Rules</code> in your Google Sheet (blocks Susie Wiles, Axios, Politico, MyGym, calendar notifications).</div>
+            <h2 style="margin:0;">Action Cues &amp; Self-Notes (Up to 50)</h2>
+            <div style="color:var(--muted);">Adding a deadline signals the task onto your <strong>Calendar</strong> tab. Block or prioritize senders straight from each row.</div>
           </div>
           <div class="controls">
             <button class="btn light sm" id="noiseToggle" type="button">Blocked Rules: Hidden</button>
@@ -147,27 +149,32 @@
         </div>
         <div class="grid-2" style="margin:0 0 12px;">
           <input id="selfTaskInput" type="text" placeholder="Important - get passport renewed along with Mike" />
+          <select id="selfTaskCue">
+            <option value="VIP / Critical">Cue: VIP / Critical</option>
+            <option value="Action" selected>Cue: Action</option>
+            <option value="Admin">Cue: Admin</option>
+            <option value="Family">Cue: Family</option>
+          </select>
           <input id="selfTaskDate" type="date" />
-          <button class="btn primary sm" id="addSelfTaskBtn" type="button">Add Dated Self-Note</button>
+          <button class="btn primary sm" id="addSelfTaskBtn" type="button">Add Task (+ Calendar if dated)</button>
         </div>
         <div id="tasksWrap"></div>
       </div>
     </section>
 
+    <!-- CALENDAR -->
     <section id="tab-calendar" class="hidden" style="margin-top:14px;">
       <div class="card">
-        <div class="card-head">
-          <div>
-            <h2 style="margin:0;">Calendar, Reflexive Commute &amp; Bus Rules</h2>
-            <div style="color:var(--muted);font-size:0.92rem;">Home: <strong>12201 Galesville Dr</strong> &rarr; Office: <strong>9737 Washingtonian Blvd</strong></div>
-          </div>
+        <div id="calDayBanner" class="day-banner" style="margin-top:0;">
           <div class="controls">
             <button class="btn light sm" id="prevCalDay" type="button">Prev</button>
+            <span id="calPositionBadge" class="badge-today">TODAY</span>
             <strong id="calDayLabel">2026-12-22</strong>
             <span id="holidayPill" class="pill holiday hidden"></span>
             <button class="btn light sm" id="nextCalDay" type="button">Next</button>
-            <button class="btn light sm" id="restoreClearedBtn" type="button">Restore Cleared</button>
+            <button class="btn primary hidden" id="jumpTodayCalBtn" type="button" style="min-height:38px;">Back to Today</button>
           </div>
+          <button class="btn light sm" id="restoreClearedBtn" type="button">Restore Cleared</button>
         </div>
 
         <div class="card" style="background:var(--surface-soft);margin-bottom:14px;">
@@ -206,6 +213,7 @@
       </div>
     </section>
 
+    <!-- CYCLE & MOON -->
     <section id="tab-cycle" class="hidden" style="margin-top:14px;">
       <div class="card" style="background:linear-gradient(135deg,#172554,#1e3a8a);color:#fff;">
         <span class="pill" style="background:rgba(255,255,255,0.18);color:#fff;">Lunar &amp; Menopause Synthesis</span>
@@ -222,6 +230,7 @@
       </div>
     </section>
 
+    <!-- JOURNAL -->
     <section id="tab-journal" class="hidden" style="margin-top:14px;">
       <div class="card celestial-journal">
         <div class="card-head">
@@ -258,7 +267,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v18";
+    const STORAGE_KEY = "jenny_hub_v19";
+    const TASK_LIMIT = 50;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
     const HOLIDAY_FALLBACK = { "2026-12-24": "Christmas Eve", "2026-12-25": "Christmas Day", "2026-12-31": "New Year's Eve" };
@@ -285,8 +295,8 @@
       { id: "n_stretch", label: "Evening cool-down / stretch", section: "night", points: 4, target: 1, timerSeconds: 0 }
     ];
     const SEED_CUES = [
-      { id: "cue_gmc_title", title: "State Farm / Jackie Wiles: GMC title number for MD insurance proof", dueDate: "2026-12-31", dueLabel: "Due Dec 31", source: "cue" },
-      { id: "cue_evite_jill", title: "Evite: RSVP to Jill Melrose — Reindeer Games Party", dueDate: "2027-01-09", dueLabel: "Jan 9 • RSVP", source: "cue" }
+      { id: "cue_gmc_title", title: "State Farm / Jackie Wiles: GMC title number for MD insurance proof", sender: "jackie.m.wiles.ikvd@statefarm.com", dueDate: "2026-12-31", dueLabel: "Due Dec 31", cue: "VIP / Critical", source: "cue" },
+      { id: "cue_evite_jill", title: "Evite: RSVP to Jill Melrose — Reindeer Games Party", sender: "info@mailva.evite.com", dueDate: "2027-01-09", dueLabel: "Jan 9 • RSVP", cue: "Action", source: "cue" }
     ];
 
     const state = {
@@ -312,6 +322,11 @@
     function getHourFromTask(t) { const raw = t.startTime || t.sortTime; if (!raw) return null; const dt = new Date(raw); return isNaN(dt.getTime()) ? null : dt.getHours(); }
     function formatTaskTime(t) { if (t.timeLabel) return t.timeLabel; const raw = t.startTime || t.sortTime; if (!raw) return ""; const dt = new Date(raw); return isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
 
+    function extractPattern(sender, title) {
+      const m = String(sender || "").match(/@([a-z0-9.-]+\.[a-z]{2,})/i);
+      if (m) return m[1].toLowerCase();
+      return String(sender || title || "").trim().toLowerCase().slice(0, 40);
+    }
     function isBlockedTask(t) {
       if (t.source === "self_note") return false;
       const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase();
@@ -324,6 +339,16 @@
       const prioList = [...DEFAULT_PRIO, ...((state.domainRules && state.domainRules.prioritize) || [])];
       return prioList.some((p) => hay.includes(String(p).toLowerCase()));
     }
+    function addDomainRule(ruleType, pattern) {
+      const p = String(pattern || "").trim().toLowerCase();
+      if (!p) return;
+      state.domainRules = state.domainRules || { block: [], prioritize: [] };
+      const opposite = ruleType === "block" ? "prioritize" : "block";
+      state.domainRules[opposite] = (state.domainRules[opposite] || []).filter((x) => x !== p);
+      if (!(state.domainRules[ruleType] || []).includes(p)) state.domainRules[ruleType].push(p);
+      saveLocal(); render();
+      postAction("saveDomainRules", { domainRules: state.domainRules }, `Added "${p}" to ${ruleType} rules.`);
+    }
 
     function ensureDraft(dk) {
       if (!draftDays[dk]) {
@@ -332,16 +357,8 @@
       }
       return draftDays[dk];
     }
-
-    function isDayFullComplete(dk) {
-      const day = state.habitDays[dk]; if (!day) return false;
-      return Object.values(day.checked || {}).filter(Boolean).length >= Math.min(16, state.goals.length);
-    }
-    function countRollingFullDays() {
-      let n = 0;
-      for (let i = 0; i < 7; i++) { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() - i); if (isDayFullComplete(d.toISOString().slice(0, 10))) n++; }
-      return n;
-    }
+    function isDayFullComplete(dk) { const day = state.habitDays[dk]; return day ? Object.values(day.checked || {}).filter(Boolean).length >= Math.min(16, state.goals.length) : false; }
+    function countRollingFullDays() { let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() - i); if (isDayFullComplete(d.toISOString().slice(0, 10))) n++; } return n; }
 
     function downloadIcsBackup(title, dk, hour) {
       const pad = (x) => String(x).padStart(2, "0"), ymd = dk.replace(/-/g, "");
@@ -359,11 +376,7 @@
       const dk = activeKey(), key = `${dk}:${goalId}`, dr = ensureDraft(dk);
       if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; }
       if (!dr.timers[goalId]) dr.timers[goalId] = defaultSec;
-      activeTimers[key] = setInterval(() => {
-        const cur = dr.timers[goalId] ?? defaultSec;
-        if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; dr.timers[goalId] = 0; dr.checked[goalId] = true; render(); return; }
-        dr.timers[goalId] = cur - 1; render();
-      }, 1000);
+      activeTimers[key] = setInterval(() => { const cur = dr.timers[goalId] ?? defaultSec; if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; dr.timers[goalId] = 0; dr.checked[goalId] = true; render(); return; } dr.timers[goalId] = cur - 1; render(); }, 1000);
       render();
     }
 
@@ -392,7 +405,7 @@
         if (data.habitDays) { Object.assign(state.habitDays, data.habitDays); Object.keys(draftDays).forEach((k) => delete draftDays[k]); }
         if (data.stepsByDay) Object.assign(state.stepsByDay, data.stepsByDay);
         if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
-        if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks;
+        if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks.slice(0, TASK_LIMIT);
         if (Array.isArray(data.journalEntries) && data.journalEntries.length) state.journalEntries = data.journalEntries;
         if (data.journal) Object.assign(state.journal, data.journal);
         if (data.cycle) Object.assign(state.cycle, data.cycle);
@@ -419,11 +432,20 @@
       populateHourSelects();
       document.querySelectorAll('[role="tab"]').forEach((b) => { const a = b.dataset.tab === state.tab; b.setAttribute("aria-selected", a); document.getElementById("tab-" + b.dataset.tab).classList.toggle("hidden", !a); });
       const dk = activeKey(), isToday = state.dayOffset === 0, stepGoal = Number(state.stepGoal || 11000);
+      const posLabel = isToday ? "TODAY" : (state.dayOffset < 0 ? `${Math.abs(state.dayOffset)}d AGO` : `+${state.dayOffset}d AHEAD`);
+
       document.getElementById("dayBanner").classList.toggle("off-today", !isToday);
       document.getElementById("dayPositionBadge").className = isToday ? "badge-today" : "badge-other";
-      document.getElementById("dayPositionBadge").textContent = isToday ? "TODAY" : `${state.dayOffset}d`;
+      document.getElementById("dayPositionBadge").textContent = posLabel;
       document.getElementById("jumpTodayBtn").classList.toggle("hidden", isToday);
-      document.getElementById("dayLabel").textContent = dk; document.getElementById("calDayLabel").textContent = dk;
+      document.getElementById("dayLabel").textContent = dk;
+
+      document.getElementById("calDayBanner").classList.toggle("off-today", !isToday);
+      document.getElementById("calPositionBadge").className = isToday ? "badge-today" : "badge-other";
+      document.getElementById("calPositionBadge").textContent = posLabel;
+      document.getElementById("jumpTodayCalBtn").classList.toggle("hidden", isToday);
+      document.getElementById("calDayLabel").textContent = dk;
+
       document.getElementById("hideDoneToggle").textContent = `Hide Done: ${state.hideDone ? "ON" : "OFF"}`;
       document.getElementById("noiseToggle").textContent = `Blocked Rules: ${state.showNoise ? "Shown" : "Hidden"}`;
 
@@ -484,15 +506,25 @@
       document.getElementById("pointsSummary").textContent = `${rollingDays} of last 7 days complete (target: ${targetDays}/7)${state.allowanceEnabled ? ` • $${(splurgePts * state.pointValue).toFixed(2)}` : ""}`;
       document.getElementById("splurgePill").textContent = `${splurgePts} pts`;
 
+      // Tasks list (expanded to 50, shows sender, inline Block/Prioritize)
       const tasks = [...state.selfTasks, ...SEED_CUES, ...state.syncedTasks]
         .filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || !isBlockedTask(t)) && (state.showNoise || isPrioritizedTask(t)))
-        .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0));
+        .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0))
+        .slice(0, TASK_LIMIT);
+
       document.getElementById("tasksWrap").innerHTML = tasks.length ? tasks.map((t) => {
         const done = state.completedTaskIds.includes(t.id), blocked = isBlockedTask(t);
-        const pill = blocked ? `<span class="pill danger">Blocked</span>` : (t.source === "self_note" ? `<span class="pill vip">Self-Note</span>` : `<span class="pill vip">Action Cue</span>`);
-        return `<div class="row ${done ? "done" : ""} priority-high"><div style="flex:1;" onclick="toggleTaskDone('${t.id}')"><strong class="title-text">${t.title}</strong><div style="font-size:0.85rem;color:var(--muted);">${[t.dueDate || t.dueLabel, formatTaskTime(t)].filter(Boolean).join(" • ")}</div></div>${pill}<button class="btn danger" onclick="clearTask('${t.id}')">Clear</button></div>`;
+        const pat = extractPattern(t.sender, t.title);
+        const senderLine = t.sender ? `From: ${t.sender}` : (t.cue ? `Cue: ${t.cue}` : "Self-note");
+        const calSignal = t.dueDate ? ` • On Calendar (${t.dueDate})` : "";
+        const pill = blocked ? `<span class="pill danger">Blocked</span>` : `<span class="pill vip">${t.cue || (t.source === "self_note" ? "Self-Note" : "Action Cue")}</span>`;
+        const ruleBtns = t.source !== "self_note"
+          ? `<button class="btn light sm" onclick="addDomainRule('prioritize','${pat.replace(/'/g, "")}')">Prioritize</button><button class="btn light sm" onclick="addDomainRule('block','${pat.replace(/'/g, "")}')">Block</button>`
+          : "";
+        return `<div class="row ${done ? "done" : ""} priority-high"><div style="flex:1;" onclick="toggleTaskDone('${t.id}')"><strong class="title-text">${t.title}</strong><div style="font-size:0.84rem;color:var(--muted);">${senderLine}${calSignal}</div></div>${pill}<div class="controls">${ruleBtns}<button class="btn danger" onclick="clearTask('${t.id}')">Clear</button></div></div>`;
       }).join("") : `<div style="color:var(--muted);">No pending action cues.</div>`;
 
+      // Calendar (includes synced events + deadline-signaled tasks)
       const cfg = state.dayCommute[dk] || { office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 };
       const isOffice = cfg.office === "Y";
       document.getElementById("officeYBtn").className = `yn-btn ${isOffice ? "active-y" : ""}`;
@@ -504,8 +536,9 @@
       document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45";
       document.getElementById("busWeekend").checked = !!state.busSchedule.weekendEnabled;
 
+      const deadlineEvents = state.selfTasks.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: `Deadline: ${t.title}`, startTime: `${dk}T10:00:00`, timeLabel: "Deadline", calendarSource: "deadline" }));
+      const dayEvs = [...state.calendarEvents.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dk), ...deadlineEvents];
       const dayObj = new Date(dk + "T12:00:00"), dow = dayObj.getDay();
-      const dayEvs = state.calendarEvents.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dk);
       const isEarly = dayEvs.some((e) => /early release|early dismissal/i.test(e.title || ""));
       const busHour = (dow === 0 || dow === 6) ? (state.busSchedule.weekendEnabled ? 16 : null) : (isEarly ? 13 : 16);
       const busText = busHour === 13 ? `Bus Pickup (${state.busSchedule.earlyDismissal} • Early Dismissal)` : (busHour === 16 ? `Bus Pickup (${state.busSchedule.schoolDay})` : null);
@@ -515,7 +548,7 @@
         const evAtH = dayEvs.filter((t) => getHourFromTask(t) === h), slotAtH = slots.filter((s) => Number(s.hour) === h);
         const isPrep = isOffice && Number(cfg.prepHour) === h, isDriveIn = isOffice && Number(cfg.driveHour) === h, isDriveOut = isOffice && Number(cfg.returnHour) === h, isBus = busHour === h;
         let title = "Open slot", cls = "slot-open", badge = "Open", actions = "";
-        if (evAtH.length) { title = evAtH.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = evAtH.some((e) => state.completedTaskIds.includes(e.id)) ? "done" : "slot-booked"; badge = evAtH.some((e) => e.calendarSource === "family") ? "Family cal" : "Calendar"; }
+        if (evAtH.length) { title = evAtH.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = evAtH.some((e) => state.completedTaskIds.includes(e.id)) ? "done" : "slot-booked"; badge = evAtH.some((e) => e.calendarSource === "deadline") ? "Deadline" : (evAtH.some((e) => e.calendarSource === "family") ? "Family cal" : "Calendar"); }
         else if (isBus) { title = busText; cls = "slot-booked"; badge = "Bus"; }
         else if (isPrep) { title = `Get Ready (${cfg.prepMin}m • Galesville Dr)`; cls = "slot-booked"; badge = "Prep"; }
         else if (isDriveIn) { title = `Drive In (${cfg.driveMin}m • Washingtonian Blvd)`; cls = "slot-booked"; badge = "Drive In"; }
@@ -552,13 +585,23 @@
     document.getElementById("prevCalDay").addEventListener("click", () => { state.dayOffset -= 1; render(); });
     document.getElementById("nextCalDay").addEventListener("click", () => { state.dayOffset += 1; render(); });
     document.getElementById("jumpTodayBtn").addEventListener("click", () => { state.dayOffset = 0; render(); });
+    document.getElementById("jumpTodayCalBtn").addEventListener("click", () => { state.dayOffset = 0; render(); });
     document.getElementById("hideDoneToggle").addEventListener("click", () => { state.hideDone = !state.hideDone; render(); });
     document.getElementById("noiseToggle").addEventListener("click", () => { state.showNoise = !state.showNoise; render(); });
     document.getElementById("syncBtn").addEventListener("click", pullCloud);
     document.getElementById("restoreClearedBtn").addEventListener("click", () => { state.clearedTaskIds = []; saveLocal(); render(); react("Restored cleared items."); });
     document.getElementById("saveStepsBtn").addEventListener("click", () => { const dk = activeKey(), steps = Math.max(0, Number(document.getElementById("stepsInput").value || 0)); state.stepsByDay[dk] = steps; saveLocal(); render(); postAction("healthLog", { payload: { dateKey: dk, steps, goal: state.stepGoal, mode: "replace", source: "pwa_manual" } }, `Saved ${steps.toLocaleString()} steps.`); });
-    document.getElementById("addSelfTaskBtn").addEventListener("click", () => { const tInp = document.getElementById("selfTaskInput"), dInp = document.getElementById("selfTaskDate"), title = tInp.value.trim(); if (!title) return; const dueDate = dInp.value || activeKey(); state.selfTasks.unshift({ id: "man_" + Date.now(), title, dueDate, dueLabel: dueDate, source: "self_note" }); tInp.value = ""; saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, `Added dated self-note for ${dueDate}.`); });
+
+    document.getElementById("addSelfTaskBtn").addEventListener("click", () => {
+      const tInp = document.getElementById("selfTaskInput"), dInp = document.getElementById("selfTaskDate"), cSel = document.getElementById("selfTaskCue");
+      const title = tInp.value.trim(); if (!title) return;
+      const dueDate = dInp.value || "", cue = cSel.value || "Action";
+      state.selfTasks.unshift({ id: "man_" + Date.now(), title, dueDate, dueLabel: dueDate || "No deadline", cue, source: "self_note" });
+      tInp.value = ""; dInp.value = ""; saveLocal(); render();
+      postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, dueDate ? `Added "${title}" (${cue}) and signaled Calendar for ${dueDate}.` : `Added "${title}" (${cue}).`);
+    });
     document.getElementById("saveTasksBtn").addEventListener("click", () => { saveLocal(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Saved tasks to Sheet."); });
+
     document.getElementById("officeYBtn").addEventListener("click", () => { const dk = activeKey(); state.dayCommute[dk] = Object.assign({ office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, state.dayCommute[dk], { office: "Y" }); saveLocal(); render(); });
     document.getElementById("officeNBtn").addEventListener("click", () => { const dk = activeKey(); state.dayCommute[dk] = Object.assign({ office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, state.dayCommute[dk], { office: "N" }); saveLocal(); render(); });
     ["prepMinSelect", "driveMinSelect", "prepHourSelect", "driveHourSelect", "returnHourSelect"].forEach((id) => document.getElementById(id).addEventListener("change", () => { const dk = activeKey(), prepHour = Number(document.getElementById("prepHourSelect").value), prepMin = Number(document.getElementById("prepMinSelect").value); let driveHour = Number(document.getElementById("driveHourSelect").value); if (driveHour <= prepHour && prepMin >= 30) driveHour = Math.min(22, prepHour + 1); state.dayCommute[dk] = { office: "Y", prepMin, driveMin: Number(document.getElementById("driveMinSelect").value), prepHour, driveHour, returnHour: Number(document.getElementById("returnHourSelect").value) }; saveLocal(); render(); }));
