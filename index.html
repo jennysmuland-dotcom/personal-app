@@ -2,15 +2,554 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=/habits.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Royal Rituals &amp; Tasks</title>
+  <meta name="theme-color" content="#1D4ED8" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Jenny — Habit &amp; Cycle Hub</title>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --surface-soft: #f8fbff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --royal-900: #1e3a8a;
+      --royal-700: #1d4ed8;
+      --royal-600: #2563eb;
+      --royal-100: #dbeafe;
+      --ok: #0f766e;
+      --border: #cbd5e1;
+      --radius: 20px;
+      --tap: 54px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: clamp(16px, 1.1vw, 19px);
+      line-height: 1.45;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--royal-900), var(--royal-700));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.25);
+    }
+
+    .tabs, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      min-height: var(--tap);
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn[aria-selected="true"] {
+      background: #fff;
+      color: var(--royal-900);
+      border-color: #fff;
+    }
+
+    .btn.light {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn.primary {
+      background: var(--royal-700);
+      color: #fff;
+      border-color: var(--royal-700);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--royal-100);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.06);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 66px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--royal-100);
+      background: var(--surface-soft);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .row.done {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .check {
+      width: 32px;
+      height: 32px;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .lunar-text {
+      max-height: 3.1em;
+      overflow: hidden;
+    }
+    .lunar-text.expanded {
+      max-height: 45rem;
+    }
+
+    .hidden { display: none !important; }
+
+    input, textarea, select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 130px; }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--royal-100);
+      color: var(--royal-900);
+    }
+
+    body.wall .shell { max-width: 100%; padding: 24px; }
+    body.wall .row { min-height: 82px; font-size: 1.15rem; }
+  </style>
 </head>
 <body>
-  <p>
-    <a href="./habits.html">Habits</a> ·
-    <a href="./tasks.html">Tasks</a> ·
-    <a href="./due-calendar.html">Due Calendar</a>
-  </p>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div style="font-weight:800;font-size:1.25rem;">Jenny</div>
+        <div id="status" style="font-size:0.9rem;color:#dbeafe;">Local-first &bull; Ready</div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Primary tabs">
+        <button class="btn" role="tab" aria-selected="true" data-tab="habits">Habits</button>
+        <button class="btn" role="tab" aria-selected="false" data-tab="tasks">Tasks</button>
+        <button class="btn" role="tab" aria-selected="false" data-tab="calendar">Due Calendar</button>
+        <button class="btn" role="tab" aria-selected="false" data-tab="cycle">Cycle &amp; Moon</button>
+        <button class="btn" role="tab" aria-selected="false" data-tab="journal">Journal</button>
+      </nav>
+
+      <div class="controls">
+        <button class="btn" id="wallBtn" type="button">Wall / Kiosk</button>
+        <button class="btn" id="syncBtn" type="button">Sync</button>
+        <button class="btn" id="settingsBtn" type="button">Settings</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Splurge Points</strong>
+          <span class="pill" id="contextMoon">Waxing Gibbous &bull; 97%</span>
+        </div>
+        <div id="pointsSummary" style="margin-top:8px;color:var(--muted);">0 pts today &bull; Allowance multiplier inactive</div>
+      </div>
+
+      <div class="card" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Steps &amp; Health Bridge</strong>
+          <span class="pill" id="stepsDisplay">-- steps</span>
+        </div>
+        <div class="controls" style="margin-top:10px;">
+          <input id="stepsInput" type="number" placeholder="Log steps for day" style="max-width:190px;" />
+          <button class="btn primary" id="logStepsBtn" type="button">Log Steps</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="tab-habits">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <strong>13-Moon Guidance</strong>
+          <button class="btn light" id="lunarToggle" type="button" style="min-height:44px;">Expand</button>
+        </div>
+        <div id="lunarText" class="lunar-text" style="margin-top:8px;">
+          Steady pacing; honor high-weight anchors first. Expand to review 13-Moon cycle intentions, energy patterns, and physiology notes across prior days.
+        </div>
+      </div>
+
+      <div class="controls" style="margin-bottom:12px;">
+        <button class="btn light" id="prevDay" type="button">Prev Day</button>
+        <strong id="dayLabel">2026-12-22</strong>
+        <button class="btn light" id="nextDay" type="button">Next Day</button>
+        <button class="btn light" id="hideDoneToggle" type="button">Completed sections: Hidden</button>
+        <button class="btn primary" id="saveHabitsBtn" type="button">Save Habits</button>
+      </div>
+
+      <div id="sectionsWrap"></div>
+    </main>
+
+    <section id="tab-tasks" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">Focused Tasks &amp; True Deadlines</h2>
+            <div style="color:var(--muted);">Promotional emails and routine bedtime noise are hidden by default.</div>
+          </div>
+          <button class="btn light" id="noiseToggle" type="button">Promos/Bedtime: Hidden</button>
+        </div>
+        <div id="tasksWrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;">Due Calendar</h2>
+        <div id="calendarWrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-cycle" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;">Menstrual Cycle &amp; 13-Moon Check-In</h2>
+        <div class="grid-2">
+          <label>Cycle Day
+            <input id="cycleDay" type="number" min="1" max="45" placeholder="e.g. 14" />
+          </label>
+          <label>Energy (1-5)
+            <input id="cycleEnergy" type="number" min="1" max="5" placeholder="e.g. 3" />
+          </label>
+          <label>Mood / Physiology Tag
+            <input id="cycleMood" type="text" placeholder="e.g. Steady, cramps, calm" />
+          </label>
+        </div>
+        <button class="btn primary" id="saveCycleBtn" type="button">Save Cycle Check-In</button>
+      </div>
+    </section>
+
+    <section id="tab-journal" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;">Daily Journal</h2>
+        <div style="color:var(--muted);margin-bottom:10px;">
+          Prompt: What shifted in your energy today, and what is one thing you want to release before the next moon quarter?
+        </div>
+        <textarea id="journalBody" placeholder="Write your entry for this date..."></textarea>
+        <div class="controls" style="margin-top:12px;">
+          <button class="btn primary" id="saveJournalBtn" type="button">Save Journal Entry</button>
+          <button class="btn light" id="exportJsonBtn" type="button">Export JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="settingsPanel" class="card hidden">
+      <h3 style="margin-top:0;">Sync &amp; Clone Settings</h3>
+      <div class="grid-2">
+        <label>Apps Script /exec URL
+          <input id="execUrl" type="text" />
+        </label>
+        <label>Sync Key
+          <input id="syncKey" type="text" />
+        </label>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="saveCfgBtn" type="button">Save Settings</button>
+        <label style="display:flex;align-items:center;gap:8px;min-height:auto;">
+          <input type="checkbox" id="allowanceEnabled" style="width:auto;min-height:auto;" />
+          Allowance multiplier active (keep OFF for Jenny)
+        </label>
+      </div>
+      <pre id="debugLog" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:auto;max-height:220px;margin-top:12px;"></pre>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "jenny_hub_v3";
+    const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
+    const NOISE_RX = /bedtime|screens?\s*off|promo|% off|gift cards?|digest|last chance|free expedited shipping|saved homes|heloc/i;
+    const DEADLINE_RX = /permission slip|bill|autopay|due|appointment|dental|pediatric|tax|renew/i;
+    const CLASS_RX = /class|classes|swim|piano|gym|art|music/i;
+
+    const state = {
+      tab: "habits",
+      dayOffset: 0,
+      hideCompleted: true,
+      showNoise: false,
+      todayKey: "2026-12-22",
+      execUrl: DEFAULT_EXEC_URL,
+      syncKey: "smuland2026",
+      allowanceEnabled: false,
+      pointValue: 0.25,
+      stepsToday: null,
+      context: { moonName: "Waxing Gibbous", illumination: 97, note: "Steady pacing; honor high-weight anchors first." },
+      goals: [
+        { id: "m_wake", label: "Wake up", section: "morning", points: 2, target: 1 },
+        { id: "m_meds", label: "Take medicine", section: "morning", points: 5, target: 1 },
+        { id: "m_walk", label: "Walk for 30m on walking pad", section: "morning", points: 12, target: 1 },
+        { id: "s_swings", label: "100 Kettlebell Swings", section: "strength", points: 18, target: 100 },
+        { id: "s_squats", label: "50 Squats", section: "strength", points: 14, target: 50 },
+        { id: "n_tea", label: "Drink tea", section: "night", points: 3, target: 1 },
+        { id: "n_meds", label: "Take medicine", section: "night", points: 5, target: 1 },
+        { id: "n_read", label: "Read for 10m (instead of TV)", section: "night", points: 8, target: 1 }
+      ],
+      habitDays: {},
+      syncedTasks: [],
+      cycle: {},
+      journal: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) Object.assign(state, saved);
+    } catch (_) {}
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function activeKey() {
+      const d = new Date(state.todayKey + "T12:00:00");
+      d.setDate(d.getDate() + state.dayOffset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function render() {
+      document.querySelectorAll('[role="tab"]').forEach((b) => {
+        const active = b.dataset.tab === state.tab;
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        document.getElementById("tab-" + b.dataset.tab).classList.toggle("hidden", !active);
+      });
+
+      const dk = activeKey();
+      document.getElementById("dayLabel").textContent = dk;
+      document.getElementById("hideDoneToggle").textContent = `Completed sections: ${state.hideCompleted ? "Hidden" : "Shown"}`;
+      document.getElementById("noiseToggle").textContent = `Promos/Bedtime: ${state.showNoise ? "Shown" : "Hidden"}`;
+      document.getElementById("contextMoon").textContent = `${state.context.moonName || "Lunar"} • ${state.context.illumination ?? "--"}%`;
+      document.getElementById("lunarText").textContent = state.context.note || "Steady pacing; honor high-weight anchors first.";
+      document.getElementById("stepsDisplay").textContent = state.stepsToday == null ? "-- steps" : `${Number(state.stepsToday).toLocaleString()} steps`;
+
+      state.habitDays[dk] = state.habitDays[dk] || { checked: {}, reps: {}, timers: {} };
+      const checked = state.habitDays[dk].checked;
+      const sections = ["morning", "strength", "night"];
+      const wrap = document.getElementById("sectionsWrap");
+      wrap.innerHTML = "";
+
+      let pts = 0;
+      sections.forEach((sec) => {
+        const items = state.goals.filter((g) => g.section === sec);
+        if (!items.length) return;
+        const doneCount = items.filter((g) => !!checked[g.id]).length;
+        items.forEach((g) => { if (checked[g.id]) pts += Number(g.points || 0); });
+        if (state.hideCompleted && doneCount === items.length) return;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<strong>${sec.toUpperCase()} (${doneCount}/${items.length})</strong>`;
+        items.forEach((g) => {
+          const row = document.createElement("div");
+          row.className = `row ${checked[g.id] ? "done" : ""}`;
+          row.innerHTML = `<span>${g.label} <strong>(+${g.points || 0} pts)</strong></span><input class="check" type="checkbox" ${checked[g.id] ? "checked" : ""} />`;
+          row.addEventListener("click", () => {
+            checked[g.id] = !checked[g.id];
+            saveLocal();
+            render();
+          });
+          card.appendChild(row);
+        });
+        wrap.appendChild(card);
+      });
+
+      const allowanceText = state.allowanceEnabled ? ` • Est. $${(pts * state.pointValue).toFixed(2)}` : " • Allowance multiplier inactive";
+      document.getElementById("pointsSummary").textContent = `${pts} pts on ${dk}${allowanceText}`;
+
+      const filtered = state.syncedTasks.filter((t) => {
+        const title = t.title || "";
+        const keep = CLASS_RX.test(title) || DEADLINE_RX.test(title) || t.source === "calendar";
+        return state.showNoise ? true : (keep || !NOISE_RX.test(title));
+      });
+      document.getElementById("tasksWrap").innerHTML = filtered.length
+        ? filtered.map((t) => `<div class="row"><div><strong>${t.title}</strong><div style="color:var(--muted);">${t.dueLabel || ""}</div></div><span class="pill">${t.source || "task"}</span></div>`).join("")
+        : `<div style="color:var(--muted);">No matching tasks yet. Tap Sync to pull from Google.</div>`;
+
+      const calItems = state.syncedTasks.filter((t) => t.source === "calendar" || CLASS_RX.test(t.title || "") || DEADLINE_RX.test(t.title || ""));
+      document.getElementById("calendarWrap").innerHTML = calItems.length
+        ? calItems.map((t) => `<div class="row"><strong>${t.dueLabel || ""}</strong><span>${t.title}</span></div>`).join("")
+        : `<div style="color:var(--muted);">No classes or deadlines in the current sync payload.</div>`;
+
+      const cyc = state.cycle[dk] || {};
+      document.getElementById("cycleDay").value = cyc.day || "";
+      document.getElementById("cycleEnergy").value = cyc.energy || "";
+      document.getElementById("cycleMood").value = cyc.mood || "";
+      document.getElementById("journalBody").value = state.journal[dk] || "";
+      document.getElementById("execUrl").value = state.execUrl;
+      document.getElementById("syncKey").value = state.syncKey;
+      document.getElementById("allowanceEnabled").checked = !!state.allowanceEnabled;
+    }
+
+    async function pullCloud() {
+      const log = document.getElementById("debugLog");
+      try {
+        const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "unauthorized");
+        if (data.todayKey) state.todayKey = data.todayKey;
+        if (data.context) state.context = data.context;
+        if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
+        if (data.habitDays) state.habitDays = Object.assign({}, state.habitDays, data.habitDays);
+        if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks;
+        if (data.journal) state.journal = Object.assign({}, state.journal, data.journal);
+        if (data.cycle) state.cycle = Object.assign({}, state.cycle, data.cycle);
+        if (typeof data.stepsToday === "number") state.stepsToday = data.stepsToday;
+        saveLocal();
+        render();
+        document.getElementById("status").textContent = `Synced ${data.syncedAt || ""}`;
+        log.textContent = JSON.stringify(data, null, 2).slice(0, 1800);
+      } catch (err) {
+        document.getElementById("status").textContent = `Sync error: ${err.message}`;
+        log.textContent = String(err);
+      }
+    }
+
+    async function postAction(action, extra) {
+      const log = document.getElementById("debugLog");
+      try {
+        const res = await fetch(state.execUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({ key: state.syncKey, action }, extra || {}))
+        });
+        const out = await res.json();
+        log.textContent = JSON.stringify(out, null, 2);
+        document.getElementById("status").textContent = `Saved ${action}`;
+      } catch (err) {
+        log.textContent = String(err);
+      }
+    }
+
+    document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
+    document.getElementById("wallBtn").addEventListener("click", () => document.body.classList.toggle("wall"));
+    document.getElementById("settingsBtn").addEventListener("click", () => document.getElementById("settingsPanel").classList.toggle("hidden"));
+    document.getElementById("lunarToggle").addEventListener("click", () => document.getElementById("lunarText").classList.toggle("expanded"));
+    document.getElementById("prevDay").addEventListener("click", () => { state.dayOffset -= 1; render(); });
+    document.getElementById("nextDay").addEventListener("click", () => { state.dayOffset += 1; render(); });
+    document.getElementById("hideDoneToggle").addEventListener("click", () => { state.hideCompleted = !state.hideCompleted; render(); });
+    document.getElementById("noiseToggle").addEventListener("click", () => { state.showNoise = !state.showNoise; render(); });
+    document.getElementById("syncBtn").addEventListener("click", pullCloud);
+
+    document.getElementById("saveCfgBtn").addEventListener("click", () => {
+      state.execUrl = document.getElementById("execUrl").value.trim() || DEFAULT_EXEC_URL;
+      state.syncKey = document.getElementById("syncKey").value.trim() || "smuland2026";
+      state.allowanceEnabled = document.getElementById("allowanceEnabled").checked;
+      saveLocal();
+      render();
+      pullCloud();
+    });
+
+    document.getElementById("saveHabitsBtn").addEventListener("click", () => {
+      saveLocal();
+      postAction("saveHabits", { habitDays: state.habitDays });
+    });
+
+    document.getElementById("logStepsBtn").addEventListener("click", () => {
+      const steps = Number(document.getElementById("stepsInput").value || 0);
+      state.stepsToday = steps;
+      saveLocal();
+      render();
+      postAction("healthLog", { payload: { dateKey: activeKey(), steps, source: "pwa_manual" } });
+    });
+
+    document.getElementById("saveCycleBtn").addEventListener("click", () => {
+      const dk = activeKey();
+      state.cycle[dk] = {
+        day: document.getElementById("cycleDay").value,
+        energy: document.getElementById("cycleEnergy").value,
+        mood: document.getElementById("cycleMood").value
+      };
+      saveLocal();
+      postAction("saveJournal", {
+        payload: {
+          dateKey: dk,
+          moonName: state.context.moonName || "",
+          cycleDay: state.cycle[dk].day,
+          energy: state.cycle[dk].energy,
+          mood: state.cycle[dk].mood,
+          entry: { text: state.journal[dk] || "", cycle: state.cycle[dk] }
+        }
+      });
+    });
+
+    document.getElementById("saveJournalBtn").addEventListener("click", () => {
+      const dk = activeKey();
+      state.journal[dk] = document.getElementById("journalBody").value;
+      saveLocal();
+      const cyc = state.cycle[dk] || {};
+      postAction("saveJournal", {
+        payload: {
+          dateKey: dk,
+          moonName: state.context.moonName || "",
+          cycleDay: cyc.day || "",
+          energy: cyc.energy || "",
+          mood: cyc.mood || "",
+          entry: { text: state.journal[dk], cycle: cyc }
+        }
+      });
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `jenny-hub-${activeKey()}.json`;
+      a.click();
+    });
+
+    render();
+  </script>
 </body>
 </html>
