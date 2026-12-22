@@ -42,6 +42,7 @@
     .pill.vip { background: #fef3c7; color: #92400e; }
     .pill.family { background: #e0e7ff; color: #3730a3; }
     .pill.holiday { background: #fef08a; color: #713f12; }
+    .pill.danger { background: #ffe4e6; color: #9f1239; }
     .reaction-bar { padding: 10px 14px; border-radius: 12px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-weight: 700; margin-top: 12px; }
     .meter { height: 11px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 8px; }
     .meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--royal-700), #0f766e); }
@@ -139,10 +140,11 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 style="margin:0;">Action Cues &amp; Self-Notes (Up to 50)</h2>
+            <h2 style="margin:0;">Action Cues &amp; Self-Notes (Up to 500)</h2>
             <div style="color:var(--muted);">Adding a deadline signals the task onto your <strong>Calendar</strong> tab. Block or prioritize senders straight from each row.</div>
           </div>
           <div class="controls">
+            <span id="taskCountPill" class="pill">0 shown</span>
             <button class="btn light sm" id="noiseToggle" type="button">Blocked Rules: Hidden</button>
             <button class="btn primary sm" id="saveTasksBtn" type="button">Save Tasks</button>
           </div>
@@ -157,6 +159,9 @@
           </select>
           <input id="selfTaskDate" type="date" />
           <button class="btn primary sm" id="addSelfTaskBtn" type="button">Add Task (+ Calendar if dated)</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <input id="taskSearchInput" type="search" placeholder="Filter cues by sender, subject, or date..." />
         </div>
         <div id="tasksWrap"></div>
       </div>
@@ -267,8 +272,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v19";
-    const TASK_LIMIT = 50;
+    const STORAGE_KEY = "jenny_hub_v20";
+    const TASK_LIMIT = 500;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
     const HOLIDAY_FALLBACK = { "2026-12-24": "Christmas Eve", "2026-12-25": "Christmas Day", "2026-12-31": "New Year's Eve" };
@@ -300,7 +305,7 @@
     ];
 
     const state = {
-      tab: "habits", dayOffset: 0, hideDone: true, showNoise: false, todayKey: "2026-12-22",
+      tab: "habits", dayOffset: 0, hideDone: true, showNoise: false, taskQuery: "", todayKey: "2026-12-22",
       execUrl: DEFAULT_EXEC_URL, syncKey: "smuland2026", allowanceEnabled: false, pointValue: 0.25,
       targetDays7d: 5, pointsPerFullDay: 25, stepGoal: 11000,
       busSchedule: { schoolDay: "16:05-16:20", earlyDismissal: "13:30-13:45", weekendEnabled: false },
@@ -386,7 +391,7 @@
       badge.textContent = ok ? "Connected" : "Needs attention"; badge.style.background = ok ? "#dcfce7" : "#fee2e2"; badge.style.color = ok ? "#166534" : "#991b1b";
       document.getElementById("syncSummary").textContent = ok ? `Synced / Saved (${action})` : (data && data.error || "Sync issue");
       document.getElementById("syncMeta").textContent = (data && (data.syncedAt || data.updatedAt)) || "";
-      document.getElementById("syncDetails").innerHTML = [["Date", (data && data.todayKey) || activeKey()], ["Goals", Array.isArray(data && data.goals) ? `${data.goals.length} loaded` : `${state.goals.length} local`], ["Events", Array.isArray(data && data.calendarEvents) ? `${data.calendarEvents.length} synced` : "0"]].map(([k, v]) => `<div class="status-tile"><div style="font-size:0.76rem;color:var(--muted);">${k}</div><strong>${v}</strong></div>`).join("") + (data && data.sheetUrl ? `<a class="sheet-link" href="${data.sheetUrl}" target="_blank" rel="noopener">Open Warehouse Sheet</a>` : "");
+      document.getElementById("syncDetails").innerHTML = [["Date", (data && data.todayKey) || activeKey()], ["Goals", Array.isArray(data && data.goals) ? `${data.goals.length} loaded` : `${state.goals.length} local`], ["Tasks", Array.isArray(data && data.syncedTasks) ? `${data.syncedTasks.length} synced` : "0"]].map(([k, v]) => `<div class="status-tile"><div style="font-size:0.76rem;color:var(--muted);">${k}</div><strong>${v}</strong></div>`).join("") + (data && data.sheetUrl ? `<a class="sheet-link" href="${data.sheetUrl}" target="_blank" rel="noopener">Open Warehouse Sheet</a>` : "");
       document.getElementById("debugLog").textContent = JSON.stringify(data || {}, null, 2).slice(0, 1600);
     }
 
@@ -448,6 +453,7 @@
 
       document.getElementById("hideDoneToggle").textContent = `Hide Done: ${state.hideDone ? "ON" : "OFF"}`;
       document.getElementById("noiseToggle").textContent = `Blocked Rules: ${state.showNoise ? "Shown" : "Hidden"}`;
+      document.getElementById("taskSearchInput").value = state.taskQuery || "";
 
       const holidayName = (state.holidays && state.holidays[dk]) || HOLIDAY_FALLBACK[dk] || "";
       const hPill = document.getElementById("holidayPill"); hPill.textContent = holidayName; hPill.classList.toggle("hidden", !holidayName);
@@ -506,12 +512,14 @@
       document.getElementById("pointsSummary").textContent = `${rollingDays} of last 7 days complete (target: ${targetDays}/7)${state.allowanceEnabled ? ` • $${(splurgePts * state.pointValue).toFixed(2)}` : ""}`;
       document.getElementById("splurgePill").textContent = `${splurgePts} pts`;
 
-      // Tasks list (expanded to 50, shows sender, inline Block/Prioritize)
+      const q = String(state.taskQuery || "").trim().toLowerCase();
       const tasks = [...state.selfTasks, ...SEED_CUES, ...state.syncedTasks]
         .filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || !isBlockedTask(t)) && (state.showNoise || isPrioritizedTask(t)))
+        .filter((t) => !q || `${t.title || ""} ${t.sender || ""} ${t.dueDate || ""} ${t.cue || ""}`.toLowerCase().includes(q))
         .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0))
         .slice(0, TASK_LIMIT);
 
+      document.getElementById("taskCountPill").textContent = `${tasks.length} / ${TASK_LIMIT}`;
       document.getElementById("tasksWrap").innerHTML = tasks.length ? tasks.map((t) => {
         const done = state.completedTaskIds.includes(t.id), blocked = isBlockedTask(t);
         const pat = extractPattern(t.sender, t.title);
@@ -522,9 +530,8 @@
           ? `<button class="btn light sm" onclick="addDomainRule('prioritize','${pat.replace(/'/g, "")}')">Prioritize</button><button class="btn light sm" onclick="addDomainRule('block','${pat.replace(/'/g, "")}')">Block</button>`
           : "";
         return `<div class="row ${done ? "done" : ""} priority-high"><div style="flex:1;" onclick="toggleTaskDone('${t.id}')"><strong class="title-text">${t.title}</strong><div style="font-size:0.84rem;color:var(--muted);">${senderLine}${calSignal}</div></div>${pill}<div class="controls">${ruleBtns}<button class="btn danger" onclick="clearTask('${t.id}')">Clear</button></div></div>`;
-      }).join("") : `<div style="color:var(--muted);">No pending action cues.</div>`;
+      }).join("") : `<div style="color:var(--muted);">No matching action cues.</div>`;
 
-      // Calendar (includes synced events + deadline-signaled tasks)
       const cfg = state.dayCommute[dk] || { office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 };
       const isOffice = cfg.office === "Y";
       document.getElementById("officeYBtn").className = `yn-btn ${isOffice ? "active-y" : ""}`;
@@ -588,6 +595,7 @@
     document.getElementById("jumpTodayCalBtn").addEventListener("click", () => { state.dayOffset = 0; render(); });
     document.getElementById("hideDoneToggle").addEventListener("click", () => { state.hideDone = !state.hideDone; render(); });
     document.getElementById("noiseToggle").addEventListener("click", () => { state.showNoise = !state.showNoise; render(); });
+    document.getElementById("taskSearchInput").addEventListener("input", (e) => { state.taskQuery = e.target.value; saveLocal(); render(); });
     document.getElementById("syncBtn").addEventListener("click", pullCloud);
     document.getElementById("restoreClearedBtn").addEventListener("click", () => { state.clearedTaskIds = []; saveLocal(); render(); react("Restored cleared items."); });
     document.getElementById("saveStepsBtn").addEventListener("click", () => { const dk = activeKey(), steps = Math.max(0, Number(document.getElementById("stepsInput").value || 0)); state.stepsByDay[dk] = steps; saveLocal(); render(); postAction("healthLog", { payload: { dateKey: dk, steps, goal: state.stepGoal, mode: "replace", source: "pwa_manual" } }, `Saved ${steps.toLocaleString()} steps.`); });
