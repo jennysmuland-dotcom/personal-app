@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1D4ED8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>Jenny — Habit &amp; Cycle Hub</title>
   <style>
@@ -20,27 +22,39 @@
       --royal-100: #dbeafe;
       --ok: #0f766e;
       --border: #cbd5e1;
-      --radius: 20px;
-      --tap: 52px;
+      --radius: 18px;
+      --tap: 54px;
     }
 
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 55%, #e2e8f0 100%);
       color: var(--ink);
-      font-size: clamp(16px, 1.05vw, 18.5px);
+      font-size: clamp(16px, 1.1vw, 19px);
       line-height: 1.45;
-      min-height: 100vh;
     }
 
-    .shell { max-width: 1180px; margin: 0 auto; padding: 16px; }
+    .shell {
+      width: 100%;
+      max-width: none;
+      min-height: 100dvh;
+      margin: 0;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(22px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+    }
 
     .topbar {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
       background: linear-gradient(135deg, var(--royal-950), var(--royal-900) 55%, var(--royal-700));
-      color: #fff; border-radius: var(--radius); padding: 16px 20px;
+      color: #fff; border-radius: 14px; padding: 14px 18px;
       box-shadow: 0 14px 32px rgba(23, 37, 84, 0.24);
     }
 
@@ -54,9 +68,9 @@
     .btn[aria-selected="true"] { background: #fff; color: var(--royal-900); border-color: #fff; }
     .btn.light { background: var(--surface-soft); color: var(--ink); border-color: var(--border); }
     .btn.primary { background: var(--royal-700); color: #fff; border-color: var(--royal-700); }
-    .btn.danger { background: #fff1f2; color: #9f1239; border-color: #fecdd3; min-height: 40px; padding: 0 12px; font-size: 0.85rem; }
+    .btn.danger { background: #fff1f2; color: #9f1239; border-color: #fecdd3; min-height: 42px; padding: 0 12px; font-size: 0.85rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 16px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 14px 0; }
     .card {
       background: var(--surface); border: 1px solid var(--royal-100); border-radius: var(--radius);
       padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 8px 22px rgba(30, 58, 138, 0.06);
@@ -88,7 +102,7 @@
     .timer-chip {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
       border-radius: 999px; background: var(--royal-100); color: var(--royal-900);
-      font-weight: 700; font-size: 0.85rem;
+      font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
 
     .calendar-wrap { display: flex; flex-direction: column; gap: 12px; }
@@ -100,7 +114,7 @@
 
     .celestial-hero {
       background: radial-gradient(circle at 80% 20%, #3b82f6 0%, #1e3a8a 48%, #0f172a 100%);
-      color: #fff; border-radius: 24px; padding: 24px;
+      color: #fff; border-radius: 22px; padding: 24px;
       display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-bottom: 16px;
     }
     @media (max-width: 640px) { .celestial-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
@@ -117,7 +131,7 @@
       border: 1px solid var(--border); font-size: 1rem; background: #fff; color: var(--ink);
     }
     textarea { min-height: 130px; }
-    body.wall .shell { max-width: 100%; padding: 24px; }
+    body.wall .shell { padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
     body.wall .row { min-height: 82px; font-size: 1.15rem; }
   </style>
 </head>
@@ -136,14 +150,13 @@
         <button class="btn" role="tab" aria-selected="false" data-tab="journal">Journal</button>
       </nav>
       <div class="controls">
-        <button class="btn" id="wallBtn" type="button">Wall / Kiosk</button>
+        <button class="btn" id="wallBtn" type="button">Full-Screen / Wall</button>
         <button class="btn" id="syncBtn" type="button">Sync</button>
         <button class="btn" id="settingsBtn" type="button">Settings</button>
       </div>
     </header>
 
-    <!-- HABITS -->
-    <main id="tab-habits" style="margin-top:16px;">
+    <main id="tab-habits" style="margin-top:14px;">
       <div class="grid-2" style="margin-top:0;">
         <div class="card" style="margin:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -193,8 +206,7 @@
       <div id="sectionsWrap"></div>
     </main>
 
-    <!-- TASKS -->
-    <section id="tab-tasks" class="hidden" style="margin-top:16px;">
+    <section id="tab-tasks" class="hidden" style="margin-top:14px;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
@@ -207,8 +219,7 @@
       </div>
     </section>
 
-    <!-- DUE CALENDAR -->
-    <section id="tab-calendar" class="hidden" style="margin-top:16px;">
+    <section id="tab-calendar" class="hidden" style="margin-top:14px;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
           <div>
@@ -223,8 +234,7 @@
       </div>
     </section>
 
-    <!-- CYCLE & MOON -->
-    <section id="tab-cycle" class="hidden" style="margin-top:16px;">
+    <section id="tab-cycle" class="hidden" style="margin-top:14px;">
       <div class="celestial-hero">
         <svg width="116" height="116" viewBox="0 0 120 120" aria-hidden="true">
           <defs>
@@ -255,8 +265,7 @@
       </div>
     </section>
 
-    <!-- JOURNAL -->
-    <section id="tab-journal" class="hidden" style="margin-top:16px;">
+    <section id="tab-journal" class="hidden" style="margin-top:14px;">
       <div class="card">
         <h2 style="margin-top:0;">Daily Journal</h2>
         <textarea id="journalBody" placeholder="Reflections, physiology notes, wins..."></textarea>
@@ -267,7 +276,6 @@
       </div>
     </section>
 
-    <!-- SETTINGS -->
     <section id="settingsPanel" class="card hidden">
       <h3 style="margin-top:0;">Sync &amp; Clone Settings</h3>
       <div class="grid-2">
@@ -297,7 +305,6 @@
       </div>
     </section>
 
-    <!-- SPLURGE POINTS AT BOTTOM -->
     <section class="card splurge-footer">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <div>
@@ -310,7 +317,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v6";
+    const STORAGE_KEY = "jenny_hub_v7";
     const STEP_GOAL = 11000;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const HAS_GAS_BRIDGE = typeof google !== "undefined" && google.script && google.script.run;
@@ -368,15 +375,12 @@
     } catch (_) {}
 
     const activeTimers = {};
-
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
     function activeKey() {
       const d = new Date(state.todayKey + "T12:00:00");
       d.setDate(d.getDate() + state.dayOffset);
       return d.toISOString().slice(0, 10);
     }
-
     function fmtSec(s) {
       const v = Math.max(0, Number(s || 0));
       return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
@@ -384,55 +388,39 @@
 
     function toggleHabitTimer(goalId, defaultSec) {
       const key = `${activeKey()}:${goalId}`;
-      if (activeTimers[key]) {
-        clearInterval(activeTimers[key]);
-        delete activeTimers[key];
-        render();
-        return;
-      }
+      if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; }
       const dk = activeKey();
       state.habitDays[dk] = state.habitDays[dk] || { checked: {}, reps: {}, timers: {} };
       state.habitDays[dk].timers = state.habitDays[dk].timers || {};
       if (!state.habitDays[dk].timers[goalId]) state.habitDays[dk].timers[goalId] = defaultSec;
-
       activeTimers[key] = setInterval(() => {
         const cur = state.habitDays[dk].timers[goalId] ?? defaultSec;
         if (cur <= 1) {
-          clearInterval(activeTimers[key]);
-          delete activeTimers[key];
-          state.habitDays[dk].timers[goalId] = 0;
-          state.habitDays[dk].checked[goalId] = true;
-          saveLocal();
-          render();
-          return;
+          clearInterval(activeTimers[key]); delete activeTimers[key];
+          state.habitDays[dk].timers[goalId] = 0; state.habitDays[dk].checked[goalId] = true;
+          saveLocal(); render(); return;
         }
-        state.habitDays[dk].timers[goalId] = cur - 1;
-        render();
+        state.habitDays[dk].timers[goalId] = cur - 1; render();
       }, 1000);
       render();
     }
 
     function isImportantTask(t) {
       const title = t.title || "";
-      if (t.source === "calendar") return true;
-      if (LINKEDIN_RX.test(title)) return true;
-      if (PERSONAL_RX.test(title)) return true;
+      if (t.source === "calendar" || LINKEDIN_RX.test(title) || PERSONAL_RX.test(title)) return true;
       return !NOISE_RX.test(title);
     }
 
     function toggleTaskDone(id) {
       const i = state.completedTaskIds.indexOf(id);
-      if (i >= 0) state.completedTaskIds.splice(i, 1);
-      else state.completedTaskIds.push(id);
-      saveLocal();
-      render();
+      if (i >= 0) state.completedTaskIds.splice(i, 1); else state.completedTaskIds.push(id);
+      saveLocal(); render();
       postAction("saveTasks", { userState: { manualTasks: [], completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds, bucketOverrides: {} } });
     }
 
     function clearTask(id) {
       if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id);
-      saveLocal();
-      render();
+      saveLocal(); render();
       postAction("saveTasks", { userState: { manualTasks: [], completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds, bucketOverrides: {} } });
     }
 
@@ -443,7 +431,6 @@
       const meta = document.getElementById("syncMeta");
       const details = document.getElementById("syncDetails");
       const log = document.getElementById("debugLog");
-
       card.classList.remove("hidden");
       const ok = Boolean(data && data.ok);
       badge.textContent = ok ? "Connected" : "Needs attention";
@@ -451,16 +438,12 @@
       badge.style.color = ok ? "#166534" : "#991b1b";
       summary.textContent = ok ? (fallbackAction === "sync" ? "Synced with Google" : `Saved (${fallbackAction})`) : ((data && data.error) || "Sync issue");
       meta.textContent = (data && (data.syncedAt || data.updatedAt)) || new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-
       details.innerHTML = [
         ["Active Date", (data && data.todayKey) || activeKey()],
         ["Goals", Array.isArray(data && data.goals) ? `${data.goals.length} loaded` : `${state.goals.length} local`],
         ["Tasks", Array.isArray(data && data.syncedTasks) ? `${data.syncedTasks.length} synced` : `${state.syncedTasks.length} local`]
       ].map(([k, v]) => `<div class="status-tile"><div style="font-size:0.76rem;text-transform:uppercase;color:var(--muted);">${k}</div><div style="font-weight:700;margin-top:2px;">${v}</div></div>`).join("");
-
-      if (data && data.sheetUrl) {
-        details.innerHTML += `<a class="sheet-link" href="${data.sheetUrl}" target="_blank" rel="noopener">Open Warehouse Sheet</a>`;
-      }
+      if (data && data.sheetUrl) details.innerHTML += `<a class="sheet-link" href="${data.sheetUrl}" target="_blank" rel="noopener">Open Warehouse Sheet</a>`;
       log.textContent = JSON.stringify(data || {}, null, 2).slice(0, 1800);
     }
 
@@ -478,8 +461,7 @@
         state.completedTaskIds = Array.from(new Set(data.userState.completedIds || state.completedTaskIds));
         state.clearedTaskIds = Array.from(new Set(data.userState.dismissedIds || state.clearedTaskIds));
       }
-      saveLocal();
-      render();
+      saveLocal(); render();
       document.getElementById("status").textContent = `Synced ${data.syncedAt || ""}`;
       renderSyncResult(data, "sync");
     }
@@ -490,98 +472,57 @@
         b.setAttribute("aria-selected", active ? "true" : "false");
         document.getElementById("tab-" + b.dataset.tab).classList.toggle("hidden", !active);
       });
-
       const dk = activeKey();
       document.getElementById("dayLabel").textContent = dk;
       document.getElementById("hideDoneToggle").textContent = `Completed sections: ${state.hideCompleted ? "Hidden" : "Shown"}`;
       document.getElementById("noiseToggle").textContent = `Promos/Newsletters: ${state.showNoise ? "Shown" : "Hidden"}`;
       document.getElementById("contextMoon").textContent = `${state.context.moonName || "Lunar"} • ${state.context.illumination ?? "--"}%`;
       document.getElementById("lunarSummary").textContent = state.context.note || "Steady pacing; honor high-weight anchors first.";
-
       const steps = Number(state.stepsByDay[dk] || 0);
       document.getElementById("stepsDisplay").textContent = `${steps.toLocaleString()} / ${STEP_GOAL.toLocaleString()}`;
       document.getElementById("stepsBar").style.width = `${Math.min(100, (steps / STEP_GOAL) * 100)}%`;
 
       state.habitDays[dk] = state.habitDays[dk] || { checked: {}, reps: {}, timers: {} };
       const day = state.habitDays[dk];
-      day.checked = day.checked || {};
-      day.reps = day.reps || {};
-      day.timers = day.timers || {};
+      day.checked = day.checked || {}; day.reps = day.reps || {}; day.timers = day.timers || {};
 
       const wrap = document.getElementById("sectionsWrap");
       wrap.innerHTML = "";
       let pts = 0;
-
       ["morning", "strength", "night"].forEach((sec) => {
         const items = state.goals.filter((g) => g.section === sec);
         if (!items.length) return;
         const doneCount = items.filter((g) => (g.target || 1) > 1 ? (Number(day.reps[g.id] || 0) >= g.target) : !!day.checked[g.id]).length;
         items.forEach((g) => {
-          if ((g.target || 1) > 1) {
-            const ratio = Math.min(1, Number(day.reps[g.id] || 0) / g.target);
-            pts += Math.round(ratio * Number(g.points || 0));
-          } else if (day.checked[g.id]) {
-            pts += Number(g.points || 0);
-          }
+          if ((g.target || 1) > 1) pts += Math.round(Math.min(1, Number(day.reps[g.id] || 0) / g.target) * Number(g.points || 0));
+          else if (day.checked[g.id]) pts += Number(g.points || 0);
         });
         if (state.hideCompleted && doneCount === items.length) return;
-
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `<strong>${sec.toUpperCase()} (${doneCount}/${items.length})</strong>`;
-
         items.forEach((g) => {
           const target = Number(g.target || 1);
           if (target > 1) {
-            const reps = Number(day.reps[g.id] || 0);
-            const done = reps >= target;
+            const reps = Number(day.reps[g.id] || 0), done = reps >= target;
             const box = document.createElement("div");
             box.className = `row ${done ? "done" : ""}`;
-            box.style.flexDirection = "column";
-            box.style.alignItems = "stretch";
-            box.innerHTML = `
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="title-text" style="font-weight:700;">${g.label} (+${g.points || 0} pts)</span>
-                <span class="pill">${reps} / ${target}</span>
-              </div>
-              <div class="meter"><span style="width:${Math.min(100, (reps / target) * 100)}%"></span></div>
-              <div class="rep-btns">
-                <button class="btn light" type="button" data-rep="10">+10</button>
-                <button class="btn light" type="button" data-rep="20">+20</button>
-                <button class="btn light" type="button" data-rep="-10">-10</button>
-                <button class="btn danger" type="button" data-rep="reset">Reset</button>
-              </div>
-            `;
-            box.querySelectorAll("[data-rep]").forEach((b) => {
-              b.addEventListener("click", () => {
-                const v = b.dataset.rep;
-                if (v === "reset") day.reps[g.id] = 0;
-                else day.reps[g.id] = Math.max(0, Math.min(target, reps + Number(v)));
-                day.checked[g.id] = day.reps[g.id] >= target;
-                saveLocal();
-                render();
-              });
-            });
+            box.style.flexDirection = "column"; box.style.alignItems = "stretch";
+            box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="title-text" style="font-weight:700;">${g.label} (+${g.points || 0} pts)</span><span class="pill">${reps} / ${target}</span></div><div class="meter"><span style="width:${Math.min(100, (reps / target) * 100)}%"></span></div><div class="rep-btns"><button class="btn light" type="button" data-rep="10">+10</button><button class="btn light" type="button" data-rep="20">+20</button><button class="btn light" type="button" data-rep="-10">-10</button><button class="btn danger" type="button" data-rep="reset">Reset</button></div>`;
+            box.querySelectorAll("[data-rep]").forEach((b) => b.addEventListener("click", () => {
+              const v = b.dataset.rep;
+              day.reps[g.id] = v === "reset" ? 0 : Math.max(0, Math.min(target, reps + Number(v)));
+              day.checked[g.id] = day.reps[g.id] >= target;
+              saveLocal(); render();
+            }));
             card.appendChild(box);
           } else {
             const isChecked = !!day.checked[g.id];
             const row = document.createElement("div");
             row.className = `row ${isChecked ? "done" : ""}`;
-            const timerHtml = g.timerSeconds
-              ? `<span class="timer-chip" data-timer="${g.id}">${fmtSec(day.timers[g.id] ?? g.timerSeconds)} ${activeTimers[`${dk}:${g.id}`] ? "Pause" : "Start"}</span>`
-              : "";
-            row.innerHTML = `
-              <div style="display:flex;align-items:center;gap:12px;flex:1;" data-toggle="${g.id}">
-                <input class="check" type="checkbox" ${isChecked ? "checked" : ""} />
-                <span class="title-text">${g.label} <strong>(+${g.points || 0} pts)</strong></span>
-              </div>
-              ${timerHtml}
-            `;
-            row.querySelector(`[data-toggle="${g.id}"]`).addEventListener("click", () => {
-              day.checked[g.id] = !day.checked[g.id];
-              saveLocal();
-              render();
-            });
+            const timerHtml = g.timerSeconds ? `<span class="timer-chip" data-timer="${g.id}">${fmtSec(day.timers[g.id] ?? g.timerSeconds)} ${activeTimers[`${dk}:${g.id}`] ? "Pause" : "Start"}</span>` : "";
+            row.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex:1;" data-toggle="${g.id}"><input class="check" type="checkbox" ${isChecked ? "checked" : ""} /><span class="title-text">${g.label} <strong>(+${g.points || 0} pts)</strong></span></div>${timerHtml}`;
+            row.querySelector(`[data-toggle="${g.id}"]`).addEventListener("click", () => { day.checked[g.id] = !day.checked[g.id]; saveLocal(); render(); });
             const tChip = row.querySelector(`[data-timer="${g.id}"]`);
             if (tChip) tChip.addEventListener("click", () => toggleHabitTimer(g.id, g.timerSeconds));
             card.appendChild(row);
@@ -593,7 +534,6 @@
       const allowanceText = state.allowanceEnabled ? ` • Est. $${(pts * state.pointValue).toFixed(2)}` : " • Allowance multiplier inactive";
       document.getElementById("pointsSummary").textContent = `${pts} pts on ${dk}${allowanceText}`;
 
-      // Tasks
       const visibleTasks = state.syncedTasks.filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || isImportantTask(t)));
       document.getElementById("tasksWrap").innerHTML = visibleTasks.length
         ? visibleTasks.map((t) => {
@@ -602,49 +542,19 @@
           }).join("")
         : `<div style="color:var(--muted);">No synced tasks yet. Tap Sync to pull your live Calendar, LinkedIn, and priority inbox.</div>`;
 
-      // Due Calendar (per-day editable office flag + distinct prep & drive buffers)
       const calWrap = document.getElementById("calendarWrap");
       calWrap.innerHTML = "";
       for (let i = 0; i < 7; i++) {
-        const d = new Date(state.todayKey + "T12:00:00");
-        d.setDate(d.getDate() + i);
+        const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() + i);
         const dayKey = d.toISOString().slice(0, 10);
         const label = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
         const cfg = state.dayCommute[dayKey] || { office: false, prepMin: 30, driveMin: 35 };
         const dayEvents = state.syncedTasks.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dayKey);
-
-        const col = document.createElement("div");
-        col.className = "day-col";
-        col.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
-            <strong>${label}</strong>
-            <button class="btn light" type="button" style="min-height:34px;padding:0 10px;font-size:0.78rem;" data-office="${dayKey}">${cfg.office ? "Office ✓" : "Office?"}</button>
-          </div>
-          <div class="grid-2" style="gap:8px;margin:0 0 10px;">
-            <label style="font-size:0.78rem;">Prep (m)<input type="number" min="0" value="${cfg.prepMin}" data-prep="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label>
-            <label style="font-size:0.78rem;">Drive (m)<input type="number" min="0" value="${cfg.driveMin}" data-drive="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label>
-          </div>
-          ${dayEvents.length ? dayEvents.map((ev) => {
-            const done = state.completedTaskIds.includes(ev.id);
-            return `<div class="row ${done ? "done" : ""}" style="padding:10px;min-height:auto;margin-bottom:8px;"><div style="flex:1;min-width:0;" onclick="toggleTaskDone('${ev.id}')"><div class="title-text" style="font-size:0.88rem;font-weight:700;">${ev.title}</div></div><button class="btn danger" type="button" style="min-height:32px;padding:0 8px;" onclick="clearTask('${ev.id}')">×</button></div>`;
-          }).join("") : `<div style="font-size:0.85rem;color:var(--muted);">No events on this day</div>`}
-        `;
-        col.querySelector(`[data-office="${dayKey}"]`).addEventListener("click", () => {
-          cfg.office = !cfg.office;
-          state.dayCommute[dayKey] = cfg;
-          saveLocal();
-          render();
-        });
-        col.querySelector(`[data-prep="${dayKey}"]`).addEventListener("change", (e) => {
-          cfg.prepMin = Math.max(0, Number(e.target.value || 0));
-          state.dayCommute[dayKey] = cfg;
-          saveLocal();
-        });
-        col.querySelector(`[data-drive="${dayKey}"]`).addEventListener("change", (e) => {
-          cfg.driveMin = Math.max(0, Number(e.target.value || 0));
-          state.dayCommute[dayKey] = cfg;
-          saveLocal();
-        });
+        const col = document.createElement("div"); col.className = "day-col";
+        col.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;"><strong>${label}</strong><button class="btn light" type="button" style="min-height:34px;padding:0 10px;font-size:0.78rem;" data-office="${dayKey}">${cfg.office ? "Office ✓" : "Office?"}</button></div><div class="grid-2" style="gap:8px;margin:0 0 10px;"><label style="font-size:0.78rem;">Prep (m)<input type="number" min="0" value="${cfg.prepMin}" data-prep="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label><label style="font-size:0.78rem;">Drive (m)<input type="number" min="0" value="${cfg.driveMin}" data-drive="${dayKey}" style="min-height:38px;padding:6px 8px;" /></label></div>${dayEvents.length ? dayEvents.map((ev) => { const done = state.completedTaskIds.includes(ev.id); return `<div class="row ${done ? "done" : ""}" style="padding:10px;min-height:auto;margin-bottom:8px;"><div style="flex:1;min-width:0;" onclick="toggleTaskDone('${ev.id}')"><div class="title-text" style="font-size:0.88rem;font-weight:700;">${ev.title}</div></div><button class="btn danger" type="button" style="min-height:32px;padding:0 8px;" onclick="clearTask('${ev.id}')">×</button></div>`; }).join("") : `<div style="font-size:0.85rem;color:var(--muted);">No events on this day</div>`}`;
+        col.querySelector(`[data-office="${dayKey}"]`).addEventListener("click", () => { cfg.office = !cfg.office; state.dayCommute[dayKey] = cfg; saveLocal(); render(); });
+        col.querySelector(`[data-prep="${dayKey}"]`).addEventListener("change", (e) => { cfg.prepMin = Math.max(0, Number(e.target.value || 0)); state.dayCommute[dayKey] = cfg; saveLocal(); });
+        col.querySelector(`[data-drive="${dayKey}"]`).addEventListener("change", (e) => { cfg.driveMin = Math.max(0, Number(e.target.value || 0)); state.dayCommute[dayKey] = cfg; saveLocal(); });
         calWrap.appendChild(col);
       }
 
@@ -664,13 +574,8 @@
           .withFailureHandler((e) => renderSyncResult({ ok: false, error: (e && e.message) || "Apps Script error" }, "sync")).getSyncedData();
         return;
       }
-      try {
-        const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}`, { cache: "no-store" });
-        applyCloudData(await res.json());
-      } catch (err) {
-        document.getElementById("status").textContent = `Sync error: ${err.message}`;
-        renderSyncResult({ ok: false, error: err.message }, "sync");
-      }
+      try { const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}`, { cache: "no-store" }); applyCloudData(await res.json()); }
+      catch (err) { document.getElementById("status").textContent = `Sync error: ${err.message}`; renderSyncResult({ ok: false, error: err.message }, "sync"); }
     }
 
     async function postAction(action, extra) {
@@ -684,13 +589,17 @@
         const out = await res.json();
         document.getElementById("status").textContent = `Saved ${action}`;
         renderSyncResult(Object.assign({ action }, out), action);
-      } catch (err) {
-        renderSyncResult({ ok: false, action, error: err.message }, action);
-      }
+      } catch (err) { renderSyncResult({ ok: false, action, error: err.message }, action); }
     }
 
     document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
-    document.getElementById("wallBtn").addEventListener("click", () => document.body.classList.toggle("wall"));
+    document.getElementById("wallBtn").addEventListener("click", async () => {
+      document.body.classList.toggle("wall");
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        else if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+      } catch (_) {}
+    });
     document.getElementById("settingsBtn").addEventListener("click", () => document.getElementById("settingsPanel").classList.toggle("hidden"));
     document.getElementById("lunarToggle").addEventListener("click", () => document.getElementById("lunarPanel").classList.toggle("hidden"));
     document.getElementById("prevDay").addEventListener("click", () => { state.dayOffset -= 1; render(); });
@@ -706,32 +615,24 @@
       state.allowanceEnabled = document.getElementById("allowanceEnabled").checked;
       saveLocal(); render(); pullCloud();
     });
-
     document.getElementById("saveHabitsBtn").addEventListener("click", () => { saveLocal(); postAction("saveHabits", { habitDays: state.habitDays }); });
-
     document.getElementById("logStepsBtn").addEventListener("click", () => {
-      const dk = activeKey();
-      const steps = Math.max(0, Number(document.getElementById("stepsInput").value || 0));
-      state.stepsByDay[dk] = steps;
-      saveLocal(); render();
+      const dk = activeKey(), steps = Math.max(0, Number(document.getElementById("stepsInput").value || 0));
+      state.stepsByDay[dk] = steps; saveLocal(); render();
       postAction("healthLog", { payload: { dateKey: dk, steps, goal: STEP_GOAL, mode: "replace", source: "pwa_manual" } });
     });
-
     document.getElementById("saveCycleBtn").addEventListener("click", () => {
       const dk = activeKey();
       state.cycle[dk] = { day: document.getElementById("cycleDay").value, energy: document.getElementById("cycleEnergy").value, mood: document.getElementById("cycleMood").value };
       saveLocal();
       postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: state.cycle[dk].day, energy: state.cycle[dk].energy, mood: state.cycle[dk].mood, entry: { text: state.journal[dk] || "", cycle: state.cycle[dk] } } });
     });
-
     document.getElementById("saveJournalBtn").addEventListener("click", () => {
       const dk = activeKey();
-      state.journal[dk] = document.getElementById("journalBody").value;
-      saveLocal();
+      state.journal[dk] = document.getElementById("journalBody").value; saveLocal();
       const cyc = state.cycle[dk] || {};
       postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: cyc.day || "", energy: cyc.energy || "", mood: cyc.mood || "", entry: { text: state.journal[dk], cycle: cyc } } });
     });
-
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `jenny-hub-${activeKey()}.json`; a.click();
