@@ -46,6 +46,7 @@
     .row.slot-buffer { background: #fefce8; border: 2px solid #ca8a04; }
     .row.slot-conflict { background: #fff1f2; border: 2px solid #e11d48; }
     .row.priority-high { border-left: 5px solid var(--royal-900); background: #f0f7ff; }
+    .allday-strip { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid var(--royal-100); margin-bottom: 12px; }
     .check { width: 26px; height: 26px; accent-color: var(--ok); flex-shrink: 0; cursor: pointer; }
     .pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--royal-100); color: var(--royal-900); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pill.ok { background: #dcfce7; color: #166534; }
@@ -81,6 +82,8 @@
     .drawer-panel { width: min(460px, 100%); height: 100dvh; overflow-y: auto; background: #fff; padding: 18px; box-shadow: -12px 0 32px rgba(15,23,42,0.28); }
     .modal-card { width: min(440px, 100%); margin: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 20px 44px rgba(15,23,42,0.35); }
     .lunar-svg { width: 100%; height: 165px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--royal-100); margin-top: 8px; }
+    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; }
+    .dial-svg { width: min(380px, 100%); height: auto; }
     @media (max-width: 640px) {
       .topbar { padding: 10px 12px; }
       .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
@@ -161,7 +164,7 @@
         <div class="card-head">
           <div class="row-main">
             <h2 style="margin:0;font-size:1.15rem;">Action Cues &amp; Self-Notes</h2>
-            <div class="row-meta">Tap any row to expand details, suggested next-step deadline, or hide shipping notices.</div>
+            <div class="row-meta">Tap any row to expand details, set an all-day Calendar deadline, or hide shipping notices.</div>
           </div>
           <div class="controls">
             <span id="taskCountPill" class="pill">0 shown</span>
@@ -198,10 +201,16 @@
             <span id="conflictSummaryPill" class="pill ok">0 conflicts</span>
           </div>
           <div class="controls">
+            <div class="yn-group">
+              <button class="yn-btn active-y" id="viewVerticalBtn" type="button">Vertical</button>
+              <button class="yn-btn" id="viewDialBtn" type="button">24h Dial</button>
+            </div>
             <label class="row-meta" style="margin:0;">Pickup Buffer <select id="pickupMinSelect" style="min-height:36px;width:auto;"><option value="10" selected>10m</option><option value="15">15m</option><option value="20">20m</option></select></label>
             <button class="btn light sm" id="restoreClearedBtn" type="button">Restore Cleared</button>
           </div>
         </div>
+
+        <div id="allDayDeadlinesStrip" class="allday-strip hidden"></div>
 
         <div class="card" style="background:var(--surface-soft);margin-bottom:10px;">
           <div class="card-head" style="margin:0;">
@@ -247,6 +256,11 @@
             <button class="btn primary sm" id="addAdhocBtn" type="button">Propose Multi-Hour Slot</button>
           </div>
         </div>
+
+        <div id="dialWrap" class="dial-wrap hidden">
+          <svg id="dayDialSvg" class="dial-svg" viewBox="0 0 360 360"></svg>
+          <div id="dialLegend" class="row-meta"></div>
+        </div>
         <div id="timelineWrap"></div>
       </div>
     </section>
@@ -257,7 +271,7 @@
         <div class="card-head">
           <div class="row-main">
             <h2 style="margin:0;font-size:1.15rem;">Staple Meals &amp; Cook Log</h2>
-            <div class="row-meta">Log <strong>Cooked</strong> to deduct inventory or <strong>Ordered Out</strong> without guilt.</div>
+            <div class="row-meta">Slot any meal onto a day's Calendar as a proposal, log <strong>Cooked</strong> to deduct inventory, or <strong>Ordered Out</strong>.</div>
           </div>
           <button class="btn light sm" id="logTakeoutBtn" type="button">Ordered Out</button>
         </div>
@@ -339,7 +353,7 @@
     <section id="tab-news" class="hidden" style="margin-top:12px;">
       <div class="card">
         <div class="card-head">
-          <div class="row-main"><h2 style="margin:0;font-size:1.15rem;">Feed Reader &amp; Saved Queue</h2><div class="row-meta">RSS-backed (*The Atlantic* via Apps Script; save NYT / New Yorker clips here).</div></div>
+          <div class="row-main"><h2 style="margin:0;font-size:1.15rem;">Feed Reader &amp; Saved Queue</h2><div class="row-meta">RSS-backed (The Atlantic via Apps Script; save NYT / New Yorker clips here).</div></div>
           <button class="btn primary sm" id="saveNewsBtn" type="button">Save Queue</button>
         </div>
         <div class="grid-2" style="margin:0 0 10px;">
@@ -358,6 +372,30 @@
         <span class="pill" id="splurgePill">0 pts</span>
       </div>
     </section>
+  </div>
+
+  <!-- TASK DEADLINE MODAL -->
+  <div id="deadlineModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add All-Day Deadline">
+    <div class="modal-card">
+      <div class="card-head"><h3 style="margin:0;">Add All-Day Deadline to Calendar</h3><button class="btn light sm" id="closeDeadlineBtn" type="button">Close</button></div>
+      <div class="row-meta" id="deadlineTaskTitle" style="margin-bottom:8px;"></div>
+      <label class="row-meta">Deadline Date <input id="deadlineDateInput" type="date" /></label>
+      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmDeadlineBtn" type="button">Save All-Day Deadline</button></div>
+    </div>
+  </div>
+
+  <!-- MEAL SLOT PROPOSAL MODAL -->
+  <div id="mealSlotModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Propose Meal on Calendar">
+    <div class="modal-card">
+      <div class="card-head"><h3 style="margin:0;">Slot Meal as Calendar Proposal</h3><button class="btn light sm" id="closeMealSlotBtn" type="button">Close</button></div>
+      <div class="row-meta" id="mealSlotTitle" style="margin-bottom:8px;"></div>
+      <div class="grid-2">
+        <label class="row-meta">Date <input id="mealSlotDate" type="date" /></label>
+        <label class="row-meta">Start Hour <select id="mealSlotStart"></select></label>
+        <label class="row-meta">End Hour <select id="mealSlotEnd"></select></label>
+      </div>
+      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmMealSlotBtn" type="button">Add Proposal to Calendar</button></div>
+    </div>
   </div>
 
   <!-- DIRECT CALENDAR PICKER MODAL -->
@@ -403,7 +441,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v29";
+    const STORAGE_KEY = "jenny_hub_v30";
     const TASK_LIMIT = 500;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
@@ -450,7 +488,7 @@
     const STAPLES_CART = ["Olive oil", "Kosher salt", "Black pepper", "Garlic", "Butter"];
 
     const state = {
-      tab: "habits", dayOffset: 0, hideDone: true, showNoise: false, showShipping: false, hideSchoolFyi: false, taskQuery: "", todayKey: "2026-12-23",
+      tab: "habits", calView: "vertical", dayOffset: 0, hideDone: true, showNoise: false, showShipping: false, hideSchoolFyi: false, taskQuery: "", todayKey: "2026-12-23",
       execUrl: DEFAULT_EXEC_URL, syncKey: "smuland2026", allowanceEnabled: false, pointValue: 0.25,
       targetDays7d: 5, pointsPerFullDay: 25, stepGoal: 11000, travelBufferMin: 15, pickupMin: 10,
       kbWeightKg: 16, kbStrokeMode: 2, cycleStartDate: "2026-12-14", cycleLength: 28,
@@ -459,6 +497,7 @@
       domainRules: { block: DEFAULT_BLOCK, prioritize: DEFAULT_PRIO },
       journalCategories: ["Physiology", "Stress & Load", "Family Logistics", "Sleep & Heat", "Gratitude"],
       stepsByDay: {}, healthSources: {}, completedTaskIds: [], clearedTaskIds: [], expandedTaskIds: ["cue_takostudy"], selfTasks: [],
+      allDayDeadlines: [],
       dayCommute: {}, adhocByDay: {}, journalEntries: [], gratitudeByDay: {}, holidays: HOLIDAY_FALLBACK,
       hourlyWeather: {},
       mealInventory: [{ id: "inv_cheddar", name: "Cheddar cheese (8oz bag)", qty: 8, unit: "oz", allocation: "free", linkedMealId: "meal_chili", status: "ok" }],
@@ -470,7 +509,7 @@
     try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (s) Object.assign(state, s); } catch (_) {}
 
     const draftDays = {}, activeTimers = {};
-    let editingSlot = null, pendingGcal = null;
+    let editingSlot = null, pendingGcal = null, pendingDeadlineTask = null, pendingMealTitle = "";
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function react(msg) { const b = document.getElementById("reactionBar"); b.textContent = msg; b.classList.remove("hidden"); clearTimeout(window._rt); window._rt = setTimeout(() => b.classList.add("hidden"), 5000); }
     function activeKey() { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() + state.dayOffset); return d.toISOString().slice(0, 10); }
@@ -482,6 +521,22 @@
 
     function isShippingTask(t) { return /\b(shipped|out for delivery|delivery confirmation|order received|tracking|arriving today|carrier)\b/i.test(`${t.title || ""} ${t.snippet || ""} ${t.bodyPreview || ""}`); }
     function toggleTaskExpand(id) { const idx = state.expandedTaskIds.indexOf(id); if (idx >= 0) state.expandedTaskIds.splice(idx, 1); else state.expandedTaskIds.push(id); saveLocal(); render(); }
+
+    function openDeadlineModal(taskId, title, dueDate) {
+      pendingDeadlineTask = { id: taskId, title };
+      document.getElementById("deadlineTaskTitle").textContent = title;
+      document.getElementById("deadlineDateInput").value = dueDate || activeKey();
+      document.getElementById("deadlineModal").classList.remove("hidden");
+    }
+
+    function openMealSlotModal(title) {
+      pendingMealTitle = title;
+      document.getElementById("mealSlotTitle").textContent = title;
+      document.getElementById("mealSlotDate").value = activeKey();
+      document.getElementById("mealSlotStart").value = "17";
+      document.getElementById("mealSlotEnd").value = "18";
+      document.getElementById("mealSlotModal").classList.remove("hidden");
+    }
 
     function weatherCodeToIcon(code) { if (code === 0) return "☀️"; if (code <= 3) return "⛅"; if (code <= 48) return "☁️"; if (code <= 67) return "🌧️"; if (code <= 77) return "❄️"; return "⛈️"; }
 
@@ -526,6 +581,49 @@
       svg.innerHTML = `<polyline fill="none" stroke="#1e3a8a" stroke-width="2.2" points="${moonPts.join(" ")}" /><polyline fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5 3" points="${cycPts.join(" ")}" />${dots.join("")}<line x1="${hereX.toFixed(1)}" y1="8" x2="${hereX.toFixed(1)}" y2="132" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="3 2" /><circle cx="${hereX.toFixed(1)}" cy="${hereY.toFixed(1)}" r="5.5" fill="#e11d48" /><text x="12" y="148" font-size="9.5" font-weight="700" fill="#1e3a8a">Dec 14, 2026</text><text x="${Math.min(250, Math.max(18, hereX - 24)).toFixed(1)}" y="18" font-size="9" font-weight="700" fill="#e11d48">YOU ARE HERE</text><text x="268" y="148" font-size="9.5" font-weight="700" fill="#0f766e">${fmtDisplayDate(dk)}</text>`;
     }
 
+    function polarToCartesian(cx, cy, r, hourFloat) {
+      const angle = ((hourFloat / 24) * 360 - 90) * (Math.PI / 180);
+      return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+    }
+    function arcPath(cx, cy, r, startH, endH) {
+      const s = polarToCartesian(cx, cy, r, startH), e = polarToCartesian(cx, cy, r, endH);
+      const large = ((endH - startH) % 24) > 12 ? 1 : 0;
+      return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+    }
+    function renderDayDial(dk, dayEvs, cfg, slots, busInfo) {
+      const svg = document.getElementById("dayDialSvg"); if (!svg) return;
+      const cx = 180, cy = 180, r = 128;
+      const now = new Date(), nowHour = dk === state.todayKey ? (now.getHours() + now.getMinutes() / 60) : 0;
+      const parts = [];
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="18" />`);
+      if (nowHour > 0) parts.push(`<path d="${arcPath(cx, cy, r, 0, Math.min(23.9, nowHour))}" fill="none" stroke="#cbd5e1" stroke-width="18" stroke-linecap="butt" opacity="0.6" />`);
+      for (let h = 0; h < 24; h += 3) {
+        const p = polarToCartesian(cx, cy, r + 22, h);
+        parts.push(`<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="700" fill="#475569">${h === 0 ? "12a" : (h === 12 ? "12p" : (h > 12 ? `${h - 12}p` : `${h}a`))}</text>`);
+      }
+      dayEvs.forEach((ev) => {
+        const iv = eventIntervalMins(ev); if (!iv) return;
+        const sh = iv.startMin / 60, eh = Math.max(sh + 0.5, iv.endMin / 60);
+        const col = ev.calendarSource === "family" ? "#4f46e5" : "#1d4ed8";
+        parts.push(`<path d="${arcPath(cx, cy, r, sh, eh)}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" />`);
+      });
+      if (cfg.office === "Y") {
+        parts.push(`<path d="${arcPath(cx, cy, r - 18, Number(cfg.prepHour ?? 8), Number(cfg.prepHour ?? 8) + 0.6)}" fill="none" stroke="#0f766e" stroke-width="8" stroke-linecap="round" />`);
+        parts.push(`<path d="${arcPath(cx, cy, r - 18, Number(cfg.driveHour ?? 9), Number(cfg.driveHour ?? 9) + 0.5)}" fill="none" stroke="#0284c7" stroke-width="8" stroke-linecap="round" />`);
+      }
+      slots.forEach((s) => {
+        const sh = Number(s.hour || 12), eh = Math.max(sh + 1, Number(s.endHour || (sh + 1)));
+        parts.push(`<path d="${arcPath(cx, cy, r + 14, sh, eh)}" fill="none" stroke="${s.accepted ? "#0f766e" : "#d97706"}" stroke-width="7" stroke-dasharray="${s.accepted ? "" : "4 3"}" />`);
+      });
+      if (dk === state.todayKey) {
+        const tip = polarToCartesian(cx, cy, r + 10, nowHour);
+        parts.push(`<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#e11d48" stroke-width="2.5" /><circle cx="${cx}" cy="${cy}" r="5" fill="#e11d48" />`);
+      }
+      parts.push(`<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="13" font-weight="800" fill="#172554">${fmtDisplayDate(dk)}</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#475569">${dayEvs.length} events · ${slots.length} slots</text>`);
+      svg.innerHTML = parts.join("");
+      document.getElementById("dialLegend").textContent = "Blue = Personal Cal · Indigo = Family Cal · Amber = Proposed Slots · Teal = Accepted/Prep";
+    }
+
     function rollingWindowKeys(dk, days = 7) { const keys = []; for (let i = 0; i < days; i++) { const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - i); keys.push(d.toISOString().slice(0, 10)); } return keys; }
     function rollingStepsTotal(dk) { return rollingWindowKeys(dk, 7).reduce((sum, k) => sum + Number(state.stepsByDay[k] || 0), 0); }
     function rollingRepsTotal(dk, goalId) { return rollingWindowKeys(dk, 7).reduce((sum, k) => sum + Number((state.habitDays[k]?.reps?.[goalId]) || 0), 0); }
@@ -544,8 +642,7 @@
     function eventIntervalMins(ev) {
       const s = new Date(ev.startTime || ev.sortTime); if (isNaN(s.getTime())) return null;
       const e = ev.endTime ? new Date(ev.endTime) : new Date(s.getTime() + 60 * 60000);
-      const startMin = s.getHours() * 60 + s.getMinutes();
-      const endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes());
+      const startMin = s.getHours() * 60 + s.getMinutes(), endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes());
       return { startMin, endMin };
     }
 
@@ -572,15 +669,9 @@
         for (let j = i + 1; j < intervals.length; j++) {
           const a = intervals[i], b = intervals[j];
           if ((a.kind === "pickup_prep" && b.kind === "calendar") || (b.kind === "pickup_prep" && a.kind === "calendar")) continue;
-          const overlaps = a.startMin < b.endMin && b.startMin < a.endMin;
-          const gap = Math.max(b.startMin - a.endMin, a.startMin - b.endMin);
-          if (overlaps) {
-            conflictCount++;
-            for (let h = Math.floor(Math.min(a.startMin, b.startMin) / 60); h <= Math.floor(Math.max(a.endMin, b.endMin) / 60); h++) hourStatus[h] = "conflict";
-          } else if (gap >= 0 && gap < buf) {
-            bufferCount++;
-            for (let h = Math.floor(Math.min(a.startMin, b.startMin) / 60); h <= Math.floor(Math.max(a.endMin, b.endMin) / 60); h++) if (hourStatus[h] !== "conflict") hourStatus[h] = "buffer";
-          }
+          const overlaps = a.startMin < b.endMin && b.startMin < a.endMin, gap = Math.max(b.startMin - a.endMin, a.startMin - b.endMin);
+          if (overlaps) { conflictCount++; for (let h = Math.floor(Math.min(a.startMin, b.startMin) / 60); h <= Math.floor(Math.max(a.endMin, b.endMin) / 60); h++) hourStatus[h] = "conflict"; }
+          else if (gap >= 0 && gap < buf) { bufferCount++; for (let h = Math.floor(Math.min(a.startMin, b.startMin) / 60); h <= Math.floor(Math.max(a.endMin, b.endMin) / 60); h++) if (hourStatus[h] !== "conflict") hourStatus[h] = "buffer"; }
         }
       }
       return { hourStatus, hourNotes, conflictCount, bufferCount };
@@ -608,7 +699,7 @@
     function isGoalSatisfiedForDay(dk, g) { const day = state.habitDays[dk] || { checked: {}, reps: {} }, target = Number(g.target || 1); if (g.section === "strength" && target > 1) return Number(day.reps?.[g.id] || 0) >= target || rollingRepsTotal(dk, g.id) >= target * 7; return target > 1 ? Number(day.reps?.[g.id] || 0) >= target : !!day.checked?.[g.id]; }
     function isDayFullComplete(dk) { const day = state.habitDays[dk]; if (!day) return false; return Math.max(state.goals.filter((g) => isGoalSatisfiedForDay(dk, g)).length, Object.values(day.checked || {}).filter(Boolean).length) >= Math.min(16, state.goals.length); }
     function countRollingFullDays() { let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() - i); if (isDayFullComplete(d.toISOString().slice(0, 10))) n++; } return n; }
-    function populateHourSelects() { const opts = []; for (let h = 6; h <= 22; h++) opts.push(`<option value="${h}">${fmtHour(h)}</option>`); ["prepHourSelect", "driveHourSelect", "returnHourSelect", "adhocHour", "adhocEndHour", "editSlotHour", "editSlotEndHour"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = opts.join(""); }); }
+    function populateHourSelects() { const opts = []; for (let h = 6; h <= 22; h++) opts.push(`<option value="${h}">${fmtHour(h)}</option>`); ["prepHourSelect", "driveHourSelect", "returnHourSelect", "adhocHour", "adhocEndHour", "editSlotHour", "editSlotEndHour", "mealSlotStart", "mealSlotEnd"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = opts.join(""); }); }
     function toggleHabitTimer(goalId, defaultSec) { const dk = activeKey(), key = `${dk}:${goalId}`, dr = ensureDraft(dk); if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; } if (!dr.timers[goalId]) dr.timers[goalId] = defaultSec; activeTimers[key] = setInterval(() => { const cur = dr.timers[goalId] ?? defaultSec; if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; dr.timers[goalId] = 0; dr.checked[goalId] = true; render(); return; } dr.timers[goalId] = cur - 1; render(); }, 1000); render(); }
 
     function renderSyncResult(data, action) {
@@ -674,6 +765,10 @@
       document.getElementById("taskSearchInput").value = state.taskQuery || "";
       document.getElementById("calDayLabel").textContent = fmtDisplayDate(dk);
       document.getElementById("pickupMinSelect").value = String(state.pickupMin ?? 10);
+      document.getElementById("viewVerticalBtn").className = `yn-btn ${state.calView === "vertical" ? "active-y" : ""}`;
+      document.getElementById("viewDialBtn").className = `yn-btn ${state.calView === "dial" ? "active-y" : ""}`;
+      document.getElementById("dialWrap").classList.toggle("hidden", state.calView !== "dial");
+      document.getElementById("timelineWrap").classList.toggle("hidden", state.calView === "dial");
 
       const holidayName = state.holidays?.[dk] || HOLIDAY_FALLBACK[dk] || "";
       const hPill = document.getElementById("holidayPill"); hPill.textContent = holidayName; hPill.classList.toggle("hidden", !holidayName);
@@ -761,10 +856,19 @@
         const pill = shipping ? `<span class="pill warn">Shipping</span>` : (blocked ? `<span class="pill danger">Blocked</span>` : `<span class="pill vip">${t.cue || (t.source === "self_note" ? "Self-Note" : "Cue")}</span>`);
         const detailHtml = expanded ? `<div class="row-detail"><div>${t.bodyPreview || t.snippet || "No body snippet cached; open in Gmail to review attachments."}</div><div class="row-meta" style="margin-top:6px;"><strong>Next step:</strong> ${t.nextDeadline || (t.dueDate ? `Due ${fmtDisplayDate(t.dueDate)}` : "Pick a target follow-up date")}</div></div>` : "";
         const ruleBtns = t.source !== "self_note" ? `<button class="btn light sm" onclick="event.stopPropagation();addDomainRule('prioritize','${pat.replace(/'/g, "")}')">Prioritize</button><button class="btn light sm" onclick="event.stopPropagation();addDomainRule('block','${pat.replace(/'/g, "")}')">Block</button>` : "";
-        return `<div class="row ${done ? "done" : ""} priority-high" onclick="toggleTaskExpand('${t.id}')"><div class="row-main"><strong class="title-text">${t.title}</strong><div class="row-meta">${senderLine}${calSignal} · ${expanded ? "Hide details" : "Expand"}</div>${detailHtml}</div><div class="row-actions">${pill}<button class="btn light sm" onclick="event.stopPropagation();toggleTaskDone('${t.id}')">${done ? "Undo" : "Done"}</button>${ruleBtns}<button class="btn danger" onclick="event.stopPropagation();clearTask('${t.id}')">Clear</button></div></div>`;
+        return `<div class="row ${done ? "done" : ""} priority-high" onclick="toggleTaskExpand('${t.id}')"><div class="row-main"><strong class="title-text">${t.title}</strong><div class="row-meta">${senderLine}${calSignal} · ${expanded ? "Hide details" : "Expand"}</div>${detailHtml}</div><div class="row-actions">${pill}<button class="btn primary sm" onclick="event.stopPropagation();openDeadlineModal('${t.id}','${t.title.replace(/'/g, "")}','${t.dueDate || ""}')">Add Deadline</button><button class="btn light sm" onclick="event.stopPropagation();toggleTaskDone('${t.id}')">${done ? "Undo" : "Done"}</button>${ruleBtns}<button class="btn danger" onclick="event.stopPropagation();clearTask('${t.id}')">Clear</button></div></div>`;
       }).join("") : `<div class="row-meta">No matching action cues.</div>`;
 
       const cfg = state.dayCommute[dk] || { office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, isOffice = cfg.office === "Y";
+      const dayDeadlines = (state.allDayDeadlines || []).filter((d) => d.dateKey === dk);
+      const deadlineStrip = document.getElementById("allDayDeadlinesStrip");
+      if (dayDeadlines.length) {
+        deadlineStrip.classList.remove("hidden");
+        deadlineStrip.innerHTML = `<strong>All-Day Deadlines:</strong>` + dayDeadlines.map((d) => `<span class="pill vip">📌 ${d.title}</span>`).join("");
+      } else {
+        deadlineStrip.classList.add("hidden");
+      }
+
       const deadlineEvents = state.selfTasks.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: `Deadline: ${t.title}`, startTime: `${dk}T10:00:00`, endTime: `${dk}T11:00:00`, timeLabel: "Deadline", calendarSource: "deadline" }));
       const seedDatedEvents = SEED_CUES.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: t.title, startTime: `${dk}T12:00:00`, endTime: `${dk}T14:00:00`, timeLabel: t.dueLabel, calendarSource: "cue_local" }));
       const dayEvs = [...state.calendarEvents.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dk), ...deadlineEvents, ...seedDatedEvents];
@@ -779,6 +883,8 @@
       const slots = state.adhocByDay[dk] || [], busHour = busInfo.enabled ? Math.floor((parseHhMmToMins(String(busInfo.window).split("-")[0]) ?? 965) / 60) : null;
       const { hourStatus, hourNotes, conflictCount, bufferCount } = buildDayIntervals(dayEvs, cfg, slots, busInfo, state.travelBufferMin, state.pickupMin);
       const cPill = document.getElementById("conflictSummaryPill"); cPill.textContent = conflictCount ? `${conflictCount} conflict(s)` : (bufferCount ? `${bufferCount} pickup/buffer` : "No conflicts"); cPill.className = `pill ${conflictCount ? "danger" : (bufferCount ? "warn" : "ok")}`;
+
+      renderDayDial(dk, dayEvs, cfg, slots, busInfo);
 
       const tl = document.getElementById("timelineWrap"); tl.innerHTML = "";
       for (let h = 6; h <= 22; h++) {
@@ -811,7 +917,7 @@
         tl.appendChild(row);
       }
 
-      document.getElementById("mealsLibraryWrap").innerHTML = STAPLE_MEALS.map((m) => `<div class="row"><div class="row-main"><strong>${m.title}</strong><div class="row-meta">${m.prep} • ${m.items.map((x) => x.name).join(", ")}</div></div><div class="row-actions"><button class="btn primary sm" onclick="cookStapleMeal('${m.id}','plan')">Cooked (Plan)</button><button class="btn light sm" onclick="cookStapleMeal('${m.id}','freeform')">Freeform</button><button class="btn light sm" onclick="openGcalPicker('Dinner prep: ${m.title.replace(/'/g, "")}','${dk}',17,18)">Prep Cal</button></div></div>`).join("");
+      document.getElementById("mealsLibraryWrap").innerHTML = STAPLE_MEALS.map((m) => `<div class="row"><div class="row-main"><strong>${m.title}</strong><div class="row-meta">${m.prep} • ${m.items.map((x) => x.name).join(", ")}</div></div><div class="row-actions"><button class="btn primary sm" onclick="openMealSlotModal('${m.title.replace(/'/g, "")}')">Propose on Day</button><button class="btn light sm" onclick="cookStapleMeal('${m.id}','plan')">Cooked (Plan)</button><button class="btn light sm" onclick="cookStapleMeal('${m.id}','freeform')">Freeform</button></div></div>`).join("");
       const cartItems = [...STAPLES_CART.map((name) => ({ name, aisle: "Staples" })), ...STAPLE_MEALS.flatMap((m) => m.items.filter((i) => i.alloc === "planned"))];
       document.getElementById("shoppingListWrap").innerHTML = cartItems.map((c) => { const checked = state.cartChecked?.[c.name] ?? STAPLES_CART.includes(c.name); return `<div class="row ${checked ? "done" : ""}"><div style="display:flex;align-items:center;gap:10px;" onclick="toggleCartItem('${c.name.replace(/'/g, "")}')"><input class="check" type="checkbox" ${checked ? "checked" : ""} /><span class="title-text">${c.name}</span></div><span class="pill">${c.aisle || "Meal"}</span></div>`; }).join("");
       document.getElementById("inventoryWrap").innerHTML = (state.mealInventory || []).map((inv) => `<div class="row"><div class="row-main"><strong>${inv.name}</strong><div class="row-meta">${inv.qty} ${inv.unit} • ${inv.allocation.toUpperCase()} • ${inv.status}</div></div><div class="row-actions"><button class="btn light sm" onclick="toggleInvAlloc('${inv.id}')">Toggle Plan/Free</button><button class="btn danger sm" onclick="markInvSpoiled('${inv.id}')">Spoiled</button></div></div>`).join("");
@@ -848,10 +954,36 @@
     function acceptSlot(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (s) { s.accepted = !s.accepted; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, s.accepted ? "Accepted & synced slot." : "Moved back to Proposed."); } }
 
     document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
+    document.getElementById("viewVerticalBtn").addEventListener("click", () => { state.calView = "vertical"; saveLocal(); render(); });
+    document.getElementById("viewDialBtn").addEventListener("click", () => { state.calView = "dial"; saveLocal(); render(); });
     document.getElementById("wallBtn").addEventListener("click", () => document.documentElement.requestFullscreen?.().catch(() => {}));
     document.getElementById("settingsBtn").addEventListener("click", () => { document.getElementById("settingsDrawer").classList.remove("hidden"); });
     document.getElementById("closeSettingsBtn").addEventListener("click", () => { document.getElementById("settingsDrawer").classList.add("hidden"); });
     document.getElementById("settingsDrawer").addEventListener("click", (e) => { if (e.target.id === "settingsDrawer") document.getElementById("settingsDrawer").classList.add("hidden"); });
+
+    document.getElementById("closeDeadlineBtn").addEventListener("click", () => { pendingDeadlineTask = null; document.getElementById("deadlineModal").classList.add("hidden"); });
+    document.getElementById("confirmDeadlineBtn").addEventListener("click", () => {
+      if (!pendingDeadlineTask) return;
+      const dateKey = document.getElementById("deadlineDateInput").value || activeKey();
+      state.allDayDeadlines.push({ id: "dl_" + Date.now(), taskId: pendingDeadlineTask.id, title: pendingDeadlineTask.title, dateKey });
+      saveLocal(); render();
+      pendingDeadlineTask = null; document.getElementById("deadlineModal").classList.add("hidden");
+      react(`Added all-day deadline for ${fmtDisplayDate(dateKey)}.`);
+    });
+
+    document.getElementById("closeMealSlotBtn").addEventListener("click", () => { pendingMealTitle = ""; document.getElementById("mealSlotModal").classList.add("hidden"); });
+    document.getElementById("confirmMealSlotBtn").addEventListener("click", () => {
+      if (!pendingMealTitle) return;
+      const dk = document.getElementById("mealSlotDate").value || activeKey();
+      const hour = Number(document.getElementById("mealSlotStart").value || 17);
+      const endHour = Math.max(hour + 1, Number(document.getElementById("mealSlotEnd").value || (hour + 1)));
+      state.adhocByDay[dk] = state.adhocByDay[dk] || [];
+      state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title: `Meal: ${pendingMealTitle}`, hour, endHour, accepted: false, gcalAdded: false });
+      saveLocal(); render();
+      postAction("saveSlots", { calendarSlots: state.adhocByDay }, `Proposed "${pendingMealTitle}" on ${fmtDisplayDate(dk)}.`);
+      pendingMealTitle = ""; document.getElementById("mealSlotModal").classList.add("hidden");
+    });
+
     document.getElementById("closeGcalBtn").addEventListener("click", () => { pendingGcal = null; document.getElementById("gcalModal").classList.add("hidden"); });
     document.getElementById("confirmGcalBtn").addEventListener("click", confirmDirectCalendarAdd);
     document.getElementById("closeEditSlotBtn").addEventListener("click", () => { editingSlot = null; document.getElementById("editSlotModal").classList.add("hidden"); });
