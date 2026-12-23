@@ -75,8 +75,9 @@
     .status-tile { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--royal-100); min-width: 0; }
     .sheet-link { display: flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 12px; background: var(--royal-900); color: #fff; font-weight: 700; text-decoration: none; }
     .hour-label { min-width: 76px; flex-shrink: 0; font-size: 0.9rem; }
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 90; display: flex; justify-content: flex-end; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 90; display: flex; justify-content: flex-end; align-items: stretch; }
     .drawer-panel { width: min(460px, 100%); height: 100dvh; overflow-y: auto; background: #fff; padding: 18px; box-shadow: -12px 0 32px rgba(15,23,42,0.28); }
+    .modal-card { width: min(440px, 100%); margin: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 20px 44px rgba(15,23,42,0.35); }
     .lunar-svg { width: 100%; height: 165px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--royal-100); margin-top: 8px; }
     @media (max-width: 640px) {
       .topbar { padding: 10px 12px; }
@@ -112,7 +113,6 @@
       </div>
     </header>
 
-    <!-- SINGLE CONSOLIDATED SUMMARY BAR (EVERY PAGE) -->
     <div class="global-strip" id="globalStrip">
       <div class="controls">
         <button class="btn light sm" id="prevDay" type="button">Prev</button>
@@ -198,7 +198,6 @@
           <button class="btn light sm" id="restoreClearedBtn" type="button">Restore Cleared</button>
         </div>
 
-        <!-- SEPARATE BOX 1: OFFICE COMMUTE -->
         <div class="card" style="background:var(--surface-soft);margin-bottom:10px;">
           <div class="card-head" style="margin:0;">
             <div class="controls">
@@ -216,14 +215,13 @@
           </div>
         </div>
 
-        <!-- SEPARATE BOX 2: BUS SCHEDULE CHANGE -->
         <div class="card" style="background:var(--surface-soft);margin-bottom:12px;">
           <div class="card-head" style="margin:0;">
             <div class="controls">
               <strong>Bus Schedule Change?</strong>
               <div class="yn-group"><button class="yn-btn" id="busYBtn" type="button">Y</button><button class="yn-btn active-n" id="busNBtn" type="button">N</button></div>
             </div>
-            <button class="btn primary sm" id="saveBusBtn" type="button">Save Bus</button>
+            <button class="btn light sm" id="saveBusBtn" type="button">Save Bus</button>
           </div>
           <div id="busControls" class="grid-2 hidden" style="margin:10px 0 0;">
             <label class="row-meta">Day Bus Window <input id="busDayWindow" type="text" placeholder="16:05-16:20" /></label>
@@ -302,6 +300,22 @@
     </section>
   </div>
 
+  <!-- EDIT SLOT MODAL -->
+  <div id="editSlotModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Proposed Slot">
+    <div class="modal-card">
+      <div class="card-head"><h3 style="margin:0;">Edit Proposed Slot</h3><button class="btn light sm" id="closeEditSlotBtn" type="button">Close</button></div>
+      <div class="grid-2">
+        <label class="row-meta">Title <input id="editSlotTitle" type="text" /></label>
+        <label class="row-meta">Start Hour <select id="editSlotHour"></select></label>
+        <label class="row-meta">End Hour <select id="editSlotEndHour"></select></label>
+      </div>
+      <div class="controls" style="margin-top:10px;">
+        <button class="btn primary sm" id="saveEditSlotBtn" type="button">Save Changes</button>
+        <button class="btn danger sm" id="deleteEditSlotBtn" type="button">Remove Slot</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MOBILE-SAFE SETTINGS DRAWER -->
   <div id="settingsDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sync Settings">
     <div class="drawer-panel">
@@ -327,13 +341,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v26";
+    const STORAGE_KEY = "jenny_hub_v27";
     const TASK_LIMIT = 500;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
     const HOLIDAY_FALLBACK = { "2026-12-24": "Christmas Eve", "2026-12-25": "Christmas Day", "2026-12-31": "New Year's Eve" };
     const DEFAULT_BLOCK = ["politico.com", "axios.com", "mygym.com", "susie wiles", "calendar-notification@google.com", "nytimes.com", "rescueme.org", "uber.com", "hearthdisplay.com", "espnmail.com", "newyorker.com", "spotify.com", "insiderintelligence.com", "nextdoor.com", "everbridge.net"];
-    const DEFAULT_PRIO = ["statefarm.com", "wiles", "mdot.maryland.gov", "mva", "evite.com", "parentsquare.com", "nazzaro", "nazzaro", "payzer.com", "embarkwealth.com", "qoswim.captynmail.com", "joffreyworkshop.enrollioapp6.com", "nyulangone.org", "ameriprise.com", "passport", "insurance"];
+    const DEFAULT_PRIO = ["statefarm.com", "wiles", "mdot.maryland.gov", "mva", "evite.com", "parentsquare.com", "nazzaro", "payzer.com", "embarkwealth.com", "qoswim.captynmail.com", "joffreyworkshop.enrollioapp6.com", "nyulangone.org", "ameriprise.com", "passport", "insurance"];
     const DEFAULT_GOALS = [
       { id: "m_wake", label: "Wake up", section: "morning", points: 2, target: 1, timerSeconds: 0 },
       { id: "m_meds", label: "Take medicine", section: "morning", points: 5, target: 1, timerSeconds: 0 },
@@ -381,49 +395,31 @@
     try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (s) Object.assign(state, s); } catch (_) {}
 
     const draftDays = {}, activeTimers = {};
+    let editingSlot = null;
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function react(msg) { const b = document.getElementById("reactionBar"); b.textContent = msg; b.classList.remove("hidden"); clearTimeout(window._rt); window._rt = setTimeout(() => b.classList.add("hidden"), 4500); }
+    function react(msg) { const b = document.getElementById("reactionBar"); b.textContent = msg; b.classList.remove("hidden"); clearTimeout(window._rt); window._rt = setTimeout(() => b.classList.add("hidden"), 5000); }
     function activeKey() { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() + state.dayOffset); return d.toISOString().slice(0, 10); }
     function fmtHour(h) { return `${h % 12 || 12}:00 ${h >= 12 ? "PM" : "AM"}`; }
     function fmtSec(s) { const v = Math.max(0, Number(s || 0)); return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`; }
     function getHourFromTask(t) { const raw = t.startTime || t.sortTime; if (!raw) return null; const dt = new Date(raw); return isNaN(dt.getTime()) ? null : dt.getHours(); }
     function formatTaskTime(t) { if (t.timeLabel) return t.timeLabel; const raw = t.startTime || t.sortTime; if (!raw) return ""; const dt = new Date(raw); return isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
 
-    function computeCycleDay(dk) {
-      if (!state.cycleStartDate) return Number(state.cycle?.[dk]?.day) || 1;
-      const diff = Math.floor((new Date(dk + "T12:00:00") - new Date(state.cycleStartDate + "T12:00:00")) / 86400000);
-      const len = Math.max(21, Number(state.cycleLength || 28));
-      return ((diff % len) + len) % len + 1;
-    }
-    function cyclePhasePrediction(dayNum) {
-      const d = Number(dayNum || 1);
-      if (d <= 5) return "Predicted feeling: Menstrual reset — lower stamina, favor warmth & rest.";
-      if (d <= 12) return "Predicted feeling: Follicular build — rising energy & clearer focus.";
-      if (d <= 16) return "Predicted feeling: Ovulation window (~Day 14) — peak drive; watch heat sensitivity.";
-      return "Predicted feeling: Luteal wind-down — protect sleep & keep evenings calm.";
-    }
-    function computeMoonIllumForDate(dk) {
-      const d = new Date(dk + "T12:00:00"), synodic = 29.53058867, knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
-      const phase = ((((d.getTime() - knownNewMoon.getTime()) / 86400000) % synodic) + synodic) % synodic;
-      return Math.round((0.5 * (1 - Math.cos((2 * Math.PI * phase) / synodic))) * 100);
-    }
+    function computeCycleDay(dk) { if (!state.cycleStartDate) return Number(state.cycle?.[dk]?.day) || 1; const diff = Math.floor((new Date(dk + "T12:00:00") - new Date(state.cycleStartDate + "T12:00:00")) / 86400000); const len = Math.max(21, Number(state.cycleLength || 28)); return ((diff % len) + len) % len + 1; }
+    function cyclePhasePrediction(dayNum) { const d = Number(dayNum || 1); if (d <= 5) return "Predicted feeling: Menstrual reset — lower stamina, favor warmth & rest."; if (d <= 12) return "Predicted feeling: Follicular build — rising energy & clearer focus."; if (d <= 16) return "Predicted feeling: Ovulation window (~Day 14) — peak drive; watch heat sensitivity."; return "Predicted feeling: Luteal wind-down — protect sleep & keep evenings calm."; }
+    function computeMoonIllumForDate(dk) { const d = new Date(dk + "T12:00:00"), synodic = 29.53058867, knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0)); const phase = ((((d.getTime() - knownNewMoon.getTime()) / 86400000) % synodic) + synodic) % synodic; return Math.round((0.5 * (1 - Math.cos((2 * Math.PI * phase) / synodic))) * 100); }
 
     function renderLunarSvg(dk) {
       const svg = document.getElementById("lunarChart"); if (!svg) return;
-      const start = new Date((state.cycleStartDate || "2026-12-14") + "T12:00:00");
-      const len = Math.max(10, Math.min(28, Number(state.cycleLength || 28)));
-      const moonPts = [], cycPts = [], dots = [];
-      let hereX = 310, hereY = 65;
+      const start = new Date((state.cycleStartDate || "2026-12-14") + "T12:00:00"), len = Math.max(10, Math.min(28, Number(state.cycleLength || 28)));
+      const moonPts = [], cycPts = [], dots = []; let hereX = 310, hereY = 65;
       for (let i = 0; i < len; i++) {
-        const dt = new Date(start.getTime() + i * 86400000), k = dt.toISOString().slice(0, 10);
-        const m = computeMoonIllumForDate(k), p = 50 * (1 - Math.cos((2 * Math.PI * i) / len));
+        const dt = new Date(start.getTime() + i * 86400000), k = dt.toISOString().slice(0, 10), m = computeMoonIllumForDate(k), p = 50 * (1 - Math.cos((2 * Math.PI * i) / len));
         const x = (i / Math.max(1, len - 1)) * 316 + 12, yM = 122 - m * 0.96, yP = 122 - p * 0.96;
         moonPts.push(`${x.toFixed(1)},${yM.toFixed(1)}`); cycPts.push(`${x.toFixed(1)},${yP.toFixed(1)}`);
         if (k === dk) { hereX = x; hereY = yP; }
         if (state.journalEntries?.some((e) => e.dateKey === k)) dots.push(`<circle cx="${x.toFixed(1)}" cy="${yP.toFixed(1)}" r="3.5" fill="#d97706" />`);
       }
-      const cDay = computeCycleDay(dk);
-      document.getElementById("cycleShiftBadge").textContent = `Day ${cDay} (12/14 anchor)`;
+      document.getElementById("cycleShiftBadge").textContent = `Day ${computeCycleDay(dk)} (12/14 anchor)`;
       svg.innerHTML = `<polyline fill="none" stroke="#1e3a8a" stroke-width="2.2" points="${moonPts.join(" ")}" /><polyline fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5 3" points="${cycPts.join(" ")}" />${dots.join("")}<line x1="${hereX.toFixed(1)}" y1="8" x2="${hereX.toFixed(1)}" y2="132" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="3 2" /><circle cx="${hereX.toFixed(1)}" cy="${hereY.toFixed(1)}" r="5.5" fill="#e11d48" /><text x="12" y="148" font-size="9.5" font-weight="700" fill="#1e3a8a">12/14/2026</text><text x="${Math.min(250, Math.max(18, hereX - 24)).toFixed(1)}" y="18" font-size="9" font-weight="700" fill="#e11d48">YOU ARE HERE (${dk.slice(5)})</text><text x="276" y="148" font-size="9.5" font-weight="700" fill="#0f766e">${dk.slice(5)}</text>`;
     }
 
@@ -434,10 +430,7 @@
         const cur = typeof j?.current_weather?.temperature === "number" ? Math.round(j.current_weather.temperature) : null;
         const hi = typeof j?.daily?.temperature_2m_max?.[0] === "number" ? Math.round(j.daily.temperature_2m_max[0]) : null;
         const lo = typeof j?.daily?.temperature_2m_min?.[0] === "number" ? Math.round(j.daily.temperature_2m_min[0]) : null;
-        if (hi !== null) {
-          state.context.weather = `${cur !== null ? `${cur}°F · ` : ""}Hi ${hi}°F${lo !== null ? ` / Lo ${lo}°F` : ""}`;
-          saveLocal(); render();
-        }
+        if (hi !== null) { state.context.weather = `${cur !== null ? `${cur}°F · ` : ""}Hi ${hi}°F${lo !== null ? ` / Lo ${lo}°F` : ""}`; saveLocal(); render(); }
       } catch (_) {}
     }
 
@@ -458,69 +451,60 @@
 
     function buildDayIntervals(dayEvs, cfg, slots, busInfo, bufferMin) {
       const intervals = [], buf = Number(bufferMin || 15);
-      dayEvs.forEach((ev) => {
-        const s = new Date(ev.startTime || ev.sortTime); if (isNaN(s.getTime())) return;
-        const e = ev.endTime ? new Date(ev.endTime) : new Date(s.getTime() + 60 * 60000);
-        const startMin = s.getHours() * 60 + s.getMinutes(), endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes());
-        intervals.push({ kind: "calendar", startMin, endMin, hour: s.getHours() });
-        if (/swim|karate|ballet|practice|game/i.test(ev.title || "")) {
-          intervals.push({ kind: "travel_in", startMin: Math.max(0, startMin - buf), endMin: startMin, hour: Math.floor(Math.max(0, startMin - buf) / 60) });
-          intervals.push({ kind: "travel_out", startMin: Math.max(0, endMin - buf), endMin, hour: Math.floor(Math.max(0, endMin - buf) / 60) });
-        }
-      });
-      if (busInfo.enabled) {
-        const parts = String(busInfo.window || "16:05-16:20").split("-");
-        const sMin = parseHhMmToMins(parts[0]) ?? 965, eMin = parseHhMmToMins(parts[1]) ?? (sMin + 15);
-        intervals.push({ kind: "bus", startMin: sMin, endMin: eMin, hour: Math.floor(sMin / 60) });
-      }
-      if (cfg.office === "Y") {
-        const prepStart = Number(cfg.prepHour ?? 8) * 60, prepMin = Number(cfg.prepMin ?? 30), driveStart = Number(cfg.driveHour ?? 9) * 60, driveMin = Number(cfg.driveMin ?? 15), retStart = Number(cfg.returnHour ?? 17) * 60;
-        intervals.push({ kind: "prep", startMin: prepStart, endMin: prepStart + prepMin, hour: Number(cfg.prepHour ?? 8) });
-        intervals.push({ kind: "drive_in", startMin: driveStart, endMin: driveStart + driveMin, hour: Number(cfg.driveHour ?? 9) });
-        intervals.push({ kind: "drive_out", startMin: retStart, endMin: retStart + driveMin, hour: Number(cfg.returnHour ?? 17) });
-      }
-      slots.forEach((s) => {
-        const h = Number(s.hour || 12), eh = Math.max(h + 1, Number(s.endHour || (h + 1)));
-        intervals.push({ kind: "slot", startMin: h * 60, endMin: eh * 60, hour: h });
-      });
+      dayEvs.forEach((ev) => { const s = new Date(ev.startTime || ev.sortTime); if (isNaN(s.getTime())) return; const e = ev.endTime ? new Date(ev.endTime) : new Date(s.getTime() + 60 * 60000); const startMin = s.getHours() * 60 + s.getMinutes(), endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes()); intervals.push({ kind: "calendar", startMin, endMin, hour: s.getHours() }); if (/swim|karate|ballet|practice|game/i.test(ev.title || "")) { intervals.push({ kind: "travel_in", startMin: Math.max(0, startMin - buf), endMin: startMin, hour: Math.floor(Math.max(0, startMin - buf) / 60) }); intervals.push({ kind: "travel_out", startMin: Math.max(0, endMin - buf), endMin, hour: Math.floor(Math.max(0, endMin - buf) / 60) }); } });
+      if (busInfo.enabled) { const parts = String(busInfo.window || "16:05-16:20").split("-"); const sMin = parseHhMmToMins(parts[0]) ?? 965; intervals.push({ kind: "bus", startMin: sMin, endMin: parseHhMmToMins(parts[1]) ?? (sMin + 15), hour: Math.floor(sMin / 60) }); }
+      if (cfg.office === "Y") { const prepStart = Number(cfg.prepHour ?? 8) * 60, prepMin = Number(cfg.prepMin ?? 30), driveStart = Number(cfg.driveHour ?? 9) * 60, driveMin = Number(cfg.driveMin ?? 15), retStart = Number(cfg.returnHour ?? 17) * 60; intervals.push({ kind: "prep", startMin: prepStart, endMin: prepStart + prepMin, hour: Number(cfg.prepHour ?? 8) }); intervals.push({ kind: "drive_in", startMin: driveStart, endMin: driveStart + driveMin, hour: Number(cfg.driveHour ?? 9) }); intervals.push({ kind: "drive_out", startMin: retStart, endMin: retStart + driveMin, hour: Number(cfg.returnHour ?? 17) }); }
+      slots.forEach((s) => { const h = Number(s.hour || 12), eh = Math.max(h + 1, Number(s.endHour || (h + 1))); intervals.push({ kind: "slot", startMin: h * 60, endMin: eh * 60, hour: h }); });
       const hourStatus = {}; let conflictCount = 0, bufferCount = 0;
-      for (let i = 0; i < intervals.length; i++) {
-        for (let j = i + 1; j < intervals.length; j++) {
-          const a = intervals[i], b = intervals[j];
-          if ((a.kind.startsWith("travel_") && b.kind === "calendar") || (b.kind.startsWith("travel_") && a.kind === "calendar")) continue;
-          const overlaps = a.startMin < b.endMin && b.startMin < a.endMin;
-          const gap = Math.max(b.startMin - a.endMin, a.startMin - b.endMin);
-          if (overlaps) { conflictCount++; hourStatus[a.hour] = "conflict"; hourStatus[b.hour] = "conflict"; }
-          else if (gap >= 0 && gap < 15) { bufferCount++; if (hourStatus[a.hour] !== "conflict") hourStatus[a.hour] = "buffer"; if (hourStatus[b.hour] !== "conflict") hourStatus[b.hour] = "buffer"; }
-        }
-      }
+      for (let i = 0; i < intervals.length; i++) { for (let j = i + 1; j < intervals.length; j++) { const a = intervals[i], b = intervals[j]; if ((a.kind.startsWith("travel_") && b.kind === "calendar") || (b.kind.startsWith("travel_") && a.kind === "calendar")) continue; const overlaps = a.startMin < b.endMin && b.startMin < a.endMin, gap = Math.max(b.startMin - a.endMin, a.startMin - b.endMin); if (overlaps) { conflictCount++; hourStatus[a.hour] = "conflict"; hourStatus[b.hour] = "conflict"; } else if (gap >= 0 && gap < 15) { bufferCount++; if (hourStatus[a.hour] !== "conflict") hourStatus[a.hour] = "buffer"; if (hourStatus[b.hour] !== "conflict") hourStatus[b.hour] = "buffer"; } } }
       return { hourStatus, conflictCount, bufferCount };
     }
 
     function extractPattern(sender, title) { const m = String(sender || "").match(/@([a-z0-9.-]+\.[a-z]{2,})/i); return m ? m[1].toLowerCase() : String(sender || title || "").trim().toLowerCase().slice(0, 40); }
     function isBlockedTask(t) { if (t.source === "self_note") return false; const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase(); return [...DEFAULT_BLOCK, ...(state.domainRules?.block || [])].some((p) => hay.includes(String(p).toLowerCase())); }
     function isPrioritizedTask(t) { if (t.source === "self_note" || t.source === "cue") return true; const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase(); return [...DEFAULT_PRIO, ...(state.domainRules?.prioritize || [])].some((p) => hay.includes(String(p).toLowerCase())); }
-    function isSchoolFyi(t) { return /parentsquare|nazzaro|nazzaro|newsletter|digest|weekly family update/i.test(`${t.title || ""} ${t.sender || ""}`); }
-    function addDomainRule(ruleType, pattern) {
-      const p = String(pattern || "").trim().toLowerCase(); if (!p) return;
-      state.domainRules = state.domainRules || { block: [], prioritize: [] };
-      const opp = ruleType === "block" ? "prioritize" : "block";
-      state.domainRules[opp] = (state.domainRules[opp] || []).filter((x) => x !== p);
-      if (!(state.domainRules[ruleType] || []).includes(p)) state.domainRules[ruleType].push(p);
-      saveLocal(); render(); postAction("saveDomainRules", { domainRules: state.domainRules }, `Added "${p}" to ${ruleType} rules.`);
+    function isSchoolFyi(t) { return /parentsquare|nazzaro|newsletter|digest|weekly family update/i.test(`${t.title || ""} ${t.sender || ""}`); }
+    function addDomainRule(ruleType, pattern) { const p = String(pattern || "").trim().toLowerCase(); if (!p) return; state.domainRules = state.domainRules || { block: [], prioritize: [] }; const opp = ruleType === "block" ? "prioritize" : "block"; state.domainRules[opp] = (state.domainRules[opp] || []).filter((x) => x !== p); if (!(state.domainRules[ruleType] || []).includes(p)) state.domainRules[ruleType].push(p); saveLocal(); render(); postAction("saveDomainRules", { domainRules: state.domainRules }, `Added "${p}" to ${ruleType} rules.`); }
+
+    function downloadIcsBackup(title, dk, hour, endHour) {
+      const pad = (x) => String(x).padStart(2, "0"), ymd = dk.replace(/-/g, ""), eh = Math.max(hour + 1, Number(endHour || (hour + 1)));
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `SUMMARY:${title}`, `DTSTART:${ymd}T${pad(hour)}0000`, `DTEND:${ymd}T${pad(Math.min(23, eh))}0000`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`; a.click();
     }
 
-    function addToGoogleCalendar(title, dk, hour, endHour, location = "") {
+    async function addToGoogleCalendar(title, dk, hour, endHour, location = "", slotId = "") {
       const pad = (x) => String(x).padStart(2, "0"), eh = Math.max(hour + 1, Number(endHour || (hour + 1)));
-      postAction("createCalendarEvent", { event: { title, startTime: `${dk}T${pad(hour)}:00:00`, endTime: `${dk}T${pad(Math.min(23, eh))}:00:00`, location, description: "Added from Jenny Hub" } }, `Added "${title}" to Google Calendar.`);
+      try {
+        const res = await fetch(state.execUrl, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: state.syncKey, action: "createCalendarEvent", event: { title, startTime: `${dk}T${pad(hour)}:00:00`, endTime: `${dk}T${pad(Math.min(23, eh))}:00:00`, location, description: "Added from Jenny Hub" } }) });
+        const out = JSON.parse(await res.text());
+        if (!out.ok) throw new Error(out.error || "calendar_create_failed");
+        if (slotId) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === slotId); if (s) { s.gcalAdded = true; saveLocal(); render(); } }
+        react(`Added "${title}" to Google Calendar.`);
+      } catch (e) {
+        downloadIcsBackup(title, dk, hour, eh);
+        react(`GCal API check failed (${e.message}) — downloaded .ics backup instead.`);
+      }
+    }
+
+    function openEditSlot(dk, id) {
+      const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (!s) return;
+      editingSlot = { dk, id };
+      document.getElementById("editSlotTitle").value = s.title || "";
+      document.getElementById("editSlotHour").value = String(s.hour ?? 12);
+      document.getElementById("editSlotEndHour").value = String(Math.max(Number(s.hour ?? 12) + 1, Number(s.endHour ?? (Number(s.hour ?? 12) + 1))));
+      document.getElementById("editSlotModal").classList.remove("hidden");
+    }
+    function removeSlot(dk, id) {
+      state.adhocByDay[dk] = (state.adhocByDay[dk] || []).filter((x) => x.id !== id);
+      saveLocal(); render();
+      postAction("saveSlots", { calendarSlots: state.adhocByDay }, "Removed proposed slot & synced.");
     }
 
     function ensureDraft(dk) { if (!draftDays[dk]) { const src = state.habitDays[dk] || { checked: {}, reps: {}, timers: {} }; draftDays[dk] = { checked: Object.assign({}, src.checked || {}), reps: Object.assign({}, src.reps || {}), timers: Object.assign({}, src.timers || {}) }; } return draftDays[dk]; }
     function isGoalSatisfiedForDay(dk, g) { const day = state.habitDays[dk] || { checked: {}, reps: {} }, target = Number(g.target || 1); if (g.section === "strength" && target > 1) return Number(day.reps?.[g.id] || 0) >= target || rollingRepsTotal(dk, g.id) >= target * 7; return target > 1 ? Number(day.reps?.[g.id] || 0) >= target : !!day.checked?.[g.id]; }
     function isDayFullComplete(dk) { const day = state.habitDays[dk]; if (!day) return false; return Math.max(state.goals.filter((g) => isGoalSatisfiedForDay(dk, g)).length, Object.values(day.checked || {}).filter(Boolean).length) >= Math.min(16, state.goals.length); }
     function countRollingFullDays() { let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() - i); if (isDayFullComplete(d.toISOString().slice(0, 10))) n++; } return n; }
-    function downloadIcsBackup(title, dk, hour, endHour) { const pad = (x) => String(x).padStart(2, "0"), ymd = dk.replace(/-/g, ""), eh = Math.max(hour + 1, Number(endHour || (hour + 1))); const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `SUMMARY:${title}`, `DTSTART:${ymd}T${pad(hour)}0000`, `DTEND:${ymd}T${pad(Math.min(23, eh))}0000`, "END:VEVENT", "END:VCALENDAR"].join("\r\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`; a.click(); }
-    function populateHourSelects() { const opts = []; for (let h = 6; h <= 22; h++) opts.push(`<option value="${h}">${fmtHour(h)}</option>`); ["prepHourSelect", "driveHourSelect", "returnHourSelect", "adhocHour", "adhocEndHour"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = opts.join(""); }); }
+    function populateHourSelects() { const opts = []; for (let h = 6; h <= 22; h++) opts.push(`<option value="${h}">${fmtHour(h)}</option>`); ["prepHourSelect", "driveHourSelect", "returnHourSelect", "adhocHour", "adhocEndHour", "editSlotHour", "editSlotEndHour"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = opts.join(""); }); }
     function toggleHabitTimer(goalId, defaultSec) { const dk = activeKey(), key = `${dk}:${goalId}`, dr = ensureDraft(dk); if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; } if (!dr.timers[goalId]) dr.timers[goalId] = defaultSec; activeTimers[key] = setInterval(() => { const cur = dr.timers[goalId] ?? defaultSec; if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; dr.timers[goalId] = 0; dr.checked[goalId] = true; render(); return; } dr.timers[goalId] = cur - 1; render(); }, 1000); render(); }
 
     function renderSyncResult(data, action) {
@@ -653,11 +637,7 @@
       document.getElementById("kidsSummaryBody").textContent = schoolItems.length ? schoolItems.slice(0, 3).map((s) => s.title).join(" • ") : "Nazzaro / ParentSquare Winter Challenge & 5th Grade updates active.";
 
       const q = String(state.taskQuery || "").trim().toLowerCase();
-      const tasks = allTasks
-        .filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || !isBlockedTask(t)) && (state.showNoise || isPrioritizedTask(t)) && (!state.hideSchoolFyi || !isSchoolFyi(t)))
-        .filter((t) => !q || `${t.title || ""} ${t.sender || ""} ${t.dueDate || ""} ${t.cue || ""}`.toLowerCase().includes(q))
-        .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0))
-        .slice(0, TASK_LIMIT);
+      const tasks = allTasks.filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showNoise || !isBlockedTask(t)) && (state.showNoise || isPrioritizedTask(t)) && (!state.hideSchoolFyi || !isSchoolFyi(t))).filter((t) => !q || `${t.title || ""} ${t.sender || ""} ${t.dueDate || ""} ${t.cue || ""}`.toLowerCase().includes(q)).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0)).slice(0, TASK_LIMIT);
       document.getElementById("taskCountPill").textContent = `${tasks.length} / ${TASK_LIMIT}`;
       document.getElementById("tasksWrap").innerHTML = tasks.length ? tasks.map((t) => {
         const done = state.completedTaskIds.includes(t.id), blocked = isBlockedTask(t), pat = extractPattern(t.sender, t.title);
@@ -671,26 +651,15 @@
       const deadlineEvents = state.selfTasks.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: `Deadline: ${t.title}`, startTime: `${dk}T10:00:00`, endTime: `${dk}T11:00:00`, timeLabel: "Deadline", calendarSource: "deadline" }));
       const seedDatedEvents = SEED_CUES.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: t.title, startTime: `${dk}T12:00:00`, endTime: `${dk}T14:00:00`, timeLabel: t.dueLabel, calendarSource: "cue_local" }));
       const dayEvs = [...state.calendarEvents.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dk), ...deadlineEvents, ...seedDatedEvents];
-      const busInfo = resolveBusForDay(dk, dayEvs);
-      const busChangedOpen = !!state.busChangedByDay?.[dk];
+      const busInfo = resolveBusForDay(dk, dayEvs), busChangedOpen = !!state.busChangedByDay?.[dk];
 
-      document.getElementById("officeYBtn").className = `yn-btn ${isOffice ? "active-y" : ""}`;
-      document.getElementById("officeNBtn").className = `yn-btn ${!isOffice ? "active-n" : ""}`;
-      document.getElementById("commuteControls").classList.toggle("hidden", !isOffice);
-
-      document.getElementById("busYBtn").className = `yn-btn ${busChangedOpen ? "active-y" : ""}`;
-      document.getElementById("busNBtn").className = `yn-btn ${!busChangedOpen ? "active-n" : ""}`;
-      document.getElementById("busControls").classList.toggle("hidden", !busChangedOpen);
+      document.getElementById("officeYBtn").className = `yn-btn ${isOffice ? "active-y" : ""}`; document.getElementById("officeNBtn").className = `yn-btn ${!isOffice ? "active-n" : ""}`; document.getElementById("commuteControls").classList.toggle("hidden", !isOffice);
+      document.getElementById("busYBtn").className = `yn-btn ${busChangedOpen ? "active-y" : ""}`; document.getElementById("busNBtn").className = `yn-btn ${!busChangedOpen ? "active-n" : ""}`; document.getElementById("busControls").classList.toggle("hidden", !busChangedOpen);
 
       document.getElementById("prepMinSelect").value = String(cfg.prepMin ?? 30); document.getElementById("driveMinSelect").value = String(cfg.driveMin ?? 15); document.getElementById("prepHourSelect").value = String(cfg.prepHour ?? 8); document.getElementById("driveHourSelect").value = String(cfg.driveHour ?? 9); document.getElementById("returnHourSelect").value = String(cfg.returnHour ?? 17);
-      document.getElementById("busDayWindow").value = busInfo.window || state.busSchedule.schoolDay || "16:05-16:20";
-      document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20";
-      document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45";
-      document.getElementById("busWeekend").checked = !!state.busSchedule.weekendEnabled;
-      document.getElementById("travelBufferSelect").value = String(state.travelBufferMin ?? 15);
+      document.getElementById("busDayWindow").value = busInfo.window || state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45"; document.getElementById("busWeekend").checked = !!state.busSchedule.weekendEnabled; document.getElementById("travelBufferSelect").value = String(state.travelBufferMin ?? 15);
 
-      const slots = state.adhocByDay[dk] || [];
-      const busHour = busInfo.enabled ? Math.floor((parseHhMmToMins(String(busInfo.window).split("-")[0]) ?? 965) / 60) : null;
+      const slots = state.adhocByDay[dk] || [], busHour = busInfo.enabled ? Math.floor((parseHhMmToMins(String(busInfo.window).split("-")[0]) ?? 965) / 60) : null;
       const { hourStatus, conflictCount, bufferCount } = buildDayIntervals(dayEvs, cfg, slots, busInfo, state.travelBufferMin);
       const cPill = document.getElementById("conflictSummaryPill"); cPill.textContent = conflictCount ? `${conflictCount} conflict(s)` : (bufferCount ? `${bufferCount} tight buffer(s)` : "No conflicts"); cPill.className = `pill ${conflictCount ? "danger" : (bufferCount ? "warn" : "ok")}`;
 
@@ -709,16 +678,13 @@
         } else if (isBus) {
           title = busInfo.label; cls = "slot-booked"; badge = "Bus";
           actions += `<button class="btn primary sm" onclick="addToGoogleCalendar('${busInfo.label.replace(/'/g, "")}','${dk}',${h},${h + 1},'12201 Galesville Dr')">Add to GCal</button>`;
-        } else if (isPrep) {
-          title = `Get Ready (${cfg.prepMin}m • Galesville Dr)`; cls = "slot-booked"; badge = "Prep";
-        } else if (isDriveIn) {
-          title = `Drive In (${cfg.driveMin}m • Washingtonian Blvd)`; cls = "slot-booked"; badge = "Drive In";
-        } else if (isDriveOut) {
-          title = `Drive Home (${cfg.driveMin}m • Independent)`; cls = "slot-booked"; badge = "Drive Home";
-        } else if (slotAtH.length) {
+        } else if (isPrep) { title = `Get Ready (${cfg.prepMin}m • Galesville Dr)`; cls = "slot-booked"; badge = "Prep"; }
+        else if (isDriveIn) { title = `Drive In (${cfg.driveMin}m • Washingtonian Blvd)`; cls = "slot-booked"; badge = "Drive In"; }
+        else if (isDriveOut) { title = `Drive Home (${cfg.driveMin}m • Independent)`; cls = "slot-booked"; badge = "Drive Home"; }
+        else if (slotAtH.length) {
           const s = slotAtH[0], eh = Math.max(Number(s.hour) + 1, Number(s.endHour || (Number(s.hour) + 1)));
-          title = `${s.title} (${fmtHour(Number(s.hour))}–${fmtHour(eh)})`; cls = s.accepted ? "slot-booked" : "slot-proposed"; badge = s.accepted ? "Accepted" : "Proposed";
-          actions = `<button class="btn light sm" onclick="acceptSlot('${dk}','${s.id}')">${s.accepted ? "Accepted ✓" : "Accept"}</button><button class="btn primary sm" onclick="addToGoogleCalendar('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh})">Add to GCal</button>` + (s.accepted ? `<button class="btn light sm" onclick="downloadIcsBackup('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh})">.ics</button>` : "");
+          title = `${s.title} (${fmtHour(Number(s.hour))}–${fmtHour(eh)})`; cls = s.accepted ? "slot-booked" : "slot-proposed"; badge = s.gcalAdded ? "On GCal ✓" : (s.accepted ? "Accepted" : "Proposed");
+          actions = `<button class="btn light sm" onclick="acceptSlot('${dk}','${s.id}')">${s.accepted ? "Accepted ✓" : "Accept"}</button><button class="btn light sm" onclick="openEditSlot('${dk}','${s.id}')">Edit</button><button class="btn danger sm" onclick="removeSlot('${dk}','${s.id}')">Remove</button><button class="btn primary sm" onclick="addToGoogleCalendar('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh},'','${s.id}')">${s.gcalAdded ? "Added ✓" : "Add to GCal"}</button>` + (s.accepted ? `<button class="btn light sm" onclick="downloadIcsBackup('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh})">.ics</button>` : "");
         }
         if (hFlag === "conflict") { cls = "slot-conflict"; badge = `Conflict • ${badge}`; }
         else if (hFlag === "buffer") { cls = "slot-buffer"; badge = `Tight Buffer • ${badge}`; }
@@ -728,11 +694,7 @@
       }
 
       const cDay = computeCycleDay(dk), moonPct = computeMoonIllumForDate(dk);
-      document.getElementById("cycleStartDate").value = state.cycleStartDate || "2026-12-14";
-      document.getElementById("cycleLength").value = String(state.cycleLength || 28);
-      document.getElementById("cycleDay").value = String(cDay);
-      document.getElementById("cycleEnergy").value = state.cycle?.[dk]?.energy || "";
-      document.getElementById("cycleMood").value = state.cycle?.[dk]?.mood || "";
+      document.getElementById("cycleStartDate").value = state.cycleStartDate || "2026-12-14"; document.getElementById("cycleLength").value = String(state.cycleLength || 28); document.getElementById("cycleDay").value = String(cDay); document.getElementById("cycleEnergy").value = state.cycle?.[dk]?.energy || ""; document.getElementById("cycleMood").value = state.cycle?.[dk]?.mood || "";
       document.getElementById("cycleSynthesisText").textContent = `${state.context.moonName || "Waxing Gibbous"} (${moonPct}%) • ${state.context.weather || "Forecast pending"} • Cycle Day ${cDay}`;
       document.getElementById("cyclePredictionText").textContent = cyclePhasePrediction(cDay);
       renderLunarSvg(dk);
@@ -755,6 +717,26 @@
     document.getElementById("settingsBtn").addEventListener("click", () => { document.getElementById("settingsDrawer").classList.remove("hidden"); });
     document.getElementById("closeSettingsBtn").addEventListener("click", () => { document.getElementById("settingsDrawer").classList.add("hidden"); });
     document.getElementById("settingsDrawer").addEventListener("click", (e) => { if (e.target.id === "settingsDrawer") document.getElementById("settingsDrawer").classList.add("hidden"); });
+
+    document.getElementById("closeEditSlotBtn").addEventListener("click", () => { editingSlot = null; document.getElementById("editSlotModal").classList.add("hidden"); });
+    document.getElementById("saveEditSlotBtn").addEventListener("click", () => {
+      if (!editingSlot) return;
+      const s = (state.adhocByDay[editingSlot.dk] || []).find((x) => x.id === editingSlot.id);
+      if (s) {
+        s.title = document.getElementById("editSlotTitle").value.trim() || s.title;
+        s.hour = Number(document.getElementById("editSlotHour").value || 12);
+        s.endHour = Math.max(s.hour + 1, Number(document.getElementById("editSlotEndHour").value || (s.hour + 1)));
+        s.gcalAdded = false;
+        saveLocal(); render();
+        postAction("saveSlots", { calendarSlots: state.adhocByDay }, "Updated slot & synced.");
+      }
+      editingSlot = null; document.getElementById("editSlotModal").classList.add("hidden");
+    });
+    document.getElementById("deleteEditSlotBtn").addEventListener("click", () => {
+      if (!editingSlot) return;
+      removeSlot(editingSlot.dk, editingSlot.id);
+      editingSlot = null; document.getElementById("editSlotModal").classList.add("hidden");
+    });
 
     document.getElementById("prevDay").addEventListener("click", () => { state.dayOffset -= 1; render(); }); document.getElementById("nextDay").addEventListener("click", () => { state.dayOffset += 1; render(); });
     document.getElementById("jumpTodayBtn").addEventListener("click", () => { state.dayOffset = 0; render(); });
@@ -779,7 +761,7 @@
     document.getElementById("saveCommuteBtn").addEventListener("click", () => { saveLocal(); react("Saved commute settings."); });
     document.getElementById("saveBusBtn").addEventListener("click", () => { state.busSchedule = { schoolDay: document.getElementById("busSchool").value.trim() || "16:05-16:20", earlyDismissal: document.getElementById("busEarly").value.trim() || "13:30-13:45", weekendEnabled: document.getElementById("busWeekend").checked }; saveLocal(); render(); postAction("saveBusSchedule", { busSchedule: state.busSchedule }, "Saved bus defaults."); });
 
-    document.getElementById("addAdhocBtn").addEventListener("click", () => { const dk = activeKey(), title = document.getElementById("adhocTitle").value.trim(), hour = Number(document.getElementById("adhocHour").value || 12), endHour = Math.max(hour + 1, Number(document.getElementById("adhocEndHour").value || (hour + 1))); if (!title) return; state.adhocByDay[dk] = state.adhocByDay[dk] || []; state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, hour, endHour, accepted: false }); document.getElementById("adhocTitle").value = ""; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, `Proposed "${title}" (${fmtHour(hour)}–${fmtHour(endHour)}).`); });
+    document.getElementById("addAdhocBtn").addEventListener("click", () => { const dk = activeKey(), title = document.getElementById("adhocTitle").value.trim(), hour = Number(document.getElementById("adhocHour").value || 12), endHour = Math.max(hour + 1, Number(document.getElementById("adhocEndHour").value || (hour + 1))); if (!title) return; state.adhocByDay[dk] = state.adhocByDay[dk] || []; state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, hour, endHour, accepted: false, gcalAdded: false }); document.getElementById("adhocTitle").value = ""; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, `Proposed "${title}" (${fmtHour(hour)}–${fmtHour(endHour)}).`); });
 
     document.getElementById("saveCycleBtn").addEventListener("click", () => { const dk = activeKey(); state.cycleStartDate = document.getElementById("cycleStartDate").value || state.cycleStartDate; state.cycleLength = Math.max(21, Math.min(40, Number(document.getElementById("cycleLength").value || 28))); state.cycle[dk] = { day: document.getElementById("cycleDay").value, energy: document.getElementById("cycleEnergy").value, mood: document.getElementById("cycleMood").value }; saveLocal(); render(); postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: state.cycle[dk].day, energy: state.cycle[dk].energy, mood: state.cycle[dk].mood, entry: { text: state.journal[dk] || "", cycle: state.cycle[dk] } } }, "Saved cycle anchor & check-in."); });
     document.getElementById("addCategoryBtn").addEventListener("click", () => { const inp = document.getElementById("newCategoryInput"), val = inp.value.trim(); if (!val) return; if (!state.journalCategories.includes(val)) state.journalCategories.push(val); inp.value = ""; saveLocal(); render(); react(`Added category "${val}".`); });
