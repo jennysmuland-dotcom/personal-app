@@ -35,6 +35,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 10px 0; }
     .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 13px; border-radius: 13px; border: 1px solid var(--royal-100); background: var(--surface-soft); margin-bottom: 6px; min-width: 0; max-width: 100%; }
     .row.half-hr { min-height: 38px; padding: 6px 12px; background: #fcfdff; border-style: dashed; border-color: #e2e8f0; margin-bottom: 6px; }
+    .row.sleep-band { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
     .row-main { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
     .row-meta { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; word-break: break-word; margin-top: 2px; }
     .row-detail { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px dashed var(--border); font-size: 0.86rem; color: var(--ink); }
@@ -48,7 +49,7 @@
     .row.slot-buffer { background: #fefce8; border: 2px solid #ca8a04; }
     .row.slot-conflict { background: #fff1f2; border: 2px solid #e11d48; }
     .row.priority-high { border-left: 5px solid var(--royal-900); background: #f0f7ff; }
-    .allday-strip { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid var(--royal-100); margin-bottom: 12px; }
+    .allday-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid var(--royal-100); margin-bottom: 12px; }
     .check { width: 26px; height: 26px; accent-color: var(--ok); flex-shrink: 0; cursor: pointer; }
     .pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--royal-100); color: var(--royal-900); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pill.ok { background: #dcfce7; color: #166534; }
@@ -85,8 +86,9 @@
     .drawer-panel { width: min(460px, 100%); height: 100dvh; overflow-y: auto; background: #fff; padding: 18px; box-shadow: -12px 0 32px rgba(15,23,42,0.28); }
     .modal-card { width: min(440px, 100%); margin: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 20px 44px rgba(15,23,42,0.35); }
     .lunar-svg { width: 100%; height: 165px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--royal-100); margin-top: 8px; }
-    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; background: radial-gradient(circle at center, #eff6ff 0%, #dbeafe 68%, #bfdbfe 100%); border: 1.5px solid var(--royal-100); margin-bottom: 12px; }
-    .dial-svg { width: min(390px, 100%); height: auto; filter: drop-shadow(0 8px 20px rgba(29,78,216,0.16)); }
+    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; background: radial-gradient(circle at center, #ffffff 0%, #eff6ff 62%, #dbeafe 100%); border: 1.5px solid var(--royal-100); margin-bottom: 12px; }
+    .dial-svg { width: min(400px, 100%); height: auto; filter: drop-shadow(0 10px 24px rgba(23,37,84,0.16)); }
+    .cat-legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .trends-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; width: 100%; }
     .trend-cell { background: #fff; border: 1px solid var(--royal-100); border-radius: 12px; padding: 6px; text-align: center; font-size: 0.74rem; }
     @media (max-width: 640px) {
@@ -201,7 +203,7 @@
         <div class="card-head">
           <div class="controls">
             <strong id="calDayLabel">Dec 23, 2026</strong>
-            <span class="pill">smulands@gmail.com + jenny.smuland@gmail.com</span>
+            <span class="pill">5am–10pm active · 10pm–5am sleep</span>
             <span id="holidayPill" class="pill holiday hidden"></span>
             <span id="conflictSummaryPill" class="pill ok">0 conflicts</span>
           </div>
@@ -222,11 +224,11 @@
           <div class="card-head" style="margin:0 0 8px;"><strong>Log What I Did (Actual Rhythm)</strong><span class="pill cyan">Feeds Dial Trends</span></div>
           <div class="grid-2" style="margin:0;">
             <select id="activityPreset">
-              <option value="Cooked dinner">Cooked dinner</option>
-              <option value="Walking pad">Walking pad</option>
-              <option value="Kettlebells">Kettlebells</option>
-              <option value="Work">Work</option>
-              <option value="Kids logistics">Kids logistics</option>
+              <option value="Walking pad">🏋️ Exercising: Walking pad</option>
+              <option value="Kettlebells">🏋️ Exercising: Kettlebells</option>
+              <option value="Cooked dinner">🍳 Cooking: Dinner</option>
+              <option value="Work">💼 Working</option>
+              <option value="Family time">👨‍👩‍👧‍👦 Family Time</option>
             </select>
             <select id="activityStartMin"></select>
             <select id="activityDurMin">
@@ -286,8 +288,15 @@
         </div>
 
         <div id="dialWrap" class="dial-wrap hidden">
-          <svg id="dayDialSvg" class="dial-svg" viewBox="0 0 360 360"></svg>
-          <div id="dialLegend" class="row-meta"></div>
+          <svg id="dayDialSvg" class="dial-svg" viewBox="0 0 380 380"></svg>
+          <div class="cat-legend">
+            <span class="pill" style="background:#dbeafe;color:#1d4ed8;">🏋️ Exercising</span>
+            <span class="pill" style="background:#ffedd5;color:#c2410c;">🍳 Cooking</span>
+            <span class="pill" style="background:#e0e7ff;color:#3730a3;">💼 Working</span>
+            <span class="pill" style="background:#ccfbf1;color:#0f766e;">👨‍👩‍👧‍👦 Family Time</span>
+            <span class="pill" style="background:#f1f5f9;color:#475569;">🛋️ Downtime</span>
+            <span class="pill" style="background:#1e1b4b;color:#e0e7ff;">🌙 Sleep (10p–5a)</span>
+          </div>
           <div class="trends-grid" id="dialTrendsGrid"></div>
         </div>
         <div id="timelineWrap"></div>
@@ -481,7 +490,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "jenny_hub_v31";
+    const STORAGE_KEY = "jenny_hub_v32";
     const TASK_LIMIT = 500;
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
     const SECTION_ICONS = { morning: "☀️", strength: "🏋️", night: "🌙" };
@@ -489,6 +498,13 @@
     const DEFAULT_BLOCK = ["politico.com", "axios.com", "mygym.com", "susie wiles", "calendar-notification@google.com", "nytimes.com", "rescueme.org", "uber.com", "hearthdisplay.com", "espnmail.com", "newyorker.com", "spotify.com", "insiderintelligence.com", "nextdoor.com", "everbridge.net"];
     const DEFAULT_PRIO = ["statefarm.com", "wiles", "mdot.maryland.gov", "mva", "evite.com", "parentsquare.com", "nazzaro", "payzer.com", "embarkwealth.com", "qoswim.captynmail.com", "joffreyworkshop.enrollioapp6.com", "nyulangone.org", "ameriprise.com", "passport", "insurance"];
     const GRATITUDE_PROMPTS = ["What made today feel a little lighter?", "Who helped keep the house running today?", "What small comfort are you glad you had?", "What is one thing you didn't have to force today?"];
+    const DIAL_CATS = {
+      exercise: { label: "Exercising", icon: "🏋️", color: "#1d4ed8" },
+      cooking:  { label: "Cooking",    icon: "🍳", color: "#ea580c" },
+      working:  { label: "Working",    icon: "💼", color: "#4338ca" },
+      family:   { label: "Family Time",icon: "👨‍👩‍👧‍👦", color: "#0f766e" },
+      downtime: { label: "Downtime",   icon: "🛋️", color: "#64748b" }
+    };
     const DEFAULT_GOALS = [
       { id: "m_wake", label: "Wake up", section: "morning", points: 2, target: 1, timerSeconds: 0 },
       { id: "m_meds", label: "Take medicine", section: "morning", points: 5, target: 1, timerSeconds: 0 },
@@ -560,6 +576,16 @@
     function formatTaskTime(t) { if (t.timeLabel) return t.timeLabel; const raw = t.startTime || t.sortTime; if (!raw) return ""; const dt = new Date(raw); return isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
     function moonIcon(name) { const n = String(name || "").toLowerCase(); if (n.includes("full")) return "🌕"; if (n.includes("new")) return "🌑"; if (n.includes("wan")) return "🌘"; return "🌓"; }
 
+    function classifyDialCategory(text) {
+      const s = String(text || "").toLowerCase();
+      if (/walk|pad|kettle|swim|karate|ballet|gym|workout|run|stretch|vibe|exercise/.test(s)) return "exercise";
+      if (/cook|meal|chili|pasta|steak|tortellini|shrimp|dinner|prep/.test(s)) return "cooking";
+      if (/work|office|drive in|commute|meeting|call/.test(s)) return "working";
+      if (/family|kids|bus|school|party|braden|cora|joffrey|qosa/.test(s)) return "family";
+      return "downtime";
+    }
+    function isSleepHour(h) { return h >= 22 || h < 5; }
+
     function isShippingTask(t) { return /\b(shipped|out for delivery|delivery confirmation|order received|tracking|arriving today|carrier)\b/i.test(`${t.title || ""} ${t.snippet || ""} ${t.bodyPreview || ""}`); }
     function toggleTaskExpand(id) { const idx = state.expandedTaskIds.indexOf(id); if (idx >= 0) state.expandedTaskIds.splice(idx, 1); else state.expandedTaskIds.push(id); saveLocal(); render(); }
 
@@ -626,35 +652,37 @@
     }
 
     function polarToCartesian(cx, cy, r, hourFloat) { const angle = ((hourFloat / 24) * 360 - 90) * (Math.PI / 180); return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) }; }
-    function arcPath(cx, cy, r, startH, endH) { const s = polarToCartesian(cx, cy, r, startH), e = polarToCartesian(cx, cy, r, endH); const large = ((endH - startH) % 24) > 12 ? 1 : 0; return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`; }
+    function arcPath(cx, cy, r, startH, endH) { const s = polarToCartesian(cx, cy, r, startH), e = polarToCartesian(cx, cy, r, endH); const span = ((endH - startH) % 24 + 24) % 24; const large = span > 12 ? 1 : 0; return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`; }
     function buildDialSvgMarkup(dk, dayEvs, cfg, slots, logs, cx, cy, r, isMini) {
       const now = new Date(), nowHour = dk === state.todayKey ? (now.getHours() + now.getMinutes() / 60) : 0;
-      const parts = [`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#1d4ed8" stroke-width="${isMini ? 7 : 18}" opacity="0.25" />`];
-      if (!isMini && nowHour > 0) parts.push(`<path d="${arcPath(cx, cy, r, 0, Math.min(23.9, nowHour))}" fill="none" stroke="#94a3b8" stroke-width="18" opacity="0.45" />`);
+      const parts = [
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#e2e8f0" stroke-width="${isMini ? 7 : 22}" />`,
+        `<path d="${arcPath(cx, cy, r, 22, 24)}" fill="none" stroke="#1e1b4b" stroke-width="${isMini ? 7 : 22}" opacity="0.85" />`,
+        `<path d="${arcPath(cx, cy, r, 0, 5)}" fill="none" stroke="#1e1b4b" stroke-width="${isMini ? 7 : 22}" opacity="0.85" />`
+      ];
       if (!isMini) {
-        for (let h = 0; h < 24; h += 3) {
-          const p = polarToCartesian(cx, cy, r + 24, h);
-          parts.push(`<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="#172554">${h === 0 ? "12a" : (h === 12 ? "12p" : (h > 12 ? `${h - 12}p` : `${h}a`))}</text>`);
+        for (let h = 5; h <= 22; h += 1) {
+          const pIn = polarToCartesian(cx, cy, r - 12, h), pOut = polarToCartesian(cx, cy, r + 12, h);
+          parts.push(`<line x1="${pIn.x.toFixed(1)}" y1="${pIn.y.toFixed(1)}" x2="${pOut.x.toFixed(1)}" y2="${pOut.y.toFixed(1)}" stroke="#94a3b8" stroke-width="${h % 3 === 0 ? 2 : 1}" />`);
+          if (h % 3 === 0 || h === 5 || h === 22) {
+            const pLbl = polarToCartesian(cx, cy, r + 26, h);
+            parts.push(`<text x="${pLbl.x.toFixed(1)}" y="${pLbl.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="#172554">${h === 12 ? "12p" : (h > 12 ? `${h - 12}p` : `${h}a`)}</text>`);
+          }
         }
       }
-      dayEvs.forEach((ev) => { const iv = eventIntervalMins(ev); if (!iv) return; parts.push(`<path d="${arcPath(cx, cy, r, iv.startMin / 60, Math.max(iv.startMin / 60 + 0.5, iv.endMin / 60))}" fill="none" stroke="${ev.calendarSource === "family" ? "#4f46e5" : "#1d4ed8"}" stroke-width="${isMini ? 7 : 15}" stroke-linecap="round" />`); });
-      logs.forEach((l) => { parts.push(`<path d="${arcPath(cx, cy, r - (isMini ? 6 : 16), l.startMin / 60, Math.max(l.startMin / 60 + 0.25, l.endMin / 60))}" fill="none" stroke="#0891b2" stroke-width="${isMini ? 5 : 9}" stroke-linecap="round" />`); });
-      slots.forEach((s) => { const sh = Number(s.hour || 12), eh = Math.max(sh + 0.5, Number(s.endHour || (sh + 1))); parts.push(`<path d="${arcPath(cx, cy, r + (isMini ? 5 : 13), sh, eh)}" fill="none" stroke="${s.accepted ? "#0f766e" : "#d97706"}" stroke-width="${isMini ? 4 : 7}" stroke-dasharray="${s.accepted ? "" : "4 3"}" />`); });
+      dayEvs.forEach((ev) => { const iv = eventIntervalMins(ev); if (!iv) return; const cat = DIAL_CATS[classifyDialCategory(ev.title)] || DIAL_CATS.family; parts.push(`<path d="${arcPath(cx, cy, r, iv.startMin / 60, Math.max(iv.startMin / 60 + 0.5, iv.endMin / 60))}" fill="none" stroke="${cat.color}" stroke-width="${isMini ? 7 : 18}" stroke-linecap="round" />`); });
+      if (cfg.office === "Y") parts.push(`<path d="${arcPath(cx, cy, r, Number(cfg.driveHour ?? 9), Number(cfg.returnHour ?? 17))}" fill="none" stroke="${DIAL_CATS.working.color}" stroke-width="${isMini ? 6 : 14}" stroke-linecap="round" opacity="0.85" />`);
+      logs.forEach((l) => { const cat = DIAL_CATS[classifyDialCategory(l.title)] || DIAL_CATS.exercise; parts.push(`<path d="${arcPath(cx, cy, r - (isMini ? 5 : 18), l.startMin / 60, Math.max(l.startMin / 60 + 0.25, l.endMin / 60))}" fill="none" stroke="${cat.color}" stroke-width="${isMini ? 5 : 10}" stroke-linecap="round" />`); if (!isMini) { const mid = polarToCartesian(cx, cy, r - 18, (l.startMin + l.endMin) / 120); parts.push(`<text x="${mid.x.toFixed(1)}" y="${mid.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12">${cat.icon}</text>`); } });
+      slots.forEach((s) => { const sh = Number(s.hour || 12), eh = Math.max(sh + 0.5, Number(s.endHour || (sh + 1))); const cat = DIAL_CATS[classifyDialCategory(s.title)] || DIAL_CATS.cooking; parts.push(`<path d="${arcPath(cx, cy, r + (isMini ? 5 : 15), sh, eh)}" fill="none" stroke="${cat.color}" stroke-width="${isMini ? 4 : 7}" stroke-dasharray="${s.accepted ? "" : "4 3"}" />`); });
       if (!isMini && dk === state.todayKey) { const tip = polarToCartesian(cx, cy, r + 10, nowHour); parts.push(`<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#e11d48" stroke-width="2.5" /><circle cx="${cx}" cy="${cy}" r="5" fill="#e11d48" />`); }
-      if (!isMini) parts.push(`<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="13" font-weight="800" fill="#172554">${fmtDisplayDate(dk)}</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="#334155">${logs.length} logged · ${slots.length} slots</text>`);
+      if (!isMini) parts.push(`<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="13" font-weight="800" fill="#172554">${fmtDisplayDate(dk)}</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11" fill="#475569">Sleep 10p–5a</text>`);
       return parts.join("");
     }
     function renderDayDial(dk, dayEvs, cfg, slots, logs) {
       const svg = document.getElementById("dayDialSvg"); if (!svg) return;
-      svg.innerHTML = buildDialSvgMarkup(dk, dayEvs, cfg, slots, logs, 180, 180, 124, false);
-      document.getElementById("dialLegend").textContent = "Blue = Personal Cal · Indigo = Family Cal · Cyan (inner) = Logged Activity · Amber = Proposed Slots";
+      svg.innerHTML = buildDialSvgMarkup(dk, dayEvs, cfg, slots, logs, 190, 190, 126, false);
       const keys = rollingWindowKeys(dk, 7).reverse();
-      document.getElementById("dialTrendsGrid").innerHTML = keys.map((k) => {
-        const kEvs = state.calendarEvents.filter((t) => t.dueDate === k);
-        const kSlots = state.adhocByDay[k] || [];
-        const kLogs = state.activityLogsByDay[k] || [];
-        return `<div class="trend-cell"><svg viewBox="0 0 80 80" style="width:68px;height:68px;">${buildDialSvgMarkup(k, kEvs, state.dayCommute[k] || {}, kSlots, kLogs, 40, 40, 26, true)}</svg><div><strong>${k.slice(5)}</strong></div></div>`;
-      }).join("");
+      document.getElementById("dialTrendsGrid").innerHTML = keys.map((k) => `<div class="trend-cell"><svg viewBox="0 0 80 80" style="width:66px;height:66px;">${buildDialSvgMarkup(k, state.calendarEvents.filter((t) => t.dueDate === k && !state.clearedTaskIds.includes(t.id)), state.dayCommute[k] || {}, state.adhocByDay[k] || [], state.activityLogsByDay[k] || [], 40, 40, 26, true)}</svg><div><strong>${fmtDisplayDate(k).replace(", 2026", "")}</strong></div></div>`).join("");
     }
 
     function rollingWindowKeys(dk, days = 7) { const keys = []; for (let i = 0; i < days; i++) { const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - i); keys.push(d.toISOString().slice(0, 10)); } return keys; }
@@ -673,23 +701,23 @@
     }
 
     function eventIntervalMins(ev) {
+      if (ev.allDay) return null;
       const s = new Date(ev.startTime || ev.sortTime); if (isNaN(s.getTime())) return null;
       const e = ev.endTime ? new Date(ev.endTime) : new Date(s.getTime() + 60 * 60000);
-      const startMin = s.getHours() * 60 + s.getMinutes();
-      const endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes());
+      const startMin = s.getHours() * 60 + s.getMinutes(), endMin = Math.max(startMin + 30, e.getHours() * 60 + e.getMinutes());
       return { startMin, endMin };
     }
 
     function buildDayIntervals(dayEvs, cfg, slots, logs, busInfo, bufferMin, pickupMin) {
       const intervals = [], buf = Number(bufferMin || 15), pMin = Number(pickupMin || 10);
-      dayEvs.forEach((ev) => { const iv = eventIntervalMins(ev); if (!iv) return; intervals.push({ kind: "calendar", startMin: iv.startMin, endMin: iv.endMin }); if (/swim|karate|ballet|practice|game/i.test(ev.title || "")) intervals.push({ kind: "pickup_prep", startMin: Math.max(0, iv.endMin - pMin), endMin: iv.endMin + pMin }); });
-      logs.forEach((l) => intervals.push({ kind: "logged", startMin: l.startMin, endMin: l.endMin }));
-      if (busInfo.enabled) { const parts = String(busInfo.window || "16:05-16:20").split("-"); const sMin = parseHhMmToMins(parts[0]) ?? 965; intervals.push({ kind: "bus", startMin: sMin, endMin: parseHhMmToMins(parts[1]) ?? (sMin + 15) }); }
-      if (cfg.office === "Y") { const prepStart = Number(cfg.prepHour ?? 8) * 60, prepMin = Number(cfg.prepMin ?? 30), driveStart = Number(cfg.driveHour ?? 9) * 60, driveMin = Number(cfg.driveMin ?? 15), retStart = Number(cfg.returnHour ?? 17) * 60; intervals.push({ kind: "prep", startMin: prepStart, endMin: prepStart + prepMin }); intervals.push({ kind: "drive_in", startMin: driveStart, endMin: driveStart + driveMin }); intervals.push({ kind: "drive_out", startMin: retStart, endMin: retStart + driveMin }); }
-      slots.forEach((s) => { const h = Number(s.hour || 12), eh = Math.max(h + 1, Number(s.endHour || (h + 1))); intervals.push({ kind: "slot", startMin: h * 60, endMin: eh * 60 }); });
+      dayEvs.forEach((ev) => { const iv = eventIntervalMins(ev); if (!iv) return; intervals.push({ id: ev.id, kind: "calendar", title: ev.title, startMin: iv.startMin, endMin: iv.endMin }); if (/swim|karate|ballet|practice|game/i.test(ev.title || "")) intervals.push({ id: ev.id + "_p", kind: "pickup_prep", title: `Pickup prep (${pMin}m before end)`, startMin: Math.max(0, iv.endMin - pMin), endMin: iv.endMin + pMin }); });
+      logs.forEach((l) => intervals.push({ id: l.id, kind: "logged", title: l.title, startMin: l.startMin, endMin: l.endMin }));
+      if (busInfo.enabled) { const parts = String(busInfo.window || "16:05-16:20").split("-"); const sMin = parseHhMmToMins(parts[0]) ?? 965; intervals.push({ id: "bus_day", kind: "bus", title: busInfo.label, startMin: sMin, endMin: parseHhMmToMins(parts[1]) ?? (sMin + 15) }); }
+      if (cfg.office === "Y") { const prepStart = Number(cfg.prepHour ?? 8) * 60, prepMin = Number(cfg.prepMin ?? 30), driveStart = Number(cfg.driveHour ?? 9) * 60, driveMin = Number(cfg.driveMin ?? 15), retStart = Number(cfg.returnHour ?? 17) * 60; intervals.push({ id: "prep", kind: "prep", title: "Get Ready", startMin: prepStart, endMin: prepStart + prepMin }); intervals.push({ id: "drive_in", kind: "drive_in", title: "Drive In", startMin: driveStart, endMin: driveStart + driveMin }); intervals.push({ id: "drive_out", kind: "drive_out", title: "Drive Home", startMin: retStart, endMin: retStart + driveMin }); }
+      slots.forEach((s) => { const h = Number(s.hour || 12), eh = Math.max(h + 1, Number(s.endHour || (h + 1))); intervals.push({ id: s.id, kind: "slot", title: s.title, startMin: h * 60, endMin: eh * 60 }); });
 
-      const halfStatus = {}, halfNotes = {}; let conflictCount = 0, bufferCount = 0;
-      for (let slot = 12; slot <= 45; slot++) {
+      const halfStatus = {}, halfNotes = {}, halfConflictId = {}; let conflictCount = 0, bufferCount = 0;
+      for (let slot = 10; slot <= 45; slot++) {
         const ss = slot * 30, se = ss + 30;
         if (intervals.some((iv) => iv.kind === "pickup_prep" && iv.startMin < se && ss < iv.endMin)) { halfStatus[slot] = "buffer"; halfNotes[slot] = `Pickup (${pMin}m)`; }
       }
@@ -698,11 +726,16 @@
           const a = intervals[i], b = intervals[j];
           if ((a.kind === "pickup_prep" && b.kind === "calendar") || (b.kind === "pickup_prep" && a.kind === "calendar")) continue;
           const overlaps = a.startMin < b.endMin && b.startMin < a.endMin, gap = Math.max(b.startMin - a.endMin, a.startMin - b.endMin);
-          if (overlaps) { conflictCount++; for (let sl = Math.floor(Math.min(a.startMin, b.startMin) / 30); sl <= Math.floor(Math.max(a.endMin, b.endMin) / 30); sl++) halfStatus[sl] = "conflict"; }
-          else if (gap >= 0 && gap < buf) { bufferCount++; for (let sl = Math.floor(Math.min(a.startMin, b.startMin) / 30); sl <= Math.floor(Math.max(a.endMin, b.endMin) / 30); sl++) if (halfStatus[sl] !== "conflict") halfStatus[sl] = "buffer"; }
+          if (overlaps) {
+            conflictCount++;
+            for (let sl = Math.floor(Math.min(a.startMin, b.startMin) / 30); sl <= Math.floor(Math.max(a.endMin, b.endMin) / 30); sl++) { halfStatus[sl] = "conflict"; halfConflictId[sl] = b.id || a.id; }
+          } else if (gap >= 0 && gap < buf) {
+            bufferCount++;
+            for (let sl = Math.floor(Math.min(a.startMin, b.startMin) / 30); sl <= Math.floor(Math.max(a.endMin, b.endMin) / 30); sl++) if (halfStatus[sl] !== "conflict") halfStatus[sl] = "buffer";
+          }
         }
       }
-      return { halfStatus, halfNotes, conflictCount, bufferCount };
+      return { halfStatus, halfNotes, halfConflictId, conflictCount, bufferCount };
     }
 
     function extractPattern(sender, title) { const m = String(sender || "").match(/@([a-z0-9.-]+\.[a-z]{2,})/i); return m ? m[1].toLowerCase() : String(sender || title || "").trim().toLowerCase().slice(0, 40); }
@@ -728,9 +761,9 @@
     function isDayFullComplete(dk) { const day = state.habitDays[dk]; if (!day) return false; return Math.max(state.goals.filter((g) => isGoalSatisfiedForDay(dk, g)).length, Object.values(day.checked || {}).filter(Boolean).length) >= Math.min(16, state.goals.length); }
     function countRollingFullDays() { let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() - i); if (isDayFullComplete(d.toISOString().slice(0, 10))) n++; } return n; }
     function populateHourSelects() {
-      const opts = []; for (let h = 6; h <= 22; h++) opts.push(`<option value="${h}">${fmtHour(h)}</option>`);
+      const opts = []; for (let h = 5; h <= 22; h++) opts.push(`<option value="${h}">${fmtHour(h)}</option>`);
       ["prepHourSelect", "driveHourSelect", "returnHourSelect", "adhocHour", "adhocEndHour", "editSlotHour", "editSlotEndHour"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = opts.join(""); });
-      const halfOpts = []; for (let m = 360; m <= 1350; m += 30) halfOpts.push(`<option value="${m}">${fmtMinsLabel(m)}</option>`);
+      const halfOpts = []; for (let m = 300; m <= 1350; m += 30) halfOpts.push(`<option value="${m}">${fmtMinsLabel(m)}</option>`);
       ["activityStartMin", "mealSlotStartMin"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = halfOpts.join(""); });
     }
     function toggleHabitTimer(goalId, defaultSec) { const dk = activeKey(), key = `${dk}:${goalId}`, dr = ensureDraft(dk); if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; } if (!dr.timers[goalId]) dr.timers[goalId] = defaultSec; activeTimers[key] = setInterval(() => { const cur = dr.timers[goalId] ?? defaultSec; if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; dr.timers[goalId] = 0; dr.checked[goalId] = true; render(); return; } dr.timers[goalId] = cur - 1; render(); }, 1000); render(); }
@@ -870,13 +903,7 @@
       document.getElementById("globalWeather").textContent = state.context.weather || "Forecast pending";
 
       const allTasks = [...state.selfTasks, ...SEED_CUES, ...state.syncedTasks];
-      document.getElementById("kidsSummaryBody").innerHTML = [
-        "<strong>Dec 21–Break:</strong> TMES Winter Reading Challenge (Nazzaro / ParentSquare)",
-        "<strong>Dec 28 (12–2pm):</strong> GK Mechanical arrival window (12201 Galesville Dr)",
-        "<strong>Jan 3 (11:59pm):</strong> QOSA PVS January Open Meet registration deadline",
-        "<strong>Jan 9–10:</strong> Joffrey Workshop at Bella Ballet (Sat 1–5:30pm, Sun 10am–2:30pm)"
-      ].join(" • ");
-
+      document.getElementById("kidsSummaryBody").innerHTML = ["<strong>Dec 21–Break:</strong> TMES Winter Reading Challenge", "<strong>Dec 28 (12–2pm):</strong> GK Mechanical arrival window", "<strong>Jan 3 (11:59pm):</strong> QOSA PVS Open Meet deadline", "<strong>Jan 9–10:</strong> Joffrey Workshop at Bella Ballet"].join(" • ");
       const q = String(state.taskQuery || "").trim().toLowerCase();
       const tasks = allTasks.filter((t) => !state.clearedTaskIds.includes(t.id) && (state.showShipping || !isShippingTask(t)) && (state.showNoise || !isBlockedTask(t)) && (state.showNoise || isPrioritizedTask(t)) && (!state.hideSchoolFyi || !isSchoolFyi(t))).filter((t) => !q || `${t.title || ""} ${t.sender || ""} ${t.dueDate || ""} ${t.cue || ""}`.toLowerCase().includes(q)).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || (a.sortTime || 0) - (b.sortTime || 0)).slice(0, TASK_LIMIT);
       document.getElementById("taskCountPill").textContent = `${tasks.length} / ${TASK_LIMIT}`;
@@ -890,14 +917,18 @@
       }).join("") : `<div class="row-meta">No matching action cues.</div>`;
 
       const cfg = state.dayCommute[dk] || { office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, isOffice = cfg.office === "Y";
-      const dayDeadlines = (state.allDayDeadlines || []).filter((d) => d.dateKey === dk);
+      const dayDeadlines = (state.allDayDeadlines || []).filter((d) => d.dateKey === dk && !state.clearedTaskIds.includes(d.id));
+      const dayAllDayCal = state.calendarEvents.filter((e) => e.dueDate === dk && e.allDay && !state.clearedTaskIds.includes(e.id));
+      const combinedAllDay = [...dayAllDayCal, ...dayDeadlines];
       const deadlineStrip = document.getElementById("allDayDeadlinesStrip");
-      if (dayDeadlines.length) { deadlineStrip.classList.remove("hidden"); deadlineStrip.innerHTML = `<strong>All-Day Deadlines:</strong>` + dayDeadlines.map((d) => `<span class="pill vip">📌 ${d.title}</span>`).join(""); }
-      else { deadlineStrip.classList.add("hidden"); }
+      if (combinedAllDay.length) {
+        deadlineStrip.classList.remove("hidden");
+        deadlineStrip.innerHTML = `<strong>All-Day / Break:</strong>` + combinedAllDay.map((d) => `<span class="pill vip">📌 ${d.title} <button class="btn danger sm" style="min-height:24px;padding:0 6px;margin-left:6px;" onclick="clearTask('${d.id}')">Clear</button></span>`).join("");
+      } else { deadlineStrip.classList.add("hidden"); }
 
       const deadlineEvents = state.selfTasks.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: `Deadline: ${t.title}`, startTime: `${dk}T10:00:00`, endTime: `${dk}T11:00:00`, timeLabel: "Deadline", calendarSource: "deadline" }));
       const seedDatedEvents = SEED_CUES.filter((t) => t.dueDate === dk && !state.clearedTaskIds.includes(t.id)).map((t) => ({ id: t.id, title: t.title, startTime: `${dk}T12:00:00`, endTime: `${dk}T14:00:00`, timeLabel: t.dueLabel, calendarSource: "cue_local" }));
-      const dayEvs = [...state.calendarEvents.filter((t) => !state.clearedTaskIds.includes(t.id) && t.dueDate === dk), ...deadlineEvents, ...seedDatedEvents];
+      const dayEvs = [...state.calendarEvents.filter((t) => !t.allDay && !state.clearedTaskIds.includes(t.id) && t.dueDate === dk), ...deadlineEvents, ...seedDatedEvents];
       const busInfo = resolveBusForDay(dk, dayEvs), busChangedOpen = !!state.busChangedByDay?.[dk], logs = state.activityLogsByDay[dk] || [];
 
       document.getElementById("officeYBtn").className = `yn-btn ${isOffice ? "active-y" : ""}`; document.getElementById("officeNBtn").className = `yn-btn ${!isOffice ? "active-n" : ""}`; document.getElementById("commuteControls").classList.toggle("hidden", !isOffice);
@@ -907,32 +938,38 @@
       document.getElementById("busDayWindow").value = busInfo.window || state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busSchool").value = state.busSchedule.schoolDay || "16:05-16:20"; document.getElementById("busEarly").value = state.busSchedule.earlyDismissal || "13:30-13:45"; document.getElementById("busWeekend").checked = !!state.busSchedule.weekendEnabled; document.getElementById("travelBufferSelect").value = String(state.travelBufferMin ?? 15);
 
       const slots = state.adhocByDay[dk] || [], busHour = busInfo.enabled ? Math.floor((parseHhMmToMins(String(busInfo.window).split("-")[0]) ?? 965) / 60) : null;
-      const { halfStatus, halfNotes, conflictCount, bufferCount } = buildDayIntervals(dayEvs, cfg, slots, logs, busInfo, state.travelBufferMin, state.pickupMin);
+      const { halfStatus, halfNotes, halfConflictId, conflictCount, bufferCount } = buildDayIntervals(dayEvs, cfg, slots, logs, busInfo, state.travelBufferMin, state.pickupMin);
       const cPill = document.getElementById("conflictSummaryPill"); cPill.textContent = conflictCount ? `${conflictCount} conflict(s)` : (bufferCount ? `${bufferCount} pickup/buffer` : "No conflicts"); cPill.className = `pill ${conflictCount ? "danger" : (bufferCount ? "warn" : "ok")}`;
 
       renderDayDial(dk, dayEvs, cfg, slots, logs);
 
       const tl = document.getElementById("timelineWrap"); tl.innerHTML = "";
-      for (let slot = 12; slot <= 45; slot++) {
+      for (let slot = 10; slot <= 45; slot++) {
         const ss = slot * 30, se = ss + 30, isHalf = slot % 2 === 1, h = Math.floor(slot / 2);
-        const hw = !isHalf ? state.hourlyWeather?.[`${dk}T${String(h).padStart(2, "0")}:00`] : null;
+        const sleepRow = isSleepHour(h);
+        const hw = !isHalf && !sleepRow ? state.hourlyWeather?.[`${dk}T${String(h).padStart(2, "0")}:00`] : null;
         const wxChip = hw ? `${hw.icon} ${hw.temp}°F` : "";
         const evAtS = dayEvs.filter((t) => { const iv = eventIntervalMins(t); return iv && iv.startMin < se && ss < iv.endMin; });
         const logAtS = logs.filter((l) => l.startMin < se && ss < l.endMin);
         const slotAtS = slots.filter((s) => { const sh = Number(s.hour || 12) * 60, eh = Math.max(sh + 60, Number(s.endHour || (Number(s.hour || 12) + 1)) * 60); return sh < se && ss < eh; });
         const sFlag = halfStatus[slot];
-        let title = halfNotes[slot] || (isHalf ? "" : "Open slot"), cls = isHalf ? "row half-hr slot-open" : "row slot-open", badge = halfNotes[slot] ? "Pickup" : (isHalf ? ":30" : "Open"), actions = "";
+        let title = sleepRow ? "Sleep window (10p–5a)" : (halfNotes[slot] || (isHalf ? "" : "Downtime / Open")), cls = sleepRow ? "row sleep-band" : (isHalf ? "row half-hr slot-open" : "row slot-open"), badge = sleepRow ? "🌙 Sleep" : (halfNotes[slot] ? "Pickup" : (isHalf ? ":30" : "🛋️ Downtime")), actions = "";
         if (evAtS.length) {
-          title = evAtS.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = "row slot-booked"; badge = "Calendar";
+          const ev = evAtS[0], cat = DIAL_CATS[classifyDialCategory(ev.title)] || DIAL_CATS.family;
+          title = evAtS.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = "row slot-booked"; badge = `${cat.icon} ${cat.label}`;
+          actions = `<button class="btn danger sm" onclick="clearTask('${ev.id}')">Clear</button>`;
         } else if (logAtS.length) {
-          title = logAtS.map((l) => `${l.title} (${fmtMinsLabel(l.startMin)}–${fmtMinsLabel(l.endMin)})`).join(", "); cls = "row slot-logged"; badge = "Logged";
+          const cat = DIAL_CATS[classifyDialCategory(logAtS[0].title)] || DIAL_CATS.exercise;
+          title = logAtS.map((l) => `${l.title} (${fmtMinsLabel(l.startMin)}–${fmtMinsLabel(l.endMin)})`).join(", "); cls = "row slot-logged"; badge = `${cat.icon} Logged`;
         } else if (slotAtS.length) {
-          const s = slotAtS[0], eh = Math.max(Number(s.hour) + 1, Number(s.endHour || (Number(s.hour) + 1)));
-          title = `${s.title} (${fmtHour(Number(s.hour))}–${fmtHour(eh)})`; cls = s.accepted ? "row slot-booked" : "row slot-proposed"; badge = s.gcalAdded ? "On GCal ✓" : (s.accepted ? "Accepted" : "Proposed");
+          const s = slotAtS[0], eh = Math.max(Number(s.hour) + 1, Number(s.endHour || (Number(s.hour) + 1))), cat = DIAL_CATS[classifyDialCategory(s.title)] || DIAL_CATS.cooking;
+          title = `${s.title} (${fmtHour(Number(s.hour))}–${fmtHour(eh)})`; cls = s.accepted ? "row slot-booked" : "row slot-proposed"; badge = s.gcalAdded ? "On GCal ✓" : `${cat.icon} Proposed`;
           if (!isHalf) actions = `<button class="btn light sm" onclick="acceptSlot('${dk}','${s.id}')">${s.accepted ? "Accepted ✓" : "Accept"}</button><button class="btn light sm" onclick="openEditSlot('${dk}','${s.id}')">Edit</button><button class="btn danger sm" onclick="removeSlot('${dk}','${s.id}')">Remove</button><button class="btn primary sm" onclick="openGcalPicker('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh},'','${s.id}')">${s.gcalAdded ? "Added ✓" : "Add to Calendar"}</button>`;
-        } else if (busHour === h && !isHalf) { title = busInfo.label; cls = "row slot-booked"; badge = "Bus"; }
-        if (sFlag === "conflict") { cls = "row slot-conflict"; badge = `Conflict • ${badge}`; }
-        else if (sFlag === "buffer") { cls = `${isHalf ? "row half-hr " : "row "}slot-buffer`; badge = `${halfNotes[slot] || "Buffer"} • ${badge}`; }
+        } else if (busHour === h && !isHalf) { title = busInfo.label; cls = "row slot-booked"; badge = "👨‍👩‍👧‍👦 Bus"; }
+        if (sFlag === "conflict") {
+          cls = "row slot-conflict"; badge = `Conflict • ${badge}`;
+          const cid = halfConflictId[slot]; if (cid && !actions.includes("clearTask")) actions += `<button class="btn danger sm" onclick="clearTask('${cid}')">Clear Conflict</button>`;
+        } else if (sFlag === "buffer") { cls = `${isHalf ? "row half-hr " : "row "}slot-buffer`; badge = `${halfNotes[slot] || "Buffer"} • ${badge}`; }
         if (isHalf && !evAtS.length && !logAtS.length && !slotAtS.length && !sFlag) continue;
         const row = document.createElement("div"); row.className = cls;
         row.innerHTML = `<strong class="hour-label">${fmtMinsLabel(ss)} ${wxChip ? `<span class="pill">${wxChip}</span>` : ""}</strong><span class="title-text row-main">${title}</span><div class="row-actions"><span class="pill ${sFlag === "conflict" ? "danger" : (sFlag === "buffer" ? "warn" : "")}">${badge}</span>${actions}</div>`;
@@ -973,7 +1010,7 @@
     function toggleCartItem(name) { state.cartChecked[name] = !(state.cartChecked[name] ?? STAPLES_CART.includes(name)); saveLocal(); render(); }
     function saveFeedClip(source, title, url) { state.savedNews.unshift({ id: "news_" + Date.now(), source, title, url }); saveLocal(); render(); postAction("saveNews", { savedNews: state.savedNews }, "Saved article to queue."); }
     function toggleTaskDone(id) { const i = state.completedTaskIds.indexOf(id); if (i >= 0) state.completedTaskIds.splice(i, 1); else state.completedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Updated task completion."); }
-    function clearTask(id) { if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Cleared task."); }
+    function clearTask(id) { if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Cleared item."); }
     function acceptSlot(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (s) { s.accepted = !s.accepted; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, s.accepted ? "Accepted & synced slot." : "Moved back to Proposed."); } }
 
     document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
