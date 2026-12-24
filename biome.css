@@ -20,7 +20,7 @@
   --shadow-card: 0 12px 28px rgba(1, 6, 18, 0.62);
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   margin: 0;
@@ -77,7 +77,8 @@ html, body {
   cursor: pointer;
 }
 
-.biome-subtabs {
+.biome-subtabs,
+.biome-habits-subtabs {
   display: flex;
   gap: 4px;
   overflow-x: auto;
@@ -88,7 +89,8 @@ html, body {
   border: 1px solid var(--line);
   scrollbar-width: none;
 }
-.biome-subtabs::-webkit-scrollbar { display: none; }
+.biome-subtabs::-webkit-scrollbar,
+.biome-habits-subtabs::-webkit-scrollbar { display: none; }
 
 .biome-subtab {
   flex: 1 0 auto;
@@ -189,6 +191,7 @@ html, body {
 .biome-routine-box.night { background: linear-gradient(165deg, rgba(22, 26, 58, 0.94), rgba(10, 16, 34, 0.97)); border: 1.5px solid rgba(129, 140, 248, 0.7); }
 
 .biome-habit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: var(--radius-md); background: rgba(5, 13, 28, 0.74); border: 1px solid rgba(125, 211, 252, 0.14); margin-bottom: 5px; }
+.biome-habit-row.is-done .biome-habit-text { text-decoration: line-through; color: var(--muted); }
 .biome-habit-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
 .biome-habit-text { font-size: 0.76rem; font-weight: 600; overflow-wrap: anywhere; }
 .biome-habit-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
@@ -202,13 +205,6 @@ html, body {
 .biome-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .biome-chip-btn { min-height: 28px; padding: 0 9px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: rgba(15, 34, 68, 0.88); color: #e2e8f0; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
 .biome-chip-btn.is-active { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); color: #fff; }
-.biome-matrix-table { width: 100%; border-collapse: collapse; font-size: 0.69rem; margin-top: 6px; }
-.biome-matrix-table th, .biome-matrix-table td { padding: 6px 5px; border-bottom: 1px solid rgba(125, 211, 252, 0.14); text-align: center; }
-.biome-matrix-table th:first-child, .biome-matrix-table td:first-child { text-align: left; color: #e2e8f0; font-weight: 700; }
-.biome-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; }
-
-.biome-toggle-pill { min-height: 28px; padding: 0 11px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: rgba(14, 30, 58, 0.9); color: var(--muted); font-size: 0.68rem; font-weight: 800; cursor: pointer; }
-.biome-toggle-pill.is-on { background: rgba(56, 189, 248, 0.28); border-color: var(--cyan); color: #fff; }
 
 .biome-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--glass-soft); border: 1px solid rgba(125, 211, 252, 0.16); margin-bottom: 6px; }
 .biome-row.is-done { background: rgba(13, 148, 136, 0.18); border-color: rgba(45, 212, 191, 0.45); }
@@ -220,7 +216,6 @@ html, body {
 .biome-pill.fixed { background: rgba(99, 102, 241, 0.25); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.5); }
 .biome-pill.flex, .biome-pill.warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(251, 191, 36, 0.48); }
 .biome-pill.ok { background: rgba(20, 184, 166, 0.22); color: #99f6e4; border-color: rgba(45, 212, 191, 0.48); }
-.biome-pill.danger { background: rgba(244, 63, 94, 0.25); color: #fecdd3; border-color: rgba(251, 113, 133, 0.5); }
 
 .biome-btn, .biome-mini-btn { min-height: 30px; padding: 0 9px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: rgba(22, 48, 92, 0.88); color: var(--ink); font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .biome-mini-btn { min-height: 25px; padding: 0 7px; font-size: 0.64rem; }
