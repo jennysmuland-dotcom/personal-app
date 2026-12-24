@@ -12,7 +12,7 @@
   <div class="biome-shell">
     <header class="biome-header">
       <div class="biome-brand">
-        <span style="font-size:1.2rem;">🌙</span>
+        <span style="font-size:1.15rem;">🌙</span>
         <div>
           <div class="biome-brand-title">Jenny Hub</div>
           <div class="biome-brand-sub" id="headerSubtitle">CIRCADIAN ROUTINE</div>
@@ -20,7 +20,7 @@
       </div>
       <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
         <button class="biome-btn icon-only" id="prevDayBtn" type="button">‹</button>
-        <button class="biome-date-pill" id="datePillBtn" type="button">TODAY · WED, DEC 23</button>
+        <button class="biome-date-pill" id="datePillBtn" type="button">TODAY · DEC 23</button>
         <button class="biome-btn icon-only" id="nextDayBtn" type="button">›</button>
         <button class="biome-btn primary" id="syncTopBtn" type="button">Sync</button>
       </div>
@@ -29,9 +29,9 @@
     <main id="screen-circadian">
       <nav class="biome-subtabs">
         <button class="biome-subtab is-active" data-csub="dial" type="button">[ 24H Dial ]</button>
-        <button class="biome-subtab" data-csub="curve" type="button">[ * Energy Curve * ]</button>
-        <button class="biome-subtab" data-csub="analytics" type="button">[ * Analytics * ]</button>
-        <button class="biome-subtab" data-csub="schedule" type="button">[ * Schedule * ]</button>
+        <button class="biome-subtab" data-csub="curve" type="button">[ Energy Curve ]</button>
+        <button class="biome-subtab" data-csub="analytics" type="button">[ Analytics ]</button>
+        <button class="biome-subtab" data-csub="schedule" type="button">[ Schedule ]</button>
       </nav>
       <section class="biome-card accent-teal">
         <div class="biome-sync-strip">
@@ -61,46 +61,40 @@
           <div class="biome-summary-strip" id="dialHorizontalStrip"></div>
         </div>
       </section>
-      <section id="csub-curve" class="is-hidden">
-        <div class="biome-card accent-cyan">
-          <div class="biome-card-head"><div class="biome-card-title">24-Hour Biological Energy Forecast</div><span class="biome-pill ok">14:20 · 64% Steady</span></div>
-          <svg id="biomeCurveSvg" class="biome-svg-box" viewBox="0 0 380 196" style="height:196px;"></svg>
-        </div>
+      <section id="csub-curve" class="biome-card accent-indigo is-hidden">
+        <div class="biome-card-head"><div class="biome-card-title">24-Hour Energy Forecast</div><span class="biome-pill">Curves</span></div>
+        <svg id="biomeCurveSvg" class="biome-svg-box" viewBox="0 0 360 175" style="height:175px;"></svg>
       </section>
-      <section id="csub-analytics" class="is-hidden">
-        <div class="biome-card accent-amber">
-          <div class="biome-card-head"><div class="biome-card-title">Weekly Rhythm &amp; Memory</div><button class="biome-btn primary" id="addLearningBtn" type="button">+ Note</button></div>
-          <svg id="biomeAnalyticsSvg" class="biome-svg-box" viewBox="0 0 374 148" style="height:148px;"></svg>
-          <div id="learningMemoryList" style="margin-top:8px;"></div>
-          <div class="biome-receipt is-hidden" id="learningReceipt"></div>
-        </div>
+      <section id="csub-analytics" class="biome-card accent-amber is-hidden">
+        <div class="biome-card-head"><div class="biome-card-title">Weekly Rhythm &amp; Memory</div><button class="biome-btn primary" id="addLearningBtn" type="button">+ Note</button></div>
+        <svg id="biomeAnalyticsSvg" class="biome-svg-box" viewBox="0 0 360 148" style="height:148px;"></svg>
+        <div id="learningMemoryList" style="margin-top:8px;"></div>
+        <div class="biome-receipt is-hidden" id="learningReceipt"></div>
       </section>
-      <section id="csub-schedule" class="is-hidden">
-        <div class="biome-card accent-orange">
-          <div class="biome-card-head">
-            <div class="biome-card-title">Chrono-Schedule Blocks</div>
-            <div style="display:flex;gap:5px;">
-              <button class="biome-btn" id="saveSleepBtn" type="button">Save Sleep</button>
-              <button class="biome-btn primary" id="saveSlotsBtn" type="button">Save Slots</button>
-            </div>
+      <section id="csub-schedule" class="biome-card accent-orange is-hidden">
+        <div class="biome-card-head">
+          <div class="biome-card-title">Chrono-Schedule Blocks</div>
+          <div style="display:flex;gap:5px;">
+            <button class="biome-btn" id="saveSleepBtn" type="button">Save Sleep</button>
+            <button class="biome-btn primary" id="saveSlotsBtn" type="button">Save Slots</button>
           </div>
-          <div class="biome-metrics-2" style="margin-bottom:8px;">
-            <label class="biome-row-meta">Bedtime <select class="biome-select" id="sleepStartSelect"></select></label>
-            <label class="biome-row-meta">Wake <select class="biome-select" id="sleepEndSelect"></select></label>
-          </div>
-          <div style="display:flex;gap:6px;margin-bottom:8px;">
-            <input class="biome-input" id="slotTitleInput" type="text" placeholder="Add block (e.g., Karate, Bus, Chili)" />
-            <select class="biome-select" id="slotStartSelect" style="max-width:96px;"></select>
-            <button class="biome-btn primary" id="addSlotBtn" type="button">Add</button>
-          </div>
-          <div id="chronoScheduleList"></div>
-          <div class="biome-receipt is-hidden" id="scheduleReceipt"></div>
         </div>
+        <div class="biome-metrics-2" style="margin-bottom:8px;">
+          <label class="biome-row-meta">Bedtime <select class="biome-select" id="sleepStartSelect"></select></label>
+          <label class="biome-row-meta">Wake <select class="biome-select" id="sleepEndSelect"></select></label>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input class="biome-input" id="slotTitleInput" type="text" placeholder="Slot (e.g., Karate, Bus, Chili)" />
+          <select class="biome-select" id="slotStartSelect" style="max-width:96px;"></select>
+          <button class="biome-btn primary" id="addSlotBtn" type="button">Add</button>
+        </div>
+        <div id="chronoScheduleList"></div>
+        <div class="biome-receipt is-hidden" id="scheduleReceipt"></div>
       </section>
     </main>
 
     <section id="screen-habits" class="is-hidden">
-      <nav class="biome-subtabs">
+      <nav class="biome-habits-subtabs">
         <button class="biome-subtab is-active" data-hsub="habits" type="button">[ * Habits * ]</button>
         <button class="biome-subtab" data-hsub="tasks" type="button">[ Tasks ]</button>
         <button class="biome-subtab" data-hsub="meals" type="button">[ Meals ]</button>
@@ -132,10 +126,14 @@
     </section>
 
     <section id="screen-meals" class="is-hidden">
-      <div class="biome-card accent-amber">
-        <div class="biome-card-head"><div class="biome-card-title">Staple Meals</div><button class="biome-btn warn" id="logTakeoutBtn" type="button">Ordered Out</button></div>
-        <div id="mealsListContainer"></div>
+      <div class="biome-card accent-teal">
+        <div class="biome-card-head"><div class="biome-card-title">Cooked Confirmations</div><span class="biome-pill ok" id="mealsCookedPill">0</span></div>
+        <div id="cookLogContainer" class="biome-row-meta">None yet.</div>
         <div class="biome-receipt is-hidden" id="mealsReceipt"></div>
+      </div>
+      <div class="biome-card accent-amber">
+        <div class="biome-card-head"><div class="biome-card-title">Staple Meals</div><button class="biome-btn" id="logTakeoutBtn" type="button">Ordered Out</button></div>
+        <div id="mealsListContainer"></div>
       </div>
       <div class="biome-card accent-cyan">
         <div class="biome-card-head"><div class="biome-card-title">Cart</div><div style="display:flex;gap:5px;"><button class="biome-btn" id="copyWegmansBtn" type="button">Wegmans</button><button class="biome-btn primary" id="copyInstacartBtn" type="button">JSON</button></div></div>
@@ -152,36 +150,24 @@
         <div class="biome-receipt is-hidden" id="journalReceipt"></div>
         <div id="journalHistoryContainer" style="margin-top:8px;"></div>
       </div>
-    </section>
-
-    <section id="screen-news" class="is-hidden">
       <div class="biome-card accent-cyan">
-        <div class="biome-card-head"><div class="biome-card-title">News &amp; Sync</div><button class="biome-btn primary" id="saveNewsBtn" type="button">Save Queue</button></div>
+        <div class="biome-card-head"><div class="biome-card-title">News &amp; Sync</div><button class="biome-btn primary" id="saveNewsBtn" type="button">Save</button></div>
         <div id="newsFeedContainer"></div>
-        <div id="savedNewsContainer" style="margin-top:8px;"></div>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <input class="biome-input" id="clipTitleInput" type="text" placeholder="Paste article title..." />
-          <button class="biome-btn primary" id="addClipBtn" type="button">+ Add</button>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="biome-btn" id="exportDataBtn" type="button">Export JSON</button>
+          <button class="biome-btn danger" id="purgeCacheBtn" type="button">Purge Cache</button>
         </div>
         <div class="biome-receipt is-hidden" id="newsReceipt"></div>
-      </div>
-      <div class="biome-card accent-indigo">
-        <div class="biome-card-title" style="margin-bottom:6px;">Privacy &amp; Data Controls</div>
-        <div style="display:flex;gap:6px;">
-          <button class="biome-btn" id="exportDataBtn" type="button">Export JSON</button>
-          <button class="biome-btn danger" id="purgeCacheBtn" type="button">Purge Local Cache</button>
-        </div>
       </div>
     </section>
   </div>
 
   <nav class="biome-bottom-nav">
-    <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Home (Dial)</span></button>
+    <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Dial</span></button>
     <button data-screen="habits" type="button"><span>〰</span><span>Habits</span></button>
     <button data-screen="tasks" type="button"><span>✎</span><span>Tasks</span></button>
     <button data-screen="meals" type="button"><span>▤</span><span>Meals</span></button>
     <button data-screen="cycle" type="button"><span>☾</span><span>Journal</span></button>
-    <button data-screen="news" type="button"><span>📰</span><span>News</span></button>
   </nav>
 
   <script src="./biome-engine.js"></script>
@@ -204,10 +190,9 @@
         try {
           populateHours();
           const dk = E.activeKey(), hDay = E.ensureHabitDay(dk);
-          ["circadian", "habits", "tasks", "meals", "cycle", "news"].forEach((sc) => byId("screen-" + sc)?.classList.toggle("is-hidden", sc !== activeScreen));
+          ["circadian", "habits", "tasks", "meals", "cycle"].forEach((sc) => byId("screen-" + sc)?.classList.toggle("is-hidden", sc !== activeScreen));
           document.querySelectorAll(".biome-bottom-nav button").forEach((b) => b.classList.toggle("is-active", b.dataset.screen === activeScreen));
-          const titles = { circadian: "CIRCADIAN ROUTINE", habits: "HABITS · DAILY ROUTINE", tasks: "TASKS & ACTION CUES", meals: "MEALS & INVENTORY", cycle: "CYCLE, MOON & JOURNAL", news: "NEWS & SYNC SETTINGS" };
-          setText("headerSubtitle", titles[activeScreen] || "CIRCADIAN ROUTINE");
+          setText("headerSubtitle", activeScreen === "habits" ? "HABITS · DAILY ROUTINE" : "CIRCADIAN ROUTINE");
 
           ["dial", "curve", "analytics", "schedule"].forEach((sub) => byId("csub-" + sub)?.classList.toggle("is-hidden", sub !== activeCsub));
           document.querySelectorAll("[data-csub]").forEach((b) => b.classList.toggle("is-active", b.dataset.csub === activeCsub));
@@ -218,6 +203,7 @@
           setText("healthBridgeStatus", `↻ HEALTH SYNC · ${S.syncMeta?.health_export_status || "FITBIT & GOOGLE HEALTH ✓"}`);
 
           const fit = S.fitnessByDay[dk] || { readiness: 88, hrvMs: 68, recoveryPct: 92 };
+          const slp = S.sleepMetrics[dk] || { sleepHours: 8.0, remMin: 108, deepMin: 96 };
           setText("mReadiness", `${fit.readiness}`);
           setText("mHrv", `${fit.hrvMs} ms`);
           setText("mRecovery", `${fit.recoveryPct}%`);
@@ -227,7 +213,6 @@
           if (byId("sleepStartSelect")) byId("sleepStartSelect").value = String(sl.startHour);
           if (byId("sleepEndSelect")) byId("sleepEndSelect").value = String(sl.endHour);
 
-          const slp = S.sleepMetrics[dk] || { sleepHours: 8.0, remMin: 108, deepMin: 96 };
           const stepPool7d = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => { const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - i); return a + Number(S.stepsByDay[d.toISOString().slice(0, 10)] || 0); }, 0);
           if (byId("dialHorizontalStrip")) {
             byId("dialHorizontalStrip").innerHTML = [
@@ -263,42 +248,39 @@
 
           const allTasks = [...S.selfTasks, ...E.SEED_CUES, ...S.syncedTasks].filter((t) => !S.clearedTaskIds.includes(t.id) && (!taskQuery || `${t.title || ""} ${t.sender || ""}`.toLowerCase().includes(taskQuery)));
           if (byId("tasksListContainer")) {
-            byId("tasksListContainer").innerHTML = allTasks.map((t) => {
+            byId("tasksListContainer").innerHTML = allTasks.slice(0, 40).map((t) => {
               const isDone = S.completedTaskIds.includes(t.id);
-              return `<div class="biome-row ${isDone ? "is-done" : ""}"><div class="biome-row-main"><div class="biome-row-title">${t.title}</div><div class="biome-row-meta">${t.sender || t.cue || "Self-note"}</div></div><button class="biome-btn" onclick="window.__toggleTask('${t.id}')">${isDone ? "Undo" : "Done"}</button></div>`;
-            }).join("");
+              return `<div class="biome-row ${isDone ? "is-done" : ""}"><div class="biome-row-main"><div class="biome-row-title">${t.title}</div><div class="biome-row-meta">${t.sender || t.cue || "Note"}</div></div><button class="biome-btn" onclick="window.__toggleTask('${t.id}')">${isDone ? "Undo" : "Done"}</button></div>`;
+            }).join("") || `<div class="biome-row-meta">No cues.</div>`;
           }
 
           const dayCooks = (S.cookLog || []).filter((c) => c.dateKey === dk);
+          setText("mealsCookedPill", `${dayCooks.length} on ${E.fmtDate(dk).replace(", 2026", "")}`);
+          if (byId("cookLogContainer")) byId("cookLogContainer").textContent = dayCooks.length ? dayCooks.map((c) => c.title || c.mealId).join(" · ") : "None yet.";
           if (byId("mealsListContainer")) {
             byId("mealsListContainer").innerHTML = E.DEFAULT_MEALS.map((m) => {
               const cookedToday = dayCooks.some((c) => c.mealId === m.id);
-              return `<div class="biome-row ${cookedToday ? "is-done" : ""}"><div class="biome-row-main"><div class="biome-row-title">${m.title} · ${m.prepMin}m</div><div class="biome-row-meta">${m.notes}</div></div><button class="biome-btn ${cookedToday ? "ok" : "primary"}" onclick="window.__cookMeal('${m.id}','${m.title.replace(/'/g, "")}')">${cookedToday ? "✓ Cooked" : "Cooked"}</button></div>`;
+              return `<div class="biome-row ${cookedToday ? "is-done" : ""}"><div class="biome-row-main"><div class="biome-row-title">${m.title}</div><div class="biome-row-meta">${m.prepMin}m${cookedToday ? ` · Cooked ${E.fmtDate(dk)} ✓` : ""}</div></div><button class="biome-btn ${cookedToday ? "ok" : "primary"}" onclick="window.__cookMeal('${m.id}','${m.title.replace(/'/g, "")}')">${cookedToday ? "Cooked ✓" : "Cooked"}</button></div>`;
             }).join("");
           }
-          if (byId("cartListContainer")) {
-            byId("cartListContainer").innerHTML = E.STAPLES_CART.map((item) => `<div class="biome-row ${S.cartChecked[item] ? "is-done" : ""}"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" ${S.cartChecked[item] ? "checked" : ""} onchange="window.__toggleCart('${item.replace(/'/g, "")}')"/><span class="biome-row-title">${item}</span></label></div>`).join("");
-          }
+          if (byId("cartListContainer")) byId("cartListContainer").innerHTML = E.STAPLES_CART.map((item) => `<div class="biome-row ${S.cartChecked[item] ? "is-done" : ""}"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" ${S.cartChecked[item] ? "checked" : ""} onchange="window.__toggleCart('${item.replace(/'/g, "")}')"/><span class="biome-row-title">${item}</span></label></div>`).join("");
 
           if (byId("cycleStartInput")) byId("cycleStartInput").value = S.cycleStartDate || "2026-12-14";
           if (byId("gratitudeInput")) byId("gratitudeInput").value = S.gratitudeByDay?.[dk] || "";
-          if (byId("journalHistoryContainer")) byId("journalHistoryContainer").innerHTML = (S.journalEntries || []).slice(-4).reverse().map((j) => `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${E.fmtDate(j.dateKey)}</div><div class="biome-row-meta">${j.text}</div></div></div>`).join("");
-          if (byId("newsFeedContainer")) byId("newsFeedContainer").innerHTML = (S.newsFeed || []).map((n) => `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${n.title}</div><div class="biome-row-meta">${n.source}</div></div><button class="biome-mini-btn ok" onclick="window.__saveClip('${n.source.replace(/'/g, "")}','${n.title.replace(/'/g, "")}')">+ Queue</button></div>`).join("");
-          if (byId("savedNewsContainer")) byId("savedNewsContainer").innerHTML = (S.savedNews || []).map((n, i) => `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${n.title}</div><div class="biome-row-meta">${n.source}</div></div><button class="biome-btn danger" onclick="window.__delClip(${i})">Delete</button></div>`).join("");
+          if (byId("journalHistoryContainer")) byId("journalHistoryContainer").innerHTML = (S.journalEntries || []).slice(-5).reverse().map((j) => `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${E.fmtDate(j.dateKey)}</div><div class="biome-row-meta">${j.text}</div></div></div>`).join("");
+          if (byId("newsFeedContainer")) byId("newsFeedContainer").innerHTML = (S.newsFeed || []).slice(0, 6).map((n) => `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${n.title}</div><div class="biome-row-meta">${n.source}</div></div></div>`).join("") || `<div class="biome-row-meta">Tap Sync for RSS.</div>`;
         } catch (err) {
           console.error("Jenny Hub render error:", err);
         }
       }
 
-      global.onBiomeRender = render;
-      global.__toggleTask = (id) => { const i = S.completedTaskIds.indexOf(id); if (i >= 0) S.completedTaskIds.splice(i, 1); else S.completedTaskIds.push(id); E.saveLocal(); render(); };
-      global.__cookMeal = (id, title) => { const dk = E.activeKey(); S.cookLog.push({ id: "cook_" + Date.now(), dateKey: dk, mealId: id, title, source: "Plan" }); E.postBox("saveMeals", { cookLogEntry: { id: "cook_" + Date.now(), dateKey: dk, mealId: id, source: "plan" } }, `${title} (${E.fmtDate(dk)})`, "mealsReceipt"); render(); };
-      global.__toggleCart = (item) => { S.cartChecked[item] = !S.cartChecked[item]; E.saveLocal(); render(); };
-      global.__saveClip = (source, title) => { S.savedNews.unshift({ id: "sv_" + Date.now(), source, title, url: "" }); E.saveLocal(); render(); E.setReceipt("newsReceipt", `Saved "${title}" to queue.`); };
-      global.__delClip = (idx) => { S.savedNews.splice(idx, 1); E.saveLocal(); render(); };
+      window.onBiomeRender = render;
+      window.__toggleTask = (id) => { const i = S.completedTaskIds.indexOf(id); if (i >= 0) S.completedTaskIds.splice(i, 1); else S.completedTaskIds.push(id); E.saveLocal(); render(); };
+      window.__cookMeal = (id, title) => { const dk = E.activeKey(); S.cookLog.push({ id: "cook_" + Date.now(), dateKey: dk, mealId: id, title, source: "plan" }); E.postBox("saveMeals", { cookLogEntry: { id: "cook_" + Date.now(), dateKey: dk, mealId: id, source: "plan" } }, `${title} (${E.fmtDate(dk)})`, "mealsReceipt"); render(); };
+      window.__toggleCart = (item) => { S.cartChecked[item] = !S.cartChecked[item]; E.saveLocal(); render(); };
 
       document.querySelectorAll(".biome-bottom-nav button").forEach((b) => b.addEventListener("click", () => { activeScreen = b.dataset.screen; render(); }));
-      document.querySelectorAll("[data-hsub]").forEach((b) => b.addEventListener("click", () => { const s = b.dataset.hsub; activeScreen = s === "journal" ? "cycle" : s; render(); }));
+      document.querySelectorAll("[data-hsub]").forEach((b) => b.addEventListener("click", () => { const s = b.dataset.hsub; if (s === "habits") activeScreen = "habits"; else if (s === "tasks") activeScreen = "tasks"; else if (s === "meals") activeScreen = "meals"; else { activeScreen = "cycle"; byId("journalSectionCard")?.scrollIntoView({ behavior: "smooth" }); } render(); }));
       document.querySelectorAll("[data-csub]").forEach((b) => b.addEventListener("click", () => { activeCsub = b.dataset.csub; render(); }));
       document.querySelectorAll("[data-dial-mode]").forEach((b) => b.addEventListener("click", () => { dialMode = b.dataset.dialMode; render(); }));
 
@@ -311,19 +293,18 @@
       on("toggleCompletedHabitsBtn", () => { S.showCompletedHabits = !S.showCompletedHabits; render(); });
       on("toggleHiddenHabitsBtn", () => { S.showHiddenSections = !S.showHiddenSections; render(); });
       on("unhideAllHabitsBtn", () => { const dk = E.activeKey(); S.hiddenSectionsByDay[dk] = {}; S.clearedHabitIdsByDay[dk] = {}; E.saveLocal(); render(); });
-      on("addLearningBtn", () => { const s = prompt("Learning note:"); if (!s) return; S.learningMemory.push({ id: "mem_" + Date.now(), dateKey: E.activeKey(), domain: "circadian", summary: s }); E.postBox("recordLearning", { payload: { dateKey: E.activeKey(), sourceAgent: "app", domain: "circadian", summary: s, confidence: 0.8 } }, "Learning note", "learningReceipt"); render(); });
+      on("addLearningBtn", () => { const s = prompt("Learning note:"); if (!s) return; S.learningMemory.push({ id: "mem_" + Date.now(), dateKey: E.activeKey(), sourceAgent: "app", domain: "circadian", summary: s }); E.postBox("recordLearning", { payload: { dateKey: E.activeKey(), sourceAgent: "app", domain: "circadian", summary: s, confidence: 0.8 } }, "Learning note", "learningReceipt"); render(); });
       on("saveSleepBtn", () => { const dk = E.activeKey(), sl = { startHour: Number(byId("sleepStartSelect").value), endHour: Number(byId("sleepEndSelect").value) }; S.sleepByDay[dk] = sl; E.postBox("saveSleepWindow", { payload: Object.assign({ dateKey: dk }, sl) }, "Sleep window", "scheduleReceipt"); });
       on("addSlotBtn", () => { const dk = E.activeKey(), title = byId("slotTitleInput").value.trim(), h = Number(byId("slotStartSelect").value); if (!title) return; const cat = E.resolveCategory(title); S.adhocByDay[dk] = S.adhocByDay[dk] || []; S.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, categoryId: cat.id, hour: h, endHour: Math.min(23, h + 1), accepted: false }); byId("slotTitleInput").value = ""; E.saveLocal(); render(); });
       on("saveSlotsBtn", () => E.postBox("saveSlots", { calendarSlots: S.adhocByDay }, "Proposed slots", "scheduleReceipt");
-      on("addTaskBtn", () => { const t = byId("newTaskInput").value.trim(); if (!t) return; S.selfTasks.unshift({ id: "man_" + Date.now(), title: t, cue: "Note", source: "self_note" }); byId("newTaskInput").value = ""; E.saveLocal(); render(); });
+      on("addTaskBtn", () => { const inp = byId("newTaskInput"); if (!inp.value.trim()) return; S.selfTasks.unshift({ id: "man_" + Date.now(), title: inp.value.trim(), cue: "Note", source: "self_note" }); inp.value = ""; E.saveLocal(); render(); });
       byId("taskFilterInput")?.addEventListener("input", (e) => { taskQuery = e.target.value.trim().toLowerCase(); render(); });
       on("saveTasksBoxBtn", () => E.postBox("saveTasks", { userState: { manualTasks: S.selfTasks, completedIds: S.completedTaskIds, dismissedIds: S.clearedTaskIds } }, "Tasks box", "tasksReceipt"));
-      on("logTakeoutBtn", () => { const dk = E.activeKey(); S.cookLog.push({ id: "cook_" + Date.now(), dateKey: dk, mealId: "takeout", title: "Takeout", source: "Takeout" }); E.postBox("saveMeals", { cookLogEntry: { id: "cook_" + Date.now(), dateKey: dk, mealId: "takeout", source: "takeout" } }, "Ordered Out", "mealsReceipt"); render(); });
+      on("logTakeoutBtn", () => { const dk = E.activeKey(); S.cookLog.push({ id: "cook_" + Date.now(), dateKey: dk, mealId: "Ordered Out", title: "Ordered Out", source: "takeout" }); E.postBox("saveMeals", { cookLogEntry: { id: "cook_" + Date.now(), dateKey: dk, mealId: "Ordered Out", source: "takeout" } }, "Ordered Out", "mealsReceipt"); render(); });
       on("copyWegmansBtn", () => { navigator.clipboard?.writeText(E.STAPLES_CART.filter((x) => !S.cartChecked[x]).join("\n")); E.setReceipt("mealsReceipt", "Copied Wegmans list."); });
       on("copyInstacartBtn", () => { navigator.clipboard?.writeText(JSON.stringify({ line_items: E.STAPLES_CART.filter((x) => !S.cartChecked[x]).map((name) => ({ name, quantity: 1 })) }, null, 2)); E.setReceipt("mealsReceipt", "Copied Instacart JSON."); });
-      on("saveJournalBtn", () => { const dk = E.activeKey(), g = byId("gratitudeInput").value.trim(), t = byId("journalTextInput").value.trim(), text = [g && `Gratitude: ${g}`, t].filter(Boolean).join(" — "); if (!text) return; if (g) { S.gratitudeByDay[dk] = g; E.ensureHabitDay(dk).checked.n_gratitude = true; S.dirtyHabitDays[dk] = true; } S.journalEntries.push({ id: "je_" + Date.now(), dateKey: dk, theme: "Gratitude", feeling: "Grounded", score: 4, text }); byId("journalTextInput").value = ""; E.postBox("saveJournal", { payload: { dateKey: dk, moonName: S.context.moonName, mood: "Grounded", entry: { theme: "Journal", score: 4, text } } }, "Journal & Gratitude", "journalReceipt"); render(); });
-      on("addClipBtn", () => { const title = byId("clipTitleInput").value.trim(); if (!title) return; S.savedNews.unshift({ id: "sv_" + Date.now(), source: "Saved Clip", title, url: "" }); byId("clipTitleInput").value = ""; E.saveLocal(); render(); E.setReceipt("newsReceipt", "Added clip to queue."); });
-      on("saveNewsBtn", () => E.postBox("saveNews", { savedNews: S.savedNews }, "News queue", "newsReceipt"));
+      on("saveJournalBtn", () => { const dk = E.activeKey(), g = byId("gratitudeInput").value.trim(), t = byId("journalTextInput").value.trim(), text = [g && `Gratitude: ${g}`, t].filter(Boolean).join(" — "); if (!text) return; if (g) { S.gratitudeByDay[dk] = g; E.ensureHabitDay(dk).checked.n_gratitude = true; S.dirtyHabitDays[dk] = true; } S.journalEntries.push({ id: "je_" + Date.now(), dateKey: dk, text }); byId("journalTextInput").value = ""; E.postBox("saveJournal", { payload: { dateKey: dk, moonName: S.context.moonName, mood: "Grounded", entry: { theme: "Journal", score: 4, text } } }, "Journal", "journalReceipt"); render(); });
+      on("saveNewsBtn", () => E.postBox("saveNews", { savedNews: S.savedNews }, "News", "newsReceipt"));
       on("exportDataBtn", () => { const dk = E.activeKey(); const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `jenny-hub-${dk}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
       on("purgeCacheBtn", () => { E.purgeLocal(); E.setReceipt("newsReceipt", "Local cache purged. Reload to re-seed."); });
 
