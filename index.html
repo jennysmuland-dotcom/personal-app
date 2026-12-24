@@ -10,13 +10,12 @@
 </head>
 <body>
   <div class="biome-shell">
-    <!-- Top Header -->
     <header class="biome-header">
       <div class="biome-brand">
         <span style="font-size:1.35rem;">🌙</span>
         <div>
           <div class="biome-brand-title">Jenny Hub</div>
-          <div class="biome-brand-sub" id="headerSubtitle">BIOME · Health Data Export Synced</div>
+          <div class="biome-brand-sub" id="headerSubtitle">BIOME · Auto-Sync Active</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -27,7 +26,6 @@
       </div>
     </header>
 
-    <!-- VIEW 1: CIRCADIAN SUITE (24H Dial, Energy Curve, Analytics, Schedule) -->
     <main id="screen-circadian">
       <nav class="biome-subtabs" aria-label="Circadian views">
         <button class="biome-subtab is-active" data-csub="dial" type="button">[ 24H Dial ]</button>
@@ -36,7 +34,6 @@
         <button class="biome-subtab" data-csub="schedule" type="button">[ Schedule ]</button>
       </nav>
 
-      <!-- Health Sync Strip -->
       <section class="biome-card accent-teal">
         <div class="biome-sync-strip">
           <span id="healthBridgeStatus">✓ HEALTH EXPORT · READY</span>
@@ -54,16 +51,15 @@
         <div class="biome-receipt is-hidden" id="healthReceipt"></div>
       </section>
 
-      <!-- Sub-tab: 24H Dial -->
       <section id="csub-dial" class="biome-card accent-cyan">
         <div class="biome-card-head">
           <div>
-            <div class="biome-card-title">24-Hour Circadian Dial</div>
+            <div class="biome-card-title">Circadian Routine · 24H Dial</div>
             <div class="biome-row-meta" id="dialLunarNote">Waning Gibbous · Fixed anchors &amp; buffers</div>
           </div>
           <span class="biome-pill ok" id="dialAlignPill">94% Aligned</span>
         </div>
-        <svg id="biomeDialSvg" class="biome-svg-box" viewBox="0 0 360 360" style="height:310px;"></svg>
+        <svg id="biomeDialSvg" class="biome-svg-box" viewBox="0 0 360 360" style="height:350px;"></svg>
         <div class="biome-meter" style="margin-top:10px;"><span id="dialAlignMeter" style="width:94%;"></span></div>
         <div class="biome-metrics-2" style="margin-top:10px;">
           <div class="biome-metric"><div class="biome-metric-label">Sleep Anchor</div><div class="biome-metric-val" id="dialSleepSummary">22:00–05:00</div></div>
@@ -71,7 +67,6 @@
         </div>
       </section>
 
-      <!-- Sub-tab: Energy Curve -->
       <section id="csub-curve" class="biome-card accent-indigo is-hidden">
         <div class="biome-card-head">
           <div class="biome-card-title">24-Hour Energy Forecast</div>
@@ -87,7 +82,6 @@
         </div>
       </section>
 
-      <!-- Sub-tab: Analytics -->
       <section id="csub-analytics" class="biome-card accent-amber is-hidden">
         <div class="biome-card-head">
           <div class="biome-card-title">Weekly Rhythm &amp; Memory</div>
@@ -98,7 +92,6 @@
         <div class="biome-receipt is-hidden" id="learningReceipt"></div>
       </section>
 
-      <!-- Sub-tab: Schedule (Chrono Blocks) -->
       <section id="csub-schedule" class="biome-card accent-orange is-hidden">
         <div class="biome-card-head">
           <div class="biome-card-title">Chrono-Schedule Blocks</div>
@@ -125,7 +118,6 @@
       </section>
     </main>
 
-    <!-- VIEW 2: HABITS -->
     <section id="screen-habits" class="is-hidden">
       <div class="biome-card celestial-hero">
         <div class="biome-card-head">
@@ -144,7 +136,6 @@
       <div id="habitSectionsContainer"></div>
     </section>
 
-    <!-- VIEW 3: TASKS -->
     <section id="screen-tasks" class="is-hidden">
       <div class="biome-card accent-cyan">
         <div class="biome-card-head">
@@ -164,7 +155,6 @@
       </div>
     </section>
 
-    <!-- VIEW 4: MEALS -->
     <section id="screen-meals" class="is-hidden">
       <div class="biome-card accent-teal">
         <div class="biome-card-head">
@@ -195,7 +185,6 @@
       </div>
     </section>
 
-    <!-- VIEW 5: CYCLE, JOURNAL & NEWS -->
     <section id="screen-cycle" class="is-hidden">
       <div class="biome-card celestial-hero">
         <div class="biome-card-head">
@@ -235,7 +224,6 @@
     </section>
   </div>
 
-  <!-- 5-Tab Bottom Navigation -->
   <nav class="biome-bottom-nav" aria-label="Primary navigation">
     <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Dial</span></button>
     <button data-screen="habits" type="button"><span>✓</span><span>Habits</span></button>
@@ -302,12 +290,10 @@
         E.renderAnalyticsBars("biomeAnalyticsSvg", dk);
         E.renderLunarRings("biomeLunarSvg", dk);
 
-        // Learning memory
         document.getElementById("learningMemoryList").innerHTML = (S.learningMemory || []).slice(-5).reverse().map((m) =>
           `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${m.domain} · ${m.sourceAgent}</div><div class="biome-row-meta">${m.summary}</div></div><span class="biome-pill">${m.dateKey}</span></div>`
         ).join("") || `<div class="biome-row-meta">No learning notes recorded yet.</div>`;
 
-        // Schedule blocks
         const slots = S.adhocByDay[dk] || [];
         document.getElementById("chronoScheduleList").innerHTML =
           `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">Deep Restorative Sleep</div><div class="biome-row-meta">${E.fmtMins(sl.startHour * 60)} – ${E.fmtMins(sl.endHour * 60)}</div></div><span class="biome-pill fixed">FIXED</span></div>` +
@@ -316,7 +302,6 @@
             `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${s.title}</div><div class="biome-row-meta">${String(s.hour).padStart(2, "0")}:00 – ${String(s.endHour || s.hour + 1).padStart(2, "0")}:00</div></div><span class="biome-pill ${s.accepted ? "ok" : "flex"}">${s.accepted ? "ACCEPTED" : "FLEX"}</span></div>`
           ).join("");
 
-        // Habits
         const hiddenCount = Object.values(S.hiddenSectionsByDay[dk] || {}).filter(Boolean).length;
         document.getElementById("toggleHiddenHabitsBtn").textContent = `${S.showHiddenSections ? "Hide" : "Show"} Hidden (${hiddenCount})`;
         E.renderHabitCards("habitSectionsContainer", "habitHiddenBanners", dk, { hideOnSave: false });
@@ -324,7 +309,6 @@
         document.getElementById("habitProgressText").textContent = `${doneCount} / ${S.goals.length} completed today`;
         document.getElementById("habitMasterMeter").style.width = `${Math.round((doneCount / Math.max(1, S.goals.length)) * 100)}%`;
 
-        // Tasks
         const allTasks = [...S.selfTasks, ...E.SEED_CUES, ...S.syncedTasks].filter((t) =>
           !S.clearedTaskIds.includes(t.id) &&
           (!taskQuery || `${t.title || ""} ${t.sender || ""} ${t.cue || ""}`.toLowerCase().includes(taskQuery))
@@ -334,7 +318,6 @@
           return `<div class="biome-row ${isDone ? "is-done" : ""}"><div class="biome-row-main"><div class="biome-row-title">${t.title}</div><div class="biome-row-meta">${t.sender || t.cue || "Self-note"}</div></div><button class="biome-btn" onclick="window.__toggleTask('${t.id}')">${isDone ? "Undo" : "Done"}</button></div>`;
         }).join("") || `<div class="biome-row-meta">No matching action cues.</div>`;
 
-        // Meals
         const dayCooks = (S.cookLog || []).filter((c) => c.dateKey === dk);
         document.getElementById("mealsCookedPill").textContent = `${dayCooks.length} on ${E.fmtDate(dk).replace(", 2026", "")}`;
         document.getElementById("cookLogContainer").innerHTML = (S.cookLog || []).slice(-5).reverse().map((c) =>
@@ -351,7 +334,6 @@
           return `<div class="biome-row ${checked ? "is-done" : ""}"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" ${checked ? "checked" : ""} onchange="window.__toggleCart('${item.replace(/'/g, "")}')"/><span class="biome-row-title">${item}</span></label><span class="biome-pill">Wegmans</span></div>`;
         }).join("");
 
-        // Cycle, Journal, News
         document.getElementById("cycleStartInput").value = S.cycleStartDate || "2026-12-14";
         document.getElementById("cycleMetaText").textContent = `${S.context.moonName || "Lunar"} · ${S.context.weather || "Forecast pending"}`;
         document.getElementById("journalHistoryContainer").innerHTML = (S.journalEntries || []).slice(-5).reverse().map((j) =>
@@ -381,7 +363,7 @@
       document.getElementById("prevDayBtn").onclick = () => { S.dayOffset -= 1; render(); };
       document.getElementById("nextDayBtn").onclick = () => { S.dayOffset += 1; render(); };
       document.getElementById("datePillBtn").onclick = () => { S.dayOffset = 0; render(); };
-      document.getElementById("syncTopBtn").onclick = () => E.pullWarehouse(true);
+      document.getElementById("syncTopBtn").onclick = () => E.pullWarehouse(true, true);
       document.getElementById("pullExportBtn").onclick = () => E.postBox("syncHealthExport", {}, "Health Data Export", "healthReceipt");
       document.getElementById("pushSnapshotBtn").onclick = () => E.postBox("healthSnapshot", { payload: { dateKey: E.activeKey(), source: "google_health_reconciled", steps: Number(S.stepsByDay[E.activeKey()] || 8600), sleep: { sleepHours: 8.0, remMin: 105, deepMin: 92, efficiencyPct: 92 }, fitness: { readiness: 88, hrvMs: 68, restingHr: 56, recoveryPct: 92 } } }, "Health snapshot", "healthReceipt");
       document.getElementById("addLearningBtn").onclick = () => {
@@ -451,6 +433,7 @@
       document.getElementById("saveNewsBtn").onclick = () => E.postBox("saveNews", { savedNews: S.savedNews }, "News queue", "newsReceipt");
 
       render();
+      E.startAutoSync();
     })();
   </script>
 </body>
