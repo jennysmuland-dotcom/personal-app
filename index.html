@@ -55,15 +55,50 @@
         <div class="biome-card-head">
           <div>
             <div class="biome-card-title">Circadian Routine · 24H Dial</div>
-            <div class="biome-row-meta" id="dialLunarNote">Waning Gibbous · Fixed anchors &amp; buffers</div>
+            <div class="biome-row-meta" id="dialLunarNote">Waning Gibbous · Tap anchors or flex slots to filter</div>
           </div>
           <span class="biome-pill ok" id="dialAlignPill">94% Aligned</span>
         </div>
-        <svg id="biomeDialSvg" class="biome-svg-box" viewBox="0 0 360 360" style="height:350px;"></svg>
-        <div class="biome-meter" style="margin-top:10px;"><span id="dialAlignMeter" style="width:94%;"></span></div>
-        <div class="biome-metrics-2" style="margin-top:10px;">
-          <div class="biome-metric"><div class="biome-metric-label">Sleep Anchor</div><div class="biome-metric-val" id="dialSleepSummary">22:00–05:00</div></div>
-          <div class="biome-metric"><div class="biome-metric-label">7d Step Pool</div><div class="biome-metric-val" id="dialStepsSummary">0</div></div>
+
+        <div class="biome-dial-wrap">
+          <svg id="biomeDialSvg" class="biome-dial-svg" viewBox="0 0 420 420"></svg>
+
+          <div class="biome-legend-bar" role="group" aria-label="Dial slot filters">
+            <button class="biome-legend-btn is-active" data-dial-mode="all" type="button">● All</button>
+            <button class="biome-legend-btn" data-dial-mode="fixed" type="button">● Fixed Anchors</button>
+            <button class="biome-legend-btn" data-dial-mode="flex" type="button">▤ Flexible Slots</button>
+          </div>
+
+          <div class="biome-align-box">
+            <div class="biome-align-head">
+              <span>CIRCADIAN ALIGNMENT</span>
+              <span id="dialAlignPctText">94%</span>
+            </div>
+            <div class="biome-meter"><span id="dialAlignMeter" style="width:94%;"></span></div>
+          </div>
+
+          <div class="biome-summary-grid">
+            <div class="biome-summary-box sleep">
+              <div class="biome-summary-k">Sleep</div>
+              <div class="biome-summary-v" id="sumSleepVal">8.0h</div>
+              <div class="biome-summary-sub" id="sumSleepSub">REM 1.8h · Deep 1.6h</div>
+            </div>
+            <div class="biome-summary-box work">
+              <div class="biome-summary-k">Work</div>
+              <div class="biome-summary-v" id="sumWorkVal">7.5h</div>
+              <div class="biome-summary-sub">4.0h Focus · 3.5h Flex</div>
+            </div>
+            <div class="biome-summary-box move">
+              <div class="biome-summary-k">Movement</div>
+              <div class="biome-summary-v" id="sumMoveVal">1.5h</div>
+              <div class="biome-summary-sub" id="sumMoveSub">7d Pool: 0 steps</div>
+            </div>
+            <div class="biome-summary-box leisure">
+              <div class="biome-summary-k">Leisure</div>
+              <div class="biome-summary-v" id="sumLeisureVal">4.5h</div>
+              <div class="biome-summary-sub" id="sumLeisureSub">Recovery 92%</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -232,16 +267,6 @@
     <button data-screen="cycle" type="button"><span>☾</span><span>Cycle</span></button>
   </nav>
 
-  <script>
-    // 2-HOUR HEALTH DATA EXPORT CONFIGURATION & ENDPOINT:
-    // POLICY: NEVER call script.google.com or fetch /exec directly.
-    // Daily roll-ups (steps, sleep_hours, rem_min, deep_min, efficiency_pct, readiness, hrv_ms, resting_hr, recovery_pct)
-    // are reconciled keyed by date_key and staged locally as "deferred_to_apps_script_trigger".
-    // Staged payload queue: /home/antigravity/jennysmuland-dotcom/personal-app/data/health-export-queue.json
-    // CLI runner: node /home/antigravity/jennysmuland-dotcom/personal-app/scripts/health-export-job.js
-    const DEFAULT_EXEC_URL = "http://127.0.0.1:8765/health-export";
-    const syncKey = "smuland2026";
-  </script>
   <script src="./biome-engine.js"></script>
   <script>
     (function () {
@@ -249,6 +274,7 @@
       const S = E.state;
       let activeScreen = "circadian";
       let activeCsub = "dial";
+      let dialMode = "all";
       let taskQuery = "";
 
       function populateHours() {
@@ -277,13 +303,16 @@
         document.querySelectorAll("[data-csub]").forEach((b) => {
           b.classList.toggle("is-active", b.dataset.csub === activeCsub);
         });
+        document.querySelectorAll("[data-dial-mode]").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.dialMode === dialMode);
+        });
 
         const tag = S.dayOffset === 0 ? "TODAY" : (S.dayOffset < 0 ? `${Math.abs(S.dayOffset)}d AGO` : `+${S.dayOffset}d`);
         document.getElementById("datePillBtn").textContent = `${tag} · ${E.fmtDate(dk).replace(", 2026", "")}`;
         document.getElementById("healthBridgeStatus").textContent = `✓ HEALTH EXPORT · ${S.syncMeta?.health_export_status || "READY"}`;
 
         const fit = S.fitnessByDay[dk] || { readiness: 88, hrvMs: 68, recoveryPct: 92 };
-        const slp = S.sleepMetrics[dk] || { sleepHours: 8.0 };
+        const slp = S.sleepMetrics[dk] || { sleepHours: 8.0, remMin: 108, deepMin: 96 };
         document.getElementById("mReadiness").textContent = fit.readiness;
         document.getElementById("mHrv").textContent = `${fit.hrvMs} ms`;
         document.getElementById("mRecovery").textContent = `${fit.recoveryPct}%`;
@@ -292,10 +321,18 @@
         const sl = S.sleepByDay[dk] || { startHour: 22, endHour: 5 };
         document.getElementById("sleepStartSelect").value = String(sl.startHour);
         document.getElementById("sleepEndSelect").value = String(sl.endHour);
-        document.getElementById("dialSleepSummary").textContent = `${E.fmtMins(sl.startHour * 60)}–${E.fmtMins(sl.endHour * 60)}`;
-        document.getElementById("dialStepsSummary").textContent = Number(S.stepsByDay[dk] || 0).toLocaleString();
 
-        E.renderCircadianDial("biomeDialSvg", dk);
+        const stepPool7d = [0, 1, 2, 3, 4, 5, 6].reduce((acc, idx) => {
+          const d = new Date(dk + "T12:00:00");
+          d.setDate(d.getDate() - idx);
+          return acc + Number(S.stepsByDay[d.toISOString().slice(0, 10)] || 0);
+        }, 0);
+        document.getElementById("sumSleepVal").textContent = `${slp.sleepHours || 8.0}h`;
+        document.getElementById("sumSleepSub").textContent = `REM ${((slp.remMin || 108) / 60).toFixed(1)}h · Deep ${((slp.deepMin || 96) / 60).toFixed(1)}h`;
+        document.getElementById("sumMoveSub").textContent = `7d Pool: ${stepPool7d.toLocaleString()} steps`;
+        document.getElementById("sumLeisureSub").textContent = `Recovery ${fit.recoveryPct || 92}%`;
+
+        E.renderCircadianDial("biomeDialSvg", dk, dialMode);
         E.renderEnergyCurve("biomeCurveSvg");
         E.renderAnalyticsBars("biomeAnalyticsSvg", dk);
         E.renderLunarRings("biomeLunarSvg", dk);
@@ -370,6 +407,7 @@
 
       document.querySelectorAll(".biome-bottom-nav button").forEach((b) => b.onclick = () => { activeScreen = b.dataset.screen; render(); });
       document.querySelectorAll("[data-csub]").forEach((b) => b.onclick = () => { activeCsub = b.dataset.csub; render(); });
+      document.querySelectorAll("[data-dial-mode]").forEach((b) => b.onclick = () => { dialMode = b.dataset.dialMode; render(); });
       document.getElementById("prevDayBtn").onclick = () => { S.dayOffset -= 1; render(); };
       document.getElementById("nextDayBtn").onclick = () => { S.dayOffset += 1; render(); };
       document.getElementById("datePillBtn").onclick = () => { S.dayOffset = 0; render(); };
