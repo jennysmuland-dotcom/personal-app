@@ -56,7 +56,7 @@
   ];
 
   const DEFAULT_MEALS = [
-    { id: "meal_chicken_broc", title: "Chicken with Broccoli & Pasta", prepMin: 35, notes: "Boil pasta & steam broccoli together.", items: [{ name: "Chicken breasts (1.5 lbs)", qty: 1.5, alloc: "planned", aisle: "Wegmans: Meat Case" }, { name: "Broccoli (2 heads)", qty: 2, alloc: "planned", aisle: "Wegmans: Fresh Produce" }] },
+    { id: "meal_chicken_broc", title: "Chicken with Broccoli & Pasta", prepMin: 35, notes: "Boil pasta & steam broccoli together.", items: [{ name: "Chicken breasts (1.5 lbs)", qty: 1.5, alloc: "planned", aisle: "Wegmans: Meat Case" }] },
     { id: "meal_chili", title: "Chili (One-Pot)", prepMin: 30, notes: "Takes ~30m total; cheddar bag is flex.", items: [{ name: "Cheddar cheese (8oz bag)", qty: 8, alloc: "free", aisle: "Instacart: 1 unit" }] },
     { id: "meal_steak_peppers", title: "Steak with Peppers & Rice", prepMin: 35, notes: "Sear steak while peppers & rice finish.", items: [{ name: "Bell peppers", qty: 3, alloc: "planned", aisle: "Wegmans: Fresh Produce" }] },
     { id: "meal_tortellini", title: "Tortellini Night", prepMin: 15, notes: "Fastest weeknight option; 5m boil.", items: [{ name: "Short pasta (16oz)", qty: 1, alloc: "planned", aisle: "Wegmans: Aisle 7" }] },
@@ -145,7 +145,7 @@
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (saved) Object.assign(state, saved);
+    if (saved && typeof saved === "object") Object.assign(state, saved);
   } catch (_) {}
 
   const activeTimers = {};
@@ -318,24 +318,14 @@
   function renderEnergyCurve(svgId) {
     const svg = document.getElementById(svgId); if (!svg) return;
     const line = (fn, stroke, dash) => `<polyline fill="none" stroke="${stroke}" stroke-width="2.4" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${Array.from({ length: 25 }, (_, h) => `${(24 + (h / 24) * 336).toFixed(1)},${(166 - fn(h) * 136).toFixed(1)}`).join(" ")}"/>`;
-    const bands = [
-      [24, 70, "rgba(79,70,229,0.22)"], [94, 44, "rgba(251,191,36,0.16)"], [138, 66, "rgba(56,189,248,0.18)"],
-      [204, 34, "rgba(148,163,184,0.14)"], [238, 42, "rgba(45,212,191,0.16)"], [280, 38, "rgba(251,146,60,0.18)"]
-    ].map(([x, w, fill]) => `<rect x="${x}" y="18" width="${w}" height="154" fill="${fill}"/>`).join("");
-    svg.innerHTML = `${bands}<line x1="24" y1="172" x2="360" y2="172" stroke="rgba(125,211,252,0.3)"/>` +
-      line((h) => 0.14 + 0.84 * Math.exp(-Math.pow((h - 10.5) / 3.2, 2)) + 0.46 * Math.exp(-Math.pow((h - 17.2) / 2.0, 2)), "#38bdf8", "") +
-      line((h) => 0.08 + 0.78 * Math.exp(-Math.pow((h - 7.8) / 2.1, 2)), "#fbbf24", "") +
-      line((h) => 0.08 + 0.74 * Math.exp(-Math.pow(((h + 2) % 24 - 2) / 3.2, 2)), "#818cf8", "4 2") +
-      `<text x="24" y="188" fill="#94a3b8" font-size="8.5">00:00</text><text x="188" y="188" fill="#94a3b8" font-size="8.5">12:00</text><text x="336" y="188" fill="#94a3b8" font-size="8.5">24:00</text>`;
+    const bands = [[24, 70, "rgba(79,70,229,0.22)"], [94, 44, "rgba(251,191,36,0.16)"], [138, 66, "rgba(56,189,248,0.18)"], [204, 34, "rgba(148,163,184,0.14)"], [238, 42, "rgba(45,212,191,0.16)"], [280, 38, "rgba(251,146,60,0.18)"]].map(([x, w, fill]) => `<rect x="${x}" y="18" width="${w}" height="154" fill="${fill}"/>`).join("");
+    svg.innerHTML = `${bands}<line x1="24" y1="172" x2="360" y2="172" stroke="rgba(125,211,252,0.3)"/>` + line((h) => 0.14 + 0.84 * Math.exp(-Math.pow((h - 10.5) / 3.2, 2)) + 0.46 * Math.exp(-Math.pow((h - 17.2) / 2.0, 2)), "#38bdf8", "") + line((h) => 0.08 + 0.78 * Math.exp(-Math.pow((h - 7.8) / 2.1, 2)), "#fbbf24", "") + line((h) => 0.08 + 0.74 * Math.exp(-Math.pow(((h + 2) % 24 - 2) / 3.2, 2)), "#818cf8", "4 2");
   }
 
   function renderAnalyticsBars(svgId, dk) {
     const svg = document.getElementById(svgId); if (!svg) return;
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], shifts = [-12, 5, 8, -4, 15, 22, -8];
-    const bars = days.map((lbl, i) => {
-      const s = shifts[i], h = Math.abs(s) * 2, y = s >= 0 ? 78 - h : 78, x = 22 + i * 48;
-      return `<rect x="${x}" y="${y}" width="26" height="${h}" rx="3" fill="${s >= 0 ? "#38bdf8" : "#fb923c"}"/><text x="${x + 13}" y="134" text-anchor="middle" fill="#94a3b8" font-size="8.5">${lbl}</text>`;
-    }).join("");
+    const bars = days.map((lbl, i) => { const s = shifts[i], h = Math.abs(s) * 2, y = s >= 0 ? 78 - h : 78, x = 22 + i * 48; return `<rect x="${x}" y="${y}" width="26" height="${h}" rx="3" fill="${s >= 0 ? "#38bdf8" : "#fb923c"}"/><text x="${x + 13}" y="134" text-anchor="middle" fill="#94a3b8" font-size="8.5">${lbl}</text>`; }).join("");
     const eff = [88, 91, 86, 92, 89, 94, 90].map((v, i) => `${22 + i * 48 + 13},${122 - (v - 75) * 2.1}`).join(" ");
     const foc = [3.1, 3.8, 3.5, 4.0, 3.7, 3.9, 4.2].map((v, i) => `${22 + i * 48 + 13},${122 - (v - 2) * 18}`).join(" ");
     svg.innerHTML = `<line x1="16" y1="78" x2="360" y2="78" stroke="rgba(125,211,252,0.35)"/>${bars}<polyline fill="none" stroke="#a78bfa" stroke-width="2" points="${eff}"/><polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="${foc}"/>`;
@@ -344,15 +334,10 @@
   function renderLunarRings(svgId, dk) {
     const svg = document.getElementById(svgId); if (!svg) return;
     const cx = 180, cy = 152, radii = [52, 72, 92, 112];
-    const rings = radii.map((r, i) =>
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fb7185" stroke-width="10" stroke-dasharray="36 360" stroke-dashoffset="-8" opacity="${0.3 + i * 0.14}"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-dasharray="84 360" stroke-dashoffset="-48" opacity="${0.3 + i * 0.14}"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fbbf24" stroke-width="10" stroke-dasharray="60 360" stroke-dashoffset="-136" opacity="${0.3 + i * 0.14}"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#818cf8" stroke-width="10" stroke-dasharray="104 360" stroke-dashoffset="-202" opacity="${0.3 + i * 0.14}"/>`
-    ).join("");
+    const rings = radii.map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fb7185" stroke-width="10" stroke-dasharray="36 360" stroke-dashoffset="-8" opacity="${0.3 + i * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-dasharray="84 360" stroke-dashoffset="-48" opacity="${0.3 + i * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fbbf24" stroke-width="10" stroke-dasharray="60 360" stroke-dashoffset="-136" opacity="${0.3 + i * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#818cf8" stroke-width="10" stroke-dasharray="104 360" stroke-dashoffset="-202" opacity="${0.3 + i * 0.14}"/>`).join("");
     const diff = Math.floor((new Date(dk + "T12:00:00") - new Date((state.cycleStartDate || "2026-12-14") + "T12:00:00")) / 86400000);
     const cDay = ((diff % Math.max(21, Number(state.cycleLength || 28))) + Math.max(21, Number(state.cycleLength || 28))) % Math.max(21, Number(state.cycleLength || 28)) + 1;
-    svg.innerHTML = `${rings}<text x="${cx}" y="20" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800">NEW MOON · 0%</text><text x="${cx}" y="286" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="800">FULL MOON · 100%</text><circle cx="${cx}" cy="${cy}" r="36" fill="#061124" stroke="#fbbf24" stroke-width="1.5"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">DAY ${cDay}</text><text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#99f6e4" font-size="8">${state.context.moonName || "Lunar"}</text>`;
+    svg.innerHTML = `${rings}<circle cx="${cx}" cy="${cy}" r="36" fill="#061124" stroke="#fbbf24" stroke-width="1.5"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">DAY ${cDay}</text><text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#99f6e4" font-size="8">${state.context.moonName || "Lunar"}</text>`;
   }
 
   function buildStepPoolMarkup(dk) {
@@ -372,42 +357,23 @@
   function renderHabitCards(containerId, bannerId, dk) {
     const wrap = document.getElementById(containerId), bannerWrap = document.getElementById(bannerId);
     if (!wrap) return;
-    const hDay = ensureHabitDay(dk);
-    const hiddenMap = state.hiddenSectionsByDay[dk] || {};
-    const clearedMap = state.clearedHabitIdsByDay[dk] || {};
+    const hDay = ensureHabitDay(dk), hiddenMap = state.hiddenSectionsByDay[dk] || {}, clearedMap = state.clearedHabitIdsByDay[dk] || {};
     const hiddenSecs = Object.keys(hiddenMap).filter((s) => hiddenMap[s]);
-
     if (bannerWrap) {
       bannerWrap.innerHTML = hiddenSecs.map((sec) => `<div class="biome-hidden-banner"><span>✓ <strong>${sec.toUpperCase()}</strong> saved &amp; cleared for today</span><button class="biome-btn ok" data-unhide="${sec}">Show</button></div>`).join("");
       bannerWrap.querySelectorAll("[data-unhide]").forEach((b) => b.onclick = () => { delete state.hiddenSectionsByDay[dk][b.dataset.unhide]; saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender(); });
     }
-
-    const swingsGoal = state.goals.find((g) => g.id === "s_swings");
-    const swingsTarget = Number(swingsGoal?.target || 100), swingsReps = Number(hDay.reps.s_swings || 0), swingsRem = Math.max(0, swingsTarget - swingsReps);
-    const fullDays7d = [0, 1, 2, 3, 4, 5, 6].reduce((acc, idx) => {
-      const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - idx);
-      const hd = state.habitDays[d.toISOString().slice(0, 10)];
-      if (!hd) return acc;
-      return acc + (state.goals.filter((g) => g.target > 1 ? Number(hd.reps?.[g.id] || 0) >= g.target : !!hd.checked?.[g.id]).length >= Math.max(1, state.goals.length - 2) ? 1 : 0);
-    }, 0);
-
+    const swingsGoal = state.goals.find((g) => g.id === "s_swings"), swingsTarget = Number(swingsGoal?.target || 100), swingsReps = Number(hDay.reps.s_swings || 0), swingsRem = Math.max(0, swingsTarget - swingsReps);
+    const fullDays7d = [0, 1, 2, 3, 4, 5, 6].reduce((acc, idx) => { const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - idx); const hd = state.habitDays[d.toISOString().slice(0, 10)]; if (!hd) return acc; return acc + (state.goals.filter((g) => g.target > 1 ? Number(hd.reps?.[g.id] || 0) >= g.target : !!hd.checked?.[g.id]).length >= Math.max(1, state.goals.length - 2) ? 1 : 0); }, 0);
     const priorityBox = `<div class="biome-priority-box"><div class="biome-card-head"><div class="biome-card-title">Priority Action Cues</div></div><div class="biome-priority-banner">⚠ CURRENT PRIORITY: 100 Kettlebell Swings (Strength Block) · ${swingsRem}/${swingsTarget} remaining</div><div class="biome-row-meta">⚡ Morning Sunlight &amp; Walking Pad · ${hDay.checked.m_walk ? "Completed" : "Pending"}</div><div class="biome-row-meta">☾ Night Journal &amp; Gratitude (Scheduled 21:30) · ${hDay.checked.n_gratitude ? "1/1 complete" : "0/1 complete"}</div><div class="biome-card-footer-meta"><span>Rolling 7d target: ${Number(state.targetDays7d || 5)}/7 full days (Current: ${fullDays7d}/7)</span></div></div>`;
-
-    const routines = [
-      { key: "morning",  title: "Morning Routine · 07:00 – 08:30",  badge: "" },
-      { key: "strength", title: "Strength Training · 17:00 – 18:30", badge: "★ KEY TARGET: 100 KETTLEBELL SWINGS" },
-      { key: "night",    title: "Night Wind-Down · 21:00 – 23:00",   badge: "" }
-    ];
-
+    const routines = [{ key: "morning", title: "Morning Routine · 07:00 – 08:30", badge: "" }, { key: "strength", title: "Strength Training · 17:00 – 18:30", badge: "★ KEY TARGET: 100 KETTLEBELL SWINGS" }, { key: "night", title: "Night Wind-Down · 21:00 – 23:00", badge: "" }];
     const routineBoxesHtml = routines.map((meta) => {
       if (hiddenMap[meta.key] && !state.showHiddenSections) return "";
       const allItems = state.goals.filter((g) => g.section === meta.key);
       const doneItems = allItems.filter((g) => g.target > 1 ? Number(hDay.reps[g.id] || 0) >= g.target : !!hDay.checked[g.id]);
       const visibleItems = allItems.filter((g) => state.showCompletedHabits || !clearedMap[g.id]);
-      const earnedPts = doneItems.reduce((s, g) => s + Number(g.points || 0), 0);
-      const potentialPts = Math.max(0, allItems.reduce((s, g) => s + Number(g.points || 0), 0) - earnedPts);
+      const earnedPts = doneItems.reduce((s, g) => s + Number(g.points || 0), 0), potentialPts = Math.max(0, allItems.reduce((s, g) => s + Number(g.points || 0), 0) - earnedPts);
       const pct = allItems.length ? Math.round((doneItems.length / allItems.length) * 100) : 0;
-
       const rows = visibleItems.map((g) => {
         const isRep = g.target > 1, reps = Number(hDay.reps[g.id] || 0), checked = isRep ? reps >= g.target : !!hDay.checked[g.id];
         const timerSec = g.timerSeconds ? Number(hDay.timers?.[g.id] ?? g.timerSeconds) : 0, timerRunning = !!activeTimers[`${dk}:${g.id}`];
@@ -415,59 +381,17 @@
         const repControls = isRep ? `<span class="biome-pill ${checked ? "ok" : ""}">${reps} / ${g.target}</span><button class="biome-mini-btn" data-rep="${g.id}:-20">-20</button><button class="biome-mini-btn" data-rep="${g.id}:20">+20</button><button class="biome-mini-btn" data-rep="${g.id}:0">Reset</button>` : "";
         return `<div class="biome-habit-row ${checked ? "is-done" : ""}"><div class="biome-habit-main"><input type="checkbox" ${checked ? "checked" : ""} data-check="${g.id}"/><span class="biome-habit-text">${g.label}</span></div><div class="biome-habit-actions">${repControls}${timerBtn}</div></div>`;
       }).join("") || `<div class="biome-row-meta">All ${meta.title.split(" · ")[0]} items cleared for ${fmtDate(dk)}.</div>`;
-
       return `<div class="biome-routine-box ${meta.key}"><div class="biome-card-head"><div class="biome-card-title">${meta.title}</div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">${meta.badge ? `<span class="biome-pill warn">${meta.badge}</span>` : ""}<button class="biome-btn primary" data-save-sec="${meta.key}">Save ${meta.key}</button></div></div>${rows}<div class="biome-card-footer-meta"><span>${pct}% Complete · ${doneItems.length}/${allItems.length} tasks done (+${earnedPts} pts / +${potentialPts} potential pts)</span></div><div class="biome-receipt is-hidden" id="biome_rec_${meta.key}"></div></div>`;
     }).join("");
-
     const earnedTotal = fullDays7d * Number(state.pointsPerFullDay || 25), spent = Number(state.splurgeSpent || 0), balance = Math.max(0, earnedTotal - spent), cap = Math.max(20, Number(state.targetDays7d || 5) * 4);
     const splurgeBox = `<div class="biome-splurge-box"><div class="biome-card-head"><div class="biome-card-title" style="color:#fde68a;">Splurge Points (Rolling 5-of-7 Target)</div><span class="biome-pill warn">★ Balance: ${balance} pts${state.allowanceEnabled ? ` · $${(balance * Number(state.allowanceRate || 0.25)).toFixed(2)} allowance value` : ""}</span></div><div style="font-size:1.1rem;font-weight:900;color:#fff;">${balance} / ${cap} <span style="font-size:0.72rem;color:var(--muted);">PTS AVAILABLE</span></div><div class="biome-meter" style="margin-top:6px;"><span style="width:${Math.min(100, Math.round((balance / cap) * 100))}%"></span></div><div class="biome-card-footer-meta"><span>Rolling 7d full days: ${fullDays7d}/${Number(state.targetDays7d || 5)} complete · Spent: ${spent} pts</span></div></div>`;
-
     wrap.innerHTML = priorityBox + buildStepPoolMarkup(dk) + routineBoxesHtml + splurgeBox;
 
-    wrap.querySelectorAll("[data-check]").forEach((inp) => inp.onchange = () => {
-      const id = inp.dataset.check, g = state.goals.find((x) => x.id === id);
-      if (g && g.target > 1) { hDay.reps[id] = inp.checked ? g.target : 0; hDay.checked[id] = inp.checked; } else { hDay.checked[id] = inp.checked; }
-      state.dirtyHabitDays[dk] = true; saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender();
-    });
-    wrap.querySelectorAll("[data-rep]").forEach((btn) => btn.onclick = () => {
-      const [id, rawDelta] = btn.dataset.rep.split(":"), g = state.goals.find((x) => x.id === id), cur = Number(hDay.reps[id] || 0);
-      const next = rawDelta === "0" ? 0 : Math.max(0, cur + Number(rawDelta));
-      hDay.reps[id] = next; hDay.checked[id] = next >= Number(g?.target || 100);
-      state.dirtyHabitDays[dk] = true; saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender();
-    });
-    wrap.querySelectorAll("[data-timer]").forEach((btn) => btn.onclick = () => {
-      const id = btn.dataset.timer, g = state.goals.find((x) => x.id === id), tKey = `${dk}:${id}`;
-      if (activeTimers[tKey]) { clearInterval(activeTimers[tKey]); delete activeTimers[tKey]; if (typeof global.onBiomeRender === "function") global.onBiomeRender(); return; }
-      if (hDay.timers[id] == null) hDay.timers[id] = Number(g?.timerSeconds || 600);
-      activeTimers[tKey] = setInterval(() => {
-        const cur = hDay.timers[id];
-        if (cur <= 1) { clearInterval(activeTimers[tKey]); delete activeTimers[tKey]; hDay.timers[id] = 0; hDay.checked[id] = true; state.dirtyHabitDays[dk] = true; saveLocal(); }
-        else { hDay.timers[id] = cur - 1; }
-        if (typeof global.onBiomeRender === "function") global.onBiomeRender();
-      }, 1000);
-      if (typeof global.onBiomeRender === "function") global.onBiomeRender();
-    });
-    wrap.querySelectorAll("[data-save-sec]").forEach((btn) => btn.onclick = async () => {
-      const sec = btn.dataset.saveSec, items = state.goals.filter((g) => g.section === sec);
-      state.dirtyHabitDays[dk] = true;
-      await postBox("saveHabits", { habitDays: { [dk]: hDay } }, `${sec} routine`, `biome_rec_${sec}`);
-      state.clearedHabitIdsByDay[dk] = state.clearedHabitIdsByDay[dk] || {};
-      items.forEach((g) => {
-        const done = g.target > 1 ? Number(hDay.reps[g.id] || 0) >= g.target : !!hDay.checked[g.id];
-        if (done) state.clearedHabitIdsByDay[dk][g.id] = true;
-      });
-      if (items.every((g) => !!state.clearedHabitIdsByDay[dk][g.id])) {
-        state.hiddenSectionsByDay[dk] = state.hiddenSectionsByDay[dk] || {};
-        state.hiddenSectionsByDay[dk][sec] = true;
-      }
-      saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender();
-    });
+    wrap.querySelectorAll("[data-check]").forEach((inp) => inp.onchange = () => { const id = inp.dataset.check, g = state.goals.find((x) => x.id === id); if (g && g.target > 1) { hDay.reps[id] = inp.checked ? g.target : 0; hDay.checked[id] = inp.checked; } else { hDay.checked[id] = inp.checked; } state.dirtyHabitDays[dk] = true; saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender(); });
+    wrap.querySelectorAll("[data-rep]").forEach((btn) => btn.onclick = () => { const [id, rawDelta] = btn.dataset.rep.split(":"), g = state.goals.find((x) => x.id === id), cur = Number(hDay.reps[id] || 0); const next = rawDelta === "0" ? 0 : Math.max(0, cur + Number(rawDelta)); hDay.reps[id] = next; hDay.checked[id] = next >= Number(g?.target || 100); state.dirtyHabitDays[dk] = true; saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender(); });
+    wrap.querySelectorAll("[data-timer]").forEach((btn) => btn.onclick = () => { const id = btn.dataset.timer, g = state.goals.find((x) => x.id === id), tKey = `${dk}:${id}`; if (activeTimers[tKey]) { clearInterval(activeTimers[tKey]); delete activeTimers[tKey]; if (typeof global.onBiomeRender === "function") global.onBiomeRender(); return; } if (hDay.timers[id] == null) hDay.timers[id] = Number(g?.timerSeconds || 600); activeTimers[tKey] = setInterval(() => { const cur = hDay.timers[id]; if (cur <= 1) { clearInterval(activeTimers[tKey]); delete activeTimers[tKey]; hDay.timers[id] = 0; hDay.checked[id] = true; state.dirtyHabitDays[dk] = true; saveLocal(); } else { hDay.timers[id] = cur - 1; } if (typeof global.onBiomeRender === "function") global.onBiomeRender(); }, 1000); if (typeof global.onBiomeRender === "function") global.onBiomeRender(); });
+    wrap.querySelectorAll("[data-save-sec]").forEach((btn) => btn.onclick = async () => { const sec = btn.dataset.saveSec, items = state.goals.filter((g) => g.section === sec); state.dirtyHabitDays[dk] = true; await postBox("saveHabits", { habitDays: { [dk]: hDay } }, `${sec} routine`, `biome_rec_${sec}`); state.clearedHabitIdsByDay[dk] = state.clearedHabitIdsByDay[dk] || {}; items.forEach((g) => { const done = g.target > 1 ? Number(hDay.reps[g.id] || 0) >= g.target : !!hDay.checked[g.id]; if (done) state.clearedHabitIdsByDay[dk][g.id] = true; }); if (items.every((g) => !!state.clearedHabitIdsByDay[dk][g.id])) { state.hiddenSectionsByDay[dk] = state.hiddenSectionsByDay[dk] || {}; state.hiddenSectionsByDay[dk][sec] = true; } saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender(); });
   }
 
-  global.BiomeEngine = {
-    state, DEFAULT_DIAL_CATEGORIES, DEFAULT_MEALS, SEED_CUES, STAPLES_CART,
-    activeKey, fmtDate, fmtMins, saveLocal, ensureHabitDay, setReceipt,
-    resolveCategory, postBox, pullWarehouse, startAutoSync,
-    renderCircadianDial, renderEnergyCurve, renderAnalyticsBars, renderLunarRings, renderHabitCards
-  };
+  global.BiomeEngine = { STORAGE_KEY, state, DEFAULT_DIAL_CATEGORIES, DEFAULT_MEALS, SEED_CUES, STAPLES_CART, activeKey, fmtDate, fmtMins, saveLocal, ensureHabitDay, setReceipt, resolveCategory, postBox, pullWarehouse, startAutoSync, renderCircadianDial, renderEnergyCurve, renderAnalyticsBars, renderLunarRings, renderHabitCards };
 })(window);
