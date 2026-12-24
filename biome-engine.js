@@ -2,11 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "jenny_hub_biome_engine_v1";
-  // 2-HOUR HEALTH DATA EXPORT POLICY:
-  // NEVER call script.google.com or fetch /exec directly.
-  // Reconciles Fitbit/Google Health roll-ups & stages locally as deferred_to_apps_script_trigger.
   const DEFAULT_EXEC_URL =
-    "http://127.0.0.1:8765/health-export";
+    "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
   const DEFAULT_SYNC_KEY = "smuland2026";
   const DEFAULT_SLEEP = { startHour: 22, endHour: 5 };
   const TASK_LIMIT = 500;
@@ -175,32 +172,21 @@
         Object.keys(payload.habitDays).forEach((k) => delete state.dirtyHabitDays[k]);
       }
       if (action === "syncHealthExport") {
-        state.syncMeta.health_export_status = out.status || `imported_${out.imported || 0}_rows`;
-        if (receiptId) setReceipt(receiptId, `Health Data Export (${out.status || "synced"}) at ${stamp}`);
-        if (!state.execUrl || !state.execUrl.includes("script.google.com")) {
-          await pullWarehouse(false, true);
-        }
+        state.syncMeta.health_export_status = `imported_${out.imported || 0}_rows`;
+        if (receiptId) setReceipt(receiptId, `Health Data Export synced (${out.imported || 0} rows) at ${stamp}`);
+        await pullWarehouse(false, true);
       } else if (receiptId) {
         setReceipt(receiptId, `Saved ${label} for ${fmtDate(activeKey())} at ${stamp} · Warehouse OK`);
       }
       saveLocal();
       return out;
     } catch (e) {
-      if (action === "syncHealthExport" || action === "healthSnapshot") {
-        state.syncMeta.health_export_status = "deferred_to_apps_script_trigger";
-        saveLocal();
-        if (receiptId) setReceipt(receiptId, `Health Data Export deferred_to_apps_script_trigger (${fmtDate(activeKey())} · ${stamp})`);
-        return { ok: true, status: "deferred_to_apps_script_trigger", message: e.message };
-      }
       if (receiptId) setReceipt(receiptId, `Saved locally for ${fmtDate(activeKey())} at ${stamp} (${e.message})`);
       return { ok: false, error: e.message };
     }
   }
 
   async function pullWarehouse(rerender = true, force = false) {
-    if (!state.execUrl || state.execUrl.includes("script.google.com")) {
-      return { ok: true, status: "deferred_to_apps_script_trigger" };
-    }
     if (syncInFlight) return syncInFlight;
     const minGapMs = 60 * 1000;
     if (!force && state.lastSyncAt && Date.now() - state.lastSyncAt < minGapMs) {
@@ -260,50 +246,78 @@
     }, 15 * 60 * 1000);
   }
 
-  function renderCircadianDial(svgId, dk) {
+  function renderCircadianDial(svgId, dk, modeFilter = "all") {
     const svg = document.getElementById(svgId);
     if (!svg) return;
 
     const sl = state.sleepByDay[dk] || DEFAULT_SLEEP;
-    const cx = 180, cy = 180;
-    const rOuter = 132, rWedgeIn = 78, rWave = 66, rCore = 48;
+    const cx = 210, cy = 210;
+    const rIn = 82, rOut = 154, rCore = 54, rWave = 73;
 
     const rad = (h) => ((h / 24) * 360 - 90) * (Math.PI / 180);
     const pt = (h, r) => [cx + r * Math.cos(rad(h)), cy + r * Math.sin(rad(h))];
 
-    const sector = (hStart, hEnd, rIn, rOut, fill, stroke, opacity = 0.92, dash = "") => {
-      const span = ((hEnd - hStart) % 24 + 24) % 24 || 24;
+    const slices = [
+      { id: "sleep", h1: sl.startHour, h2: sl.endHour > sl.startHour ? sl.endHour : sl.endHour + 24, kind: "fixed", icon: "🌙", title: "SLEEP", sub: "Anchor", fill: "#312e81", stroke: "#818cf8" },
+      { id: "morn",  h1: 6.5, h2: 8.5,  kind: "fixed", icon: "☀️", title: "MORNING", sub: "Cortisol", fill: "#b45309", stroke: "#fbbf24" },
+      { id: "focus", h1: 8.5, h2: 12.5, kind: "fixed", icon: "💻", title: "DEEP WORK", sub: "Peak", fill: "#0369a1", stroke: "#38bdf8" },
+      { id: "lunch", h1: 12.5, h2: 13.5, kind: "flex", icon: "🥗", title: "LUNCH", sub: "Flex", fill: "#a16207", stroke: "#fde047" },
+      { id: "flexw", h1: 13.5, h2: 17.0, kind: "flex", icon: "📅", title: "FLEX WORK", sub: "Meetings", fill: "#0f766e", stroke: "#2dd4bf" },
+      { id: "move",  h1: 17.0, h2: 18.5, kind: "fixed", icon: "🏋️", title: "VITALITY", sub: "Swings", fill: "#c2410c", stroke: "#fb923c" },
+      { id: "fam",   h1: 18.5, h2: 21.0, kind: "flex",  icon: "🍽", title: "DINNER", sub: "Family", fill: "#9d174d", stroke: "#f472b6" },
+      { id: "wind",  h1: 21.0, h2: 22.0, kind: "flex",  icon: "🕯", title: "WIND-DOWN", sub: "Dim", fill: "#5b21b6", stroke: "#c4b5fd" }
+    ];
+
+    const wedgeSvg = slices.map((s) => {
+      const span = ((s.h2 - s.h1) % 24 + 24) % 24 || 24;
       const steps = Math.max(1, Math.ceil(span / 12));
-      const parts = [];
+      const dimmed = modeFilter !== "all" && modeFilter !== s.kind;
+      const opacity = dimmed ? 0.24 : 0.9;
+      const dash = s.kind === "flex" ? 'stroke-dasharray="5 3"' : "";
+      const paths = [];
       for (let i = 0; i < steps; i++) {
-        const a = hStart + (span * i) / steps;
-        const b = hStart + (span * (i + 1)) / steps;
+        const a = s.h1 + (span * i) / steps;
+        const b = s.h1 + (span * (i + 1)) / steps;
         const lg = (b - a) > 12 ? 1 : 0;
         const [x1, y1] = pt(a, rOut), [x2, y2] = pt(b, rOut);
         const [x3, y3] = pt(b, rIn), [x4, y4] = pt(a, rIn);
-        parts.push(
-          `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="1.2" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`
+        paths.push(
+          `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${s.fill}" fill-opacity="${opacity}" stroke="${s.stroke}" stroke-width="1.4" ${dash}/>`
         );
       }
-      return parts.join("");
-    };
 
-    const hourMarks = Array.from({ length: 24 }, (_, h) => {
-      const [x1, y1] = pt(h, rOuter + 2);
-      const [x2, y2] = pt(h, rOuter + (h % 3 === 0 ? 10 : 6));
-      const [tx, ty] = pt(h, rOuter + 21);
-      const lbl = h % 2 === 0 ? String(h).padStart(2, "0") : "";
+      const midH = s.h1 + span / 2;
+      const rMid = (rIn + rOut) / 2;
+      const [ix, iy] = pt(midH, rMid + 16);
+      const [tx, ty] = pt(midH, rMid - 4);
+      const [sx, sy] = pt(midH, rMid - 18);
+
       return [
-        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(186,230,253,0.45)" stroke-width="${h % 6 === 0 ? 2 : 1}"/>`,
-        lbl ? `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">${lbl}</text>` : ""
+        paths.join(""),
+        `<g opacity="${dimmed ? 0.35 : 1}">`,
+        `  <text x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="14">${s.icon}</text>`,
+        `  <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" font-size="7.6" font-weight="800">${s.title}</text>`,
+        `  <text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#cbd5e1" font-size="6.4" font-weight="600">${s.sub}</text>`,
+        `</g>`
       ].join("");
     }).join("");
 
-    const sunCues = [
-      { h: 0, text: "☾ NIGHT", r: 164, fill: "#93c5fd" },
-      { h: 6, text: "DAWN ☀", r: 166, fill: "#fde68a" },
-      { h: 12, text: "SOLAR NOON", r: 164, fill: "#fbbf24" },
-      { h: 18, text: "SUNSET", r: 165, fill: "#fdba74" }
+    const ticks = Array.from({ length: 24 }, (_, h) => {
+      const [x1, y1] = pt(h, rOut + 3);
+      const [x2, y2] = pt(h, rOut + (h % 3 === 0 ? 11 : 6));
+      const [lx, ly] = pt(h, rOut + 22);
+      const lbl = h % 2 === 0 ? String(h).padStart(2, "0") : "";
+      return [
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(186,230,253,0.45)" stroke-width="${h % 6 === 0 ? 2 : 1}"/>`,
+        lbl ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">${lbl}</text>` : ""
+      ].join("");
+    }).join("");
+
+    const cardinals = [
+      { h: 0, text: "☾ NIGHT", r: 194, fill: "#93c5fd" },
+      { h: 6, text: "DAWN ☀", r: 196, fill: "#fde68a" },
+      { h: 12, text: "SOLAR NOON", r: 194, fill: "#fbbf24" },
+      { h: 18, text: "SUNSET", r: 195, fill: "#fdba74" }
     ].map(({ h, text, r, fill }) => {
       const [x, y] = pt(h, r);
       return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${fill}" font-size="8.5" font-weight="800">${text}</text>`;
@@ -312,52 +326,26 @@
     const wavePts = [];
     for (let i = 0; i <= 96; i++) {
       const h = (i / 96) * 24;
-      const alert =
-        0.55 * Math.exp(-Math.pow((h - 10.5) / 3.0, 2)) +
-        0.35 * Math.exp(-Math.pow((h - 17.5) / 2.0, 2));
-      const cortisol = 0.45 * Math.exp(-Math.pow((h - 7.8) / 1.8, 2));
-      const r = rCore + 6 + (rWave - rCore - 6) * Math.min(1, 0.25 + alert + cortisol * 0.4);
-      const [x, y] = pt(h, r);
+      const alert = 0.55 * Math.exp(-Math.pow((h - 10.5) / 3.0, 2)) + 0.35 * Math.exp(-Math.pow((h - 17.5) / 2.0, 2));
+      const [x, y] = pt(h, rCore + 4 + (rWave - rCore - 4) * Math.min(1, 0.25 + alert));
       wavePts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
 
     const now = new Date();
     const clockStr = dk === state.todayKey
       ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
-      : `${EfmtShort(dk)}`;
-
-    function EfmtShort(k) {
-      return new Date(k + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    }
-
-    const fit = state.fitnessByDay[dk] || {};
-    const readinessTxt = fit.readiness ? `Readiness ${fit.readiness}` : "Alertness Peak: Steady";
+      : new Date(dk + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
     svg.innerHTML = [
-      `<defs>`,
-      `  <radialGradient id="biomeGlow" cx="50%" cy="50%" r="55%">`,
-      `    <stop offset="0%" stop-color="#0f2952" stop-opacity="0.95"/>`,
-      `    <stop offset="70%" stop-color="#071329" stop-opacity="0.98"/>`,
-      `    <stop offset="100%" stop-color="#030814" stop-opacity="1"/>`,
-      `  </radialGradient>`,
-      `</defs>`,
-      `<rect x="0" y="0" width="360" height="360" rx="18" fill="url(#biomeGlow)"/>`,
-      `<circle cx="${cx}" cy="${cy}" r="${rOuter + 12}" fill="none" stroke="rgba(125,211,252,0.18)" stroke-width="1.5"/>`,
-      hourMarks,
-      sunCues,
-      sector(sl.startHour, sl.endHour > sl.startHour ? sl.endHour : sl.endHour + 24, rWedgeIn, rOuter - 4, "#312e81", "#818cf8", 0.88),
-      sector(6.5, 8.5, rWedgeIn, rOuter - 4, "#d97706", "#fbbf24", 0.86),
-      sector(8.5, 12.5, rWedgeIn, rOuter - 4, "#0284c7", "#38bdf8", 0.86),
-      sector(12.5, 13.5, rWedgeIn, rOuter - 4, "#ca8a04", "#fde047", 0.82, "4 2"),
-      sector(13.5, 17, rWedgeIn, rOuter - 4, "#0f766e", "#2dd4bf", 0.82, "4 2"),
-      sector(17, 18.5, rWedgeIn, rOuter - 4, "#ea580c", "#fb923c", 0.9),
-      sector(18.5, 21, rWedgeIn, rOuter - 4, "#9d174d", "#f472b6", 0.84, "4 2"),
-      sector(21, 22.5, rWedgeIn, rOuter - 4, "#6d28d9", "#c4b5fd", 0.82, "4 2"),
-      `<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${wavePts.join(" ")}"/>`,
-      `<circle cx="${cx}" cy="${cy}" r="${rCore}" fill="#050e1f" stroke="rgba(56,189,248,0.65)" stroke-width="2"/>`,
+      `<circle cx="${cx}" cy="${cy}" r="${rOut + 12}" fill="none" stroke="rgba(125,211,252,0.18)" stroke-width="1.5"/>`,
+      wedgeSvg,
+      ticks,
+      cardinals,
+      `<polyline fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.9" points="${wavePts.join(" ")}"/>`,
+      `<circle cx="${cx}" cy="${cy}" r="${rCore}" fill="#050e1f" stroke="rgba(56,189,248,0.7)" stroke-width="2"/>`,
       `<text x="${cx}" y="${cy - 12}" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">${clockStr}</text>`,
-      `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">CIRCADIAN DIAL</text>`,
-      `<text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#99f6e4" font-size="7" font-weight="600">${readinessTxt}</text>`
+      `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">${modeFilter === "all" ? "24H BIOME" : modeFilter.toUpperCase()}</text>`,
+      `<text x="${cx}" y="${cy + 18}" text-anchor="middle" fill="#99f6e4" font-size="6.8">${fmtMins(sl.startHour * 60)}–${fmtMins(sl.endHour * 60)}</text>`
     ].join("");
   }
 
