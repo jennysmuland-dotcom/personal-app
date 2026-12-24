@@ -152,6 +152,7 @@
   let syncInFlight = null;
 
   function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+  function purgeLocal() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
   function activeKey() { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() + state.dayOffset); return d.toISOString().slice(0, 10); }
   function fmtDate(dk) { const d = new Date(dk + "T12:00:00"); return isNaN(d.getTime()) ? dk : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
   function fmtMins(m) { const n = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`; }
@@ -393,5 +394,10 @@
     wrap.querySelectorAll("[data-save-sec]").forEach((btn) => btn.onclick = async () => { const sec = btn.dataset.saveSec, items = state.goals.filter((g) => g.section === sec); state.dirtyHabitDays[dk] = true; await postBox("saveHabits", { habitDays: { [dk]: hDay } }, `${sec} routine`, `biome_rec_${sec}`); state.clearedHabitIdsByDay[dk] = state.clearedHabitIdsByDay[dk] || {}; items.forEach((g) => { const done = g.target > 1 ? Number(hDay.reps[g.id] || 0) >= g.target : !!hDay.checked[g.id]; if (done) state.clearedHabitIdsByDay[dk][g.id] = true; }); if (items.every((g) => !!state.clearedHabitIdsByDay[dk][g.id])) { state.hiddenSectionsByDay[dk] = state.hiddenSectionsByDay[dk] || {}; state.hiddenSectionsByDay[dk][sec] = true; } saveLocal(); if (typeof global.onBiomeRender === "function") global.onBiomeRender(); });
   }
 
-  global.BiomeEngine = { STORAGE_KEY, state, DEFAULT_DIAL_CATEGORIES, DEFAULT_MEALS, SEED_CUES, STAPLES_CART, activeKey, fmtDate, fmtMins, saveLocal, ensureHabitDay, setReceipt, resolveCategory, postBox, pullWarehouse, startAutoSync, renderCircadianDial, renderEnergyCurve, renderAnalyticsBars, renderLunarRings, renderHabitCards };
+  global.BiomeEngine = {
+    STORAGE_KEY, state, DEFAULT_DIAL_CATEGORIES, DEFAULT_MEALS, SEED_CUES, STAPLES_CART,
+    activeKey, fmtDate, fmtMins, saveLocal, purgeLocal, ensureHabitDay, setReceipt,
+    resolveCategory, postBox, pullWarehouse, startAutoSync,
+    renderCircadianDial, renderEnergyCurve, renderAnalyticsBars, renderLunarRings, renderHabitCards
+  };
 })(window);
