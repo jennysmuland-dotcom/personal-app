@@ -15,7 +15,7 @@
         <span style="font-size:1.15rem;">🌙</span>
         <div>
           <div class="biome-brand-title">Jenny Hub</div>
-          <div class="biome-brand-sub">CIRCADIAN ROUTINE</div>
+          <div class="biome-brand-sub" id="headerSubtitle">CIRCADIAN ROUTINE</div>
         </div>
       </div>
       <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
@@ -99,9 +99,15 @@
     </main>
 
     <section id="screen-habits" class="is-hidden">
+      <nav class="biome-habits-subtabs" aria-label="Habits sub-tabs">
+        <button class="biome-subtab is-active" data-hsub="habits" type="button">[ * Habits * ]</button>
+        <button class="biome-subtab" data-hsub="tasks" type="button">[ Tasks ]</button>
+        <button class="biome-subtab" data-hsub="meals" type="button">[ Meals ]</button>
+        <button class="biome-subtab" data-hsub="journal" type="button">[ Celestial Journal ]</button>
+      </nav>
       <div class="biome-card celestial-hero">
         <div class="biome-card-head">
-          <div><div class="biome-card-title">Habits &amp; Step Pool</div><div class="biome-row-meta" id="habitProgressText">0 / 19</div></div>
+          <div><div class="biome-card-title">Habits · Daily Routine</div><div class="biome-row-meta" id="habitProgressText">0 / 19</div></div>
           <div style="display:flex;gap:5px;">
             <button class="biome-btn" id="toggleHiddenHabitsBtn" type="button">Hidden (0)</button>
             <button class="biome-btn ok" id="unhideAllHabitsBtn" type="button">Unhide</button>
@@ -152,8 +158,8 @@
         </div>
         <div class="biome-receipt is-hidden" id="cycleReceipt"></div>
       </div>
-      <div class="biome-card accent-indigo">
-        <div class="biome-card-head"><div class="biome-card-title">Journal</div><button class="biome-btn primary" id="saveJournalBtn" type="button">Save Entry</button></div>
+      <div id="journalSectionCard" class="biome-card accent-indigo">
+        <div class="biome-card-head"><div class="biome-card-title">Celestial Field Journal</div><button class="biome-btn primary" id="saveJournalBtn" type="button">Save Entry</button></div>
         <input class="biome-input" id="gratitudeInput" type="text" placeholder="Gratitude..." style="margin-bottom:6px;" />
         <textarea class="biome-textarea" id="journalTextInput" placeholder="Reflection..."></textarea>
         <div class="biome-receipt is-hidden" id="journalReceipt"></div>
@@ -168,18 +174,18 @@
   </div>
 
   <nav class="biome-bottom-nav">
-    <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Dial</span></button>
-    <button data-screen="habits" type="button"><span>〰</span><span>Habits</span></button>
+    <button data-screen="circadian" type="button"><span>◔</span><span>Hub (Home)</span></button>
+    <button class="is-active" data-screen="habits" type="button"><span>〰</span><span>Habits</span></button>
     <button data-screen="tasks" type="button"><span>✎</span><span>Tasks</span></button>
     <button data-screen="meals" type="button"><span>▤</span><span>Meals</span></button>
-    <button data-screen="cycle" type="button"><span>☾</span><span>Cycle</span></button>
+    <button data-screen="cycle" type="button"><span>☾</span><span>Journal</span></button>
   </nav>
 
   <script src="./biome-engine.js"></script>
   <script>
     (function () {
       const E = window.BiomeEngine, S = E.state;
-      let activeScreen = "circadian", activeCsub = "dial", dialMode = "all", taskQuery = "";
+      let activeScreen = "habits", activeCsub = "dial", dialMode = "all", taskQuery = "";
 
       function populateHours() {
         const opts = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${String(h).padStart(2, "0")}:00</option>`).join("");
@@ -198,6 +204,8 @@
         document.querySelectorAll(".biome-bottom-nav button").forEach((b) =>
           b.classList.toggle("is-active", b.dataset.screen === activeScreen)
         );
+        document.getElementById("headerSubtitle").textContent = activeScreen === "habits" ? "HABITS · DAILY ROUTINE" : "CIRCADIAN ROUTINE";
+
         ["dial", "curve", "analytics", "schedule"].forEach((sub) =>
           document.getElementById("csub-" + sub).classList.toggle("is-hidden", sub !== activeCsub)
         );
@@ -241,10 +249,6 @@
         E.renderAnalyticsBars("biomeAnalyticsSvg", dk);
         E.renderLunarRings("biomeLunarSvg", dk);
 
-        document.getElementById("learningMemoryList").innerHTML = (S.learningMemory || []).slice(-5).reverse().map((m) =>
-          `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">${m.domain} · ${m.sourceAgent}</div><div class="biome-row-meta">${m.summary}</div></div><span class="biome-pill">${m.dateKey}</span></div>`
-        ).join("") || `<div class="biome-row-meta">No learning notes recorded yet.</div>`;
-
         const slots = S.adhocByDay[dk] || [];
         document.getElementById("chronoScheduleList").innerHTML =
           `<div class="biome-row"><div class="biome-row-main"><div class="biome-row-title">🌙 Deep Restorative Sleep</div><div class="biome-row-meta">${E.fmtMins(sl.startHour * 60)} – ${E.fmtMins(sl.endHour * 60)}</div></div><span class="biome-pill fixed">FIXED</span></div>` +
@@ -258,7 +262,7 @@
         document.getElementById("toggleHiddenHabitsBtn").textContent = `Hidden (${hiddenCount})`;
         E.renderHabitCards("habitSectionsContainer", "habitHiddenBanners", dk);
         const doneCount = S.goals.filter((g) => g.target > 1 ? Number(hDay.reps[g.id] || 0) >= g.target : !!hDay.checked[g.id]).length;
-        document.getElementById("habitProgressText").textContent = `${doneCount} / ${S.goals.length}`;
+        document.getElementById("habitProgressText").textContent = `${doneCount} / ${S.goals.length} completed today`;
         document.getElementById("habitMasterMeter").style.width = `${Math.round((doneCount / Math.max(1, S.goals.length)) * 100)}%`;
 
         const allTasks = [...S.selfTasks, ...E.SEED_CUES, ...S.syncedTasks].filter((t) =>
@@ -300,6 +304,13 @@
       window.__toggleCart = (item) => { S.cartChecked[item] = !S.cartChecked[item]; E.saveLocal(); render(); };
 
       document.querySelectorAll(".biome-bottom-nav button").forEach((b) => b.onclick = () => { activeScreen = b.dataset.screen; render(); });
+      document.querySelectorAll("[data-hsub]").forEach((b) => b.onclick = () => {
+        const sub = b.dataset.hsub;
+        if (sub === "habits") { activeScreen = "habits"; render(); }
+        if (sub === "tasks") { activeScreen = "tasks"; render(); }
+        if (sub === "meals") { activeScreen = "meals"; render(); }
+        if (sub === "journal") { activeScreen = "cycle"; render(); document.getElementById("journalSectionCard")?.scrollIntoView({ behavior: "smooth" }); }
+      });
       document.querySelectorAll("[data-csub]").forEach((b) => b.onclick = () => { activeCsub = b.dataset.csub; render(); });
       document.querySelectorAll("[data-dial-mode]").forEach((b) => b.onclick = () => { dialMode = b.dataset.dialMode; render(); });
       document.getElementById("prevDayBtn").onclick = () => { S.dayOffset -= 1; render(); };
