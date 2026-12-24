@@ -3,106 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1D4ED8" />
+  <meta name="theme-color" content="#071226" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>Jenny — Habit &amp; Cycle Hub</title>
+  <title>Jenny Hub — BIOME, Habit &amp; Cycle OS</title>
   <style>
     :root {
-      --bg: #eef4ff; --surface: #ffffff; --surface-soft: #f6f9ff; --ink: #0f172a;
-      --muted: #475569; --royal-950: #172554; --royal-900: #1e3a8a; --royal-700: #1d4ed8;
-      --royal-100: #dbeafe; --ok: #0f766e; --warn: #b45309; --border: #cbd5e1;
-      --radius: 16px; --tap: 48px;
+      --bg: #050d1c;
+      --bg-2: #0c1b36;
+      --surface: rgba(14, 29, 58, 0.94);
+      --surface-soft: rgba(20, 40, 78, 0.88);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --royal-950: #071226;
+      --royal-900: #0f244d;
+      --royal-700: #0284c7;
+      --royal-100: rgba(125, 211, 252, 0.24);
+      --accent: #38bdf8;
+      --indigo: #818cf8;
+      --gold: #fbbf24;
+      --ok: #2dd4bf;
+      --warn: #f59e0b;
+      --danger: #fb7185;
+      --border: rgba(125, 211, 252, 0.24);
+      --radius: 16px;
+      --tap: 48px;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; width: 100%; max-width: 100%; min-height: 100dvh; overflow-x: hidden;
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 55%, #e2e8f0 100%);
-      color: var(--ink); font-size: clamp(15.5px, 1.05vw, 18px); line-height: 1.45;
+      background: radial-gradient(circle at 18% 0%, #173263 0%, var(--bg) 56%, #030712 100%);
+      color: var(--ink); font-size: clamp(15px, 1vw, 17.5px); line-height: 1.45;
     }
-    .shell { width: 100%; max-width: 100%; min-height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
-    .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: linear-gradient(135deg, var(--royal-950), var(--royal-900) 55%, var(--royal-700)); color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 28px rgba(23,37,84,0.22); }
-    .global-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--royal-100); border-radius: 12px; padding: 9px 12px; margin-top: 10px; font-size: 0.86rem; }
-    .tabs, .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; min-width: 0; max-width: 100%; }
-    .btn { min-height: var(--tap); padding: 0 13px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
-    .btn[aria-selected="true"] { background: #fff; color: var(--royal-900); border-color: #fff; }
-    .btn.light { background: var(--surface-soft); color: var(--ink); border-color: var(--border); }
-    .btn.primary { background: var(--royal-700); color: #fff; border-color: var(--royal-700); }
-    .btn.sm { min-height: 38px; padding: 0 11px; font-size: 0.82rem; }
-    .btn.danger { background: #fff1f2; color: #9f1239; border-color: #fecdd3; min-height: 38px; padding: 0 10px; font-size: 0.82rem; }
-    .card { width: 100%; max-width: 100%; background: var(--surface); border: 1px solid var(--royal-100); border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(30,58,138,0.05); overflow: hidden; }
+    .shell {
+      width: 100%; max-width: 1040px; margin: 0 auto; min-height: 100dvh;
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 96px max(10px, env(safe-area-inset-left));
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, #09162e, #122952 55%, #193b75);
+      color: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.55);
+    }
+    .global-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: rgba(11, 24, 49, 0.92); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; margin-top: 10px; font-size: 0.85rem;
+    }
+    .tabs, .subtabs, .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; min-width: 0; max-width: 100%; }
+    .subtabs {
+      margin-bottom: 12px; padding: 6px; border-radius: 14px;
+      background: rgba(9, 20, 42, 0.92); border: 1px solid var(--border);
+    }
+    .btn {
+      min-height: var(--tap); padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(25, 51, 97, 0.75); color: #f1f5f9;
+      font-weight: 700; font-size: 0.86rem; cursor: pointer; white-space: nowrap;
+    }
+    .btn[aria-selected="true"], .btn.active-tab {
+      background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; border-color: rgba(186, 230, 253, 0.65);
+    }
+    .btn.light { background: rgba(15, 31, 61, 0.85); color: #e2e8f0; border-color: var(--border); }
+    .btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: transparent; }
+    .btn.sm { min-height: 38px; padding: 0 11px; font-size: 0.81rem; }
+    .btn.danger { background: rgba(159, 18, 57, 0.38); color: #fecdd3; border-color: rgba(251, 113, 133, 0.45); min-height: 38px; padding: 0 10px; font-size: 0.81rem; }
+    .card {
+      width: 100%; max-width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px; margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45); overflow: hidden;
+    }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; min-width: 0; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 10px 0; }
-    .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 13px; border-radius: 13px; border: 1px solid var(--royal-100); background: var(--surface-soft); margin-bottom: 6px; min-width: 0; max-width: 100%; }
-    .row.half-hr { min-height: 38px; padding: 6px 12px; background: #fcfdff; border-style: dashed; border-color: #e2e8f0; margin-bottom: 6px; }
-    .row.sleep-band { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+    .row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      min-height: 52px; padding: 10px 13px; border-radius: 13px;
+      border: 1px solid rgba(125, 211, 252, 0.16); background: var(--surface-soft);
+      margin-bottom: 6px; min-width: 0; max-width: 100%;
+    }
+    .row.half-hr { min-height: 38px; padding: 6px 12px; background: rgba(10, 22, 46, 0.7); border-style: dashed; }
+    .row.sleep-band { background: rgba(49, 46, 129, 0.38); border-color: rgba(129, 140, 248, 0.5); color: #e0e7ff; }
     .row-main { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
     .row-meta { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; word-break: break-word; margin-top: 2px; }
-    .row-detail { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px dashed var(--border); font-size: 0.86rem; color: var(--ink); }
+    .row-detail { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(7, 18, 38, 0.85); border: 1px dashed var(--border); font-size: 0.86rem; color: var(--ink); }
     .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; flex-shrink: 0; max-width: 100%; }
-    .row.done { background: #ecfdf5; border-color: #6ee7b7; }
-    .row.done .title-text { text-decoration: line-through; color: #64748b; }
-    .row.slot-open { border-style: dashed; background: #f8fafc; color: var(--muted); }
-    .row.slot-booked { background: #eff6ff; border: 2px solid var(--royal-700); }
-    .row.slot-logged { background: #ecfeff; border: 2px solid #0891b2; }
-    .row.slot-proposed { background: #fffbeb; border: 2px dashed #d97706; }
-    .row.slot-buffer { background: #fefce8; border: 2px solid #ca8a04; }
-    .row.slot-conflict { background: #fff1f2; border: 2px solid #e11d48; }
-    .row.priority-high { border-left: 5px solid var(--royal-900); background: #f0f7ff; }
-    .allday-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #eff6ff; border: 1px solid var(--royal-100); margin-bottom: 12px; }
-    .check { width: 26px; height: 26px; accent-color: var(--ok); flex-shrink: 0; cursor: pointer; }
-    .pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--royal-100); color: var(--royal-900); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pill.ok { background: #dcfce7; color: #166534; }
-    .pill.vip { background: #fef3c7; color: #92400e; }
-    .pill.holiday { background: #fef08a; color: #713f12; }
-    .pill.danger { background: #ffe4e6; color: #9f1239; }
-    .pill.warn { background: #fef3c7; color: #92400e; }
-    .pill.cyan { background: #cffafe; color: #155e75; }
-    .reaction-bar { padding: 10px 14px; border-radius: 12px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-weight: 700; margin-top: 10px; overflow-wrap: anywhere; }
-    .meter { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 8px; }
-    .meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--royal-700), #0f766e); }
-    .yn-group { display: inline-flex; border-radius: 999px; overflow: hidden; border: 1.5px solid var(--royal-700); background: #fff; }
-    .yn-btn { border: 0; background: #eff6ff; color: var(--royal-900); font-weight: 800; font-size: 0.85rem; padding: 7px 14px; min-height: 38px; cursor: pointer; }
-    .yn-btn.active-y { background: var(--royal-700); color: #fff; }
-    .yn-btn.active-n { background: #dbeafe; color: var(--royal-950); }
-    .badge-today { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; background: #dcfce7; color: #166534; }
-    .badge-other { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; background: #fef3c7; color: var(--warn); }
-    .rep-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-    .timer-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--royal-100); color: var(--royal-900); font-weight: 700; font-size: 0.82rem; cursor: pointer; flex-shrink: 0; }
-    .celestial-journal { background: radial-gradient(circle at 15% 18%, rgba(254,240,138,0.22), transparent 36%), radial-gradient(circle at 85% 12%, rgba(147,197,253,0.26), transparent 42%), linear-gradient(160deg, #090d24 0%, #172554 55%, #1e3a8a 100%); color: #f8fafc; border: 1px solid rgba(191,219,254,0.35); }
-    .celestial-journal textarea, .celestial-journal select, .celestial-journal input { background: rgba(15,23,42,0.72); color: #f8fafc; border-color: rgba(191,219,254,0.35); }
-    .celestial-journal .pill { background: rgba(254,240,138,0.18); color: #fef08a; }
-    .glow-ring-card { background: linear-gradient(135deg, #0f172a, #172554 55%, #1d4ed8); color: #fff; border: 1px solid rgba(191,219,254,0.35); }
+    .row.done { background: rgba(13, 148, 136, 0.22); border-color: rgba(45, 212, 191, 0.5); }
+    .row.done .title-text { text-decoration: line-through; color: #94a3b8; }
+    .row.slot-open { border-style: dashed; background: rgba(11, 24, 49, 0.55); color: var(--muted); }
+    .row.slot-booked { background: rgba(2, 132, 199, 0.2); border: 2px solid #38bdf8; }
+    .row.slot-logged { background: rgba(14, 116, 144, 0.24); border: 2px solid #22d3ee; }
+    .row.slot-proposed { background: rgba(180, 83, 9, 0.22); border: 2px dashed #fbbf24; }
+    .row.slot-buffer { background: rgba(202, 138, 4, 0.2); border: 2px solid #facc15; }
+    .row.slot-conflict { background: rgba(190, 18, 60, 0.26); border: 2px solid #fb7185; }
+    .allday-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(14, 116, 144, 0.2); border: 1px solid var(--border); margin-bottom: 12px; }
+    .check { width: 24px; height: 24px; accent-color: var(--ok); flex-shrink: 0; cursor: pointer; }
+    .pill {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; background: rgba(56, 189, 248, 0.16); color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.32); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pill.ok { background: rgba(20, 184, 166, 0.22); color: #99f6e4; border-color: rgba(45, 212, 191, 0.45); }
+    .pill.vip { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(251, 191, 36, 0.45); }
+    .pill.holiday { background: rgba(250, 204, 21, 0.24); color: #fef08a; }
+    .pill.danger { background: rgba(244, 63, 94, 0.25); color: #fecdd3; border-color: rgba(251, 113, 133, 0.5); }
+    .pill.warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    .pill.cyan { background: rgba(34, 211, 238, 0.2); color: #a5f3fc; }
+    .reaction-bar { position: sticky; top: 8px; z-index: 45; padding: 10px 14px; border-radius: 12px; background: rgba(15, 118, 110, 0.96); border: 1px solid #5eead4; color: #ecfdf5; font-weight: 700; margin-top: 10px; overflow-wrap: anywhere; }
+    .meter { height: 10px; border-radius: 999px; background: rgba(7, 18, 38, 0.85); overflow: hidden; margin-top: 8px; }
+    .meter > span { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #2dd4bf); }
+    .yn-group { display: inline-flex; border-radius: 999px; overflow: hidden; border: 1.5px solid #38bdf8; background: #071226; }
+    .yn-btn { border: 0; background: transparent; color: #bae6fd; font-weight: 800; font-size: 0.84rem; padding: 7px 14px; min-height: 38px; cursor: pointer; }
+    .yn-btn.active-y, .yn-btn.active-n { background: #0284c7; color: #fff; }
+    .badge-today { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: rgba(20, 184, 166, 0.25); color: #99f6e4; }
+    .badge-other { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .rep-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .timer-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); color: #e0f2fe; font-weight: 700; font-size: 0.82rem; cursor: pointer; flex-shrink: 0; }
+    .celestial-journal { background: radial-gradient(circle at 15% 18%, rgba(251, 191, 36, 0.16), transparent 38%), radial-gradient(circle at 85% 12%, rgba(129, 140, 248, 0.24), transparent 44%), linear-gradient(160deg, #070d24 0%, #11224d 55%, #17356e 100%); border: 1px solid rgba(165, 180, 252, 0.35); }
+    .glow-ring-card { background: linear-gradient(135deg, #091329, #132854 55%, #1d4ed8); border: 1px solid rgba(125, 211, 252, 0.35); }
     .hidden { display: none !important; }
-    input, textarea, select { width: 100%; max-width: 100%; min-width: 0; min-height: var(--tap); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.98rem; background: #fff; color: var(--ink); }
+    input, textarea, select { width: 100%; max-width: 100%; min-width: 0; min-height: var(--tap); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.96rem; background: #061024; color: var(--ink); }
     textarea { min-height: 96px; }
-    .splurge-footer { margin-top: 16px; background: linear-gradient(135deg, #ffffff, #eff6ff); border: 1.5px solid var(--royal-100); }
-    .status-banner { margin-top: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--royal-100); background: var(--surface-soft); }
+    .splurge-footer { margin-top: 16px; background: linear-gradient(135deg, rgba(14, 29, 58, 0.96), rgba(23, 50, 99, 0.92)); border: 1.5px solid var(--border); }
+    .status-banner { margin-top: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(7, 18, 38, 0.8); }
     .status-tiles { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
-    .status-tile { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--royal-100); min-width: 0; }
-    .sheet-link { display: flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 12px; background: var(--royal-900); color: #fff; font-weight: 700; text-decoration: none; }
+    .status-tile { padding: 10px 12px; border-radius: 12px; background: rgba(15, 31, 61, 0.9); border: 1px solid var(--border); min-width: 0; }
+    .sheet-link { display: flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 12px; background: #0284c7; color: #fff; font-weight: 700; text-decoration: none; }
     .hour-label { min-width: 138px; flex-shrink: 0; font-size: 0.88rem; }
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 90; display: flex; justify-content: flex-end; align-items: stretch; }
-    .drawer-panel { width: min(460px, 100%); height: 100dvh; overflow-y: auto; background: #fff; padding: 18px; box-shadow: -12px 0 32px rgba(15,23,42,0.28); }
-    .modal-card { width: min(440px, 100%); margin: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 20px 44px rgba(15,23,42,0.35); }
-    .lunar-svg { width: 100%; height: 165px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--royal-100); margin-top: 8px; }
-    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; background: radial-gradient(circle at center, #ffffff 0%, #eff6ff 62%, #dbeafe 100%); border: 1.5px solid var(--royal-100); margin-bottom: 12px; }
-    .dial-svg { width: min(400px, 100%); height: auto; filter: drop-shadow(0 10px 24px rgba(23,37,84,0.16)); }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76); z-index: 90; display: flex; justify-content: flex-end; align-items: stretch; }
+    .drawer-panel { width: min(470px, 100%); height: 100dvh; overflow-y: auto; background: #09162e; border-left: 1px solid var(--border); padding: 18px; }
+    .modal-card { width: min(450px, 100%); margin: auto; background: #0b1a36; border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 20px 44px rgba(2, 6, 23, 0.7); }
+    .lunar-svg { width: 100%; height: 170px; border-radius: 12px; background: #061024; border: 1px solid var(--border); margin-top: 8px; }
+    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; background: radial-gradient(circle at center, #132952 0%, #0a1730 68%, #060e1f 100%); border: 1.5px solid var(--border); margin-bottom: 12px; }
+    .dial-svg { width: min(410px, 100%); height: auto; }
     .cat-legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .trends-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; width: 100%; }
-    .trend-cell { background: #fff; border: 1px solid var(--royal-100); border-radius: 12px; padding: 6px; text-align: center; font-size: 0.74rem; }
+    .trend-cell { background: rgba(9, 20, 42, 0.9); border: 1px solid var(--border); border-radius: 12px; padding: 6px; text-align: center; font-size: 0.74rem; }
     .log-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    .log-table th, .log-table td { padding: 8px 10px; border-bottom: 1px solid var(--royal-100); text-align: left; }
+    .log-table th, .log-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .chrono-block { border-radius: 14px; padding: 12px 14px; border: 1px solid var(--border); background: linear-gradient(135deg, rgba(16, 35, 70, 0.96), rgba(9, 20, 42, 0.96)); margin-bottom: 6px; }
+    .chrono-block.current { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5); }
+    .buffer-strip { font-size: 0.8rem; color: #fde68a; padding: 5px 10px; margin: 0 0 8px 12px; border-left: 2px dashed rgba(251, 191, 36, 0.65); }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      display: flex; justify-content: space-around; gap: 4px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(5, 13, 28, 0.96); border-top: 1px solid var(--border); backdrop-filter: blur(12px);
+    }
+    .bottom-nav button { flex: 1; background: transparent; border: 0; color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 6px 2px; border-radius: 10px; }
+    .bottom-nav button.active { color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
     @media (max-width: 640px) {
       .topbar { padding: 10px 12px; }
-      .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
       .tabs .btn { flex: 0 0 auto; min-height: 42px; padding: 0 12px; font-size: 0.84rem; }
-      .controls .btn { min-height: 40px; padding: 0 11px; font-size: 0.82rem; }
       .card { padding: 13px 13px; border-radius: 14px; }
       .row { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
       .row-actions { justify-content: flex-start; }
       .hour-label { min-width: 0; }
-      .rep-btns { grid-template-columns: repeat(2, 1fr); }
+      .rep-btns { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
@@ -110,13 +166,13 @@
   <div class="shell">
     <header class="topbar">
       <div style="min-width:0;">
-        <div style="font-weight:800;font-size:1.2rem;">Jenny</div>
-        <div id="status" style="font-size:0.84rem;color:#dbeafe;overflow-wrap:anywhere;">Rolling 7-day target: 5/7 full days</div>
+        <div style="font-weight:800;font-size:1.2rem;">JENNY HUB · BIOME</div>
+        <div id="status" class="row-meta">Rolling 7-day target: 5/7 full days · Independent box saves</div>
       </div>
       <nav class="tabs" role="tablist">
-        <button class="btn" role="tab" aria-selected="true" data-tab="habits">Habits</button>
+        <button class="btn" role="tab" aria-selected="true" data-tab="circadian">Circadian</button>
+        <button class="btn" role="tab" aria-selected="false" data-tab="habits">Habits</button>
         <button class="btn" role="tab" aria-selected="false" data-tab="tasks">Tasks</button>
-        <button class="btn" role="tab" aria-selected="false" data-tab="calendar">Calendar</button>
         <button class="btn" role="tab" aria-selected="false" data-tab="meals">Meals</button>
         <button class="btn" role="tab" aria-selected="false" data-tab="cycle">Cycle &amp; Moon</button>
         <button class="btn" role="tab" aria-selected="false" data-tab="journal">Journal</button>
@@ -147,8 +203,160 @@
 
     <div id="reactionBar" class="reaction-bar hidden" role="status"></div>
 
+    <!-- CIRCADIAN SUITE (24H Dial, Energy Curve, Analytics, Schedule) -->
+    <section id="tab-circadian" style="margin-top:12px;">
+      <div class="subtabs">
+        <button class="btn sm active-tab" data-csub="dial" type="button">24H Dial</button>
+        <button class="btn sm" data-csub="curve" type="button">Energy Curve</button>
+        <button class="btn sm" data-csub="analytics" type="button">Analytics</button>
+        <button class="btn sm" data-csub="schedule" type="button">Schedule</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="pill ok" id="healthSyncBadge">Google Health / Fitbit Bridge Ready</span>
+          <div class="controls">
+            <span class="pill" id="circadianAlignmentPill">Alignment: 94%</span>
+            <button class="btn primary sm" id="pushHealthSnapshotBtn" type="button">Sync Health Snapshot</button>
+          </div>
+        </div>
+        <div class="status-tiles">
+          <div class="status-tile"><div class="row-meta">Readiness</div><strong id="fitReadiness">88</strong></div>
+          <div class="status-tile"><div class="row-meta">HRV</div><strong id="fitHrv">68 ms</strong></div>
+          <div class="status-tile"><div class="row-meta">Recovery</div><strong id="fitRecovery">92%</strong></div>
+          <div class="status-tile"><div class="row-meta">Sleep</div><strong id="fitSleep">8.0h</strong></div>
+        </div>
+      </div>
+
+      <div id="csub-dial" class="card">
+        <div class="card-head"><strong>24-Hour Circadian Dial</strong><span class="pill" id="sleepWindowPill">Sleep: 10:00 PM–5:00 AM</span></div>
+        <div class="dial-wrap">
+          <svg id="dayDialSvg" class="dial-svg" viewBox="0 0 380 380"></svg>
+          <div class="cat-legend">
+            <span class="pill">🏋️ Exercising</span><span class="pill">🍳 Cooking</span><span class="pill">💼 Working</span>
+            <span class="pill">🚗 Commute</span><span class="pill">🚌 Bus Time</span><span class="pill">👨‍👩‍👧‍👦 Family</span><span class="pill">🌙 Sleep</span>
+          </div>
+          <div class="trends-grid" id="dialTrendsGrid"></div>
+        </div>
+      </div>
+
+      <div id="csub-curve" class="card hidden">
+        <div class="card-head"><strong>24-Hour Biological Energy, Cortisol &amp; Melatonin</strong><span class="pill">Sleep Recovery Overlay</span></div>
+        <svg id="energyCurveSvg" style="width:100%;height:210px;background:#061024;border:1px solid var(--border);border-radius:12px;" viewBox="0 0 380 210"></svg>
+        <div id="curveInsights" class="row-meta" style="margin-top:8px;"></div>
+      </div>
+
+      <div id="csub-analytics" class="card hidden">
+        <div class="card-head"><strong>Circadian Consistency &amp; Learning Memory</strong><button class="btn primary sm" id="saveLearningBtn" type="button">Record Learning Note</button></div>
+        <div id="analyticsTiles" class="status-tiles"></div>
+        <div id="learningMemoryWrap" style="margin-top:10px;"></div>
+      </div>
+
+      <div id="csub-schedule" class="card hidden">
+        <div class="card-head">
+          <div class="controls">
+            <strong id="calDayLabel">Dec 23, 2026</strong>
+            <span id="holidayPill" class="pill holiday hidden"></span>
+            <span id="conflictSummaryPill" class="pill ok">0 conflicts</span>
+          </div>
+          <div class="controls">
+            <div class="yn-group">
+              <button class="yn-btn active-y" id="viewChronoBtn" type="button">Chrono Blocks</button>
+              <button class="yn-btn" id="viewVerticalBtn" type="button">Vertical (:30)</button>
+            </div>
+            <label class="row-meta" style="margin:0;">Pickup Buffer <select id="pickupMinSelect" style="min-height:36px;width:auto;"><option value="10" selected>10m</option><option value="15">15m</option><option value="20">20m</option></select></label>
+            <button class="btn light sm" id="restoreClearedBtn" type="button">Restore Cleared</button>
+          </div>
+        </div>
+
+        <div id="allDayDeadlinesStrip" class="allday-strip hidden"></div>
+
+        <!-- Box: Sleep Window -->
+        <div class="card row sleep-band" style="flex-direction:column;align-items:stretch;">
+          <div class="card-head" style="margin:0 0 8px;"><strong>Sleep Window (vs. 10:00 PM–5:00 AM Default)</strong><div class="controls"><button class="btn light sm" id="resetSleepBtn" type="button">Reset</button><button class="btn primary sm" id="saveSleepBoxBtn" type="button">Save Sleep</button></div></div>
+          <div class="grid-2" style="margin:0;">
+            <label class="row-meta">Bedtime Hour <select id="sleepStartHour"></select></label>
+            <label class="row-meta">Wake Hour <select id="sleepEndHour"></select></label>
+          </div>
+        </div>
+
+        <!-- Box: Log What I Did -->
+        <div class="card" style="background:rgba(14,116,144,0.16);">
+          <div class="card-head" style="margin:0 0 8px;"><strong>Log What I Did (Actual Rhythm)</strong><div class="controls"><span class="pill cyan">Independent Save</span><button class="btn primary sm" id="saveLogsBoxBtn" type="button">Save Activity Log</button></div></div>
+          <div class="grid-2" style="margin:0;">
+            <select id="activityPreset">
+              <option value="Walking pad">🏋️ Exercising: Walking pad</option>
+              <option value="Kettlebells">🏋️ Exercising: Kettlebells</option>
+              <option value="Cooked dinner">🍳 Cooking: Dinner</option>
+              <option value="Work">💼 Working</option>
+              <option value="Commute">🚗 Commute</option>
+              <option value="Bus Time">🚌 Bus Time</option>
+              <option value="Family time">👨‍👩‍👧‍👦 Family Time</option>
+            </select>
+            <select id="activityStartMin"></select>
+            <select id="activityDurMin"><option value="15">15m</option><option value="30" selected>30m</option><option value="45">45m</option><option value="60">60m</option><option value="120">2h</option></select>
+            <button class="btn primary sm" id="addActivityLogBtn" type="button">Log Activity</button>
+          </div>
+        </div>
+
+        <!-- Box: Commute -->
+        <div class="card">
+          <div class="card-head" style="margin:0;">
+            <div class="controls"><strong>Office Commute?</strong><div class="yn-group"><button class="yn-btn" id="officeYBtn" type="button">Y</button><button class="yn-btn active-n" id="officeNBtn" type="button">N</button></div></div>
+            <button class="btn primary sm" id="saveCommuteBtn" type="button">Save Commute</button>
+          </div>
+          <div id="commuteControls" class="grid-2 hidden" style="margin:10px 0 0;">
+            <label class="row-meta">Prep (m) <select id="prepMinSelect"><option value="15">15m</option><option value="20">20m</option><option value="30" selected>30m</option></select></label>
+            <label class="row-meta">Drive In (m) <select id="driveMinSelect"><option value="15" selected>15m</option><option value="20">20m</option><option value="25">25m</option><option value="30">30m</option></select></label>
+            <label class="row-meta">Prep Hour <select id="prepHourSelect"></select></label>
+            <label class="row-meta">Drive In Hour <select id="driveHourSelect"></select></label>
+            <label class="row-meta">Drive Home Hour <select id="returnHourSelect"></select></label>
+          </div>
+        </div>
+
+        <!-- Box: Bus -->
+        <div class="card">
+          <div class="card-head" style="margin:0;">
+            <div class="controls"><strong>Bus Schedule Change?</strong><div class="yn-group"><button class="yn-btn" id="busYBtn" type="button">Y</button><button class="yn-btn active-n" id="busNBtn" type="button">N</button></div></div>
+            <button class="btn light sm" id="saveBusBtn" type="button">Save Bus</button>
+          </div>
+          <div id="busControls" class="grid-2 hidden" style="margin:10px 0 0;">
+            <label class="row-meta">Day Bus Window <input id="busDayWindow" type="text" placeholder="16:05-16:20" /></label>
+            <label class="row-meta">School Day Default <input id="busSchool" type="text" value="16:05-16:20" /></label>
+            <label class="row-meta">Early Dismissal Default <input id="busEarly" type="text" value="13:30-13:45" /></label>
+            <label style="display:flex;align-items:center;gap:8px;min-height:auto;" class="row-meta"><input type="checkbox" id="busWeekend" style="width:auto;min-height:auto;" /> Allow weekend bus</label>
+          </div>
+        </div>
+
+        <!-- Box: Propose Slot -->
+        <div class="card">
+          <div class="card-head" style="margin:0 0 8px;"><strong>Propose Multi-Hour Slot</strong><button class="btn primary sm" id="saveSlotsBoxBtn" type="button">Save Slots</button></div>
+          <div class="grid-2" style="margin:0;">
+            <input id="adhocTitle" type="text" placeholder="Propose slot (e.g., Karate 6:30-7:15pm)" />
+            <label class="row-meta">Start <select id="adhocHour"></select></label>
+            <label class="row-meta">End <select id="adhocEndHour"></select></label>
+            <label class="row-meta">Drive Buffer (m) <select id="travelBufferSelect"><option value="10">10m</option><option value="15" selected>15m</option><option value="20">20m</option><option value="30">30m</option></select></label>
+          </div>
+          <div class="controls" style="margin-top:8px;"><button class="btn primary sm" id="addAdhocBtn" type="button">Propose Multi-Hour Slot</button></div>
+        </div>
+
+        <div id="chronoBlocksWrap"></div>
+        <div id="timelineWrap" class="hidden"></div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="card-head"><strong>Entered Activity Log (Edit or Delete)</strong></div>
+          <div style="overflow-x:auto;">
+            <table class="log-table">
+              <thead><tr><th>Activity</th><th>Category</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
+              <tbody id="activityLogTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- HABITS -->
-    <main id="tab-habits" style="margin-top:12px;">
+    <main id="tab-habits" class="hidden" style="margin-top:12px;">
       <div class="card">
         <div class="card-head">
           <strong id="reportTakeaway">🌓 Waxing — anchor morning habits first.</strong>
@@ -165,9 +373,9 @@
 
     <!-- TASKS -->
     <section id="tab-tasks" class="hidden" style="margin-top:12px;">
-      <div class="card" style="background:var(--surface-soft);border-left:5px solid var(--royal-700);">
-        <strong>Kids &amp; School Dates / Deadlines</strong>
-        <div id="kidsSummaryBody" class="row-meta" style="margin-top:4px;"></div>
+      <div class="card" style="border-left:5px solid #38bdf8;">
+        <div class="card-head"><strong>Kids &amp; School Dates / Deadlines</strong><button class="btn light sm" id="saveDeadlinesBoxBtn" type="button">Save Deadlines</button></div>
+        <div id="kidsSummaryBody" class="row-meta"></div>
       </div>
       <div class="card">
         <div class="card-head">
@@ -180,17 +388,13 @@
             <button class="btn light sm" id="shippingToggle" type="button">Shipping: Hidden</button>
             <button class="btn light sm" id="schoolFyiToggle" type="button">School FYIs: Shown</button>
             <button class="btn light sm" id="noiseToggle" type="button">Blocked: Hidden</button>
-            <button class="btn primary sm" id="saveTasksBtn" type="button">Save</button>
+            <button class="btn light sm" id="saveRulesBoxBtn" type="button">Save Rules</button>
+            <button class="btn primary sm" id="saveTasksBtn" type="button">Save Tasks</button>
           </div>
         </div>
         <div class="grid-2">
           <input id="selfTaskInput" type="text" placeholder="Important - get passport renewed along with Mike" />
-          <select id="selfTaskCue">
-            <option value="VIP / Critical">Cue: VIP / Critical</option>
-            <option value="Action" selected>Cue: Action</option>
-            <option value="Admin">Cue: Admin</option>
-            <option value="Family">Cue: Family</option>
-          </select>
+          <select id="selfTaskCue"><option value="VIP / Critical">Cue: VIP / Critical</option><option value="Action" selected>Cue: Action</option><option value="Admin">Cue: Admin</option><option value="Family">Cue: Family</option></select>
           <input id="selfTaskDate" type="date" />
           <button class="btn primary sm" id="addSelfTaskBtn" type="button">Add Task</button>
         </div>
@@ -199,142 +403,11 @@
       </div>
     </section>
 
-    <!-- CALENDAR -->
-    <section id="tab-calendar" class="hidden" style="margin-top:12px;">
-      <div class="card">
-        <div class="card-head">
-          <div class="controls">
-            <strong id="calDayLabel">Dec 23, 2026</strong>
-            <span id="sleepWindowPill" class="pill">Sleep: 10:00 PM–5:00 AM</span>
-            <span id="holidayPill" class="pill holiday hidden"></span>
-            <span id="conflictSummaryPill" class="pill ok">0 conflicts</span>
-          </div>
-          <div class="controls">
-            <div class="yn-group">
-              <button class="yn-btn active-y" id="viewVerticalBtn" type="button">Vertical (:30)</button>
-              <button class="yn-btn" id="viewDialBtn" type="button">24h Dial</button>
-            </div>
-            <label class="row-meta" style="margin:0;">Pickup Buffer <select id="pickupMinSelect" style="min-height:36px;width:auto;"><option value="10" selected>10m</option><option value="15">15m</option><option value="20">20m</option></select></label>
-            <button class="btn light sm" id="restoreClearedBtn" type="button">Restore Cleared</button>
-          </div>
-        </div>
-
-        <div id="allDayDeadlinesStrip" class="allday-strip hidden"></div>
-
-        <!-- SLEEP WINDOW -->
-        <div class="card" style="background:#eef2ff;border-color:#c7d2fe;margin-bottom:10px;">
-          <div class="card-head" style="margin:0 0 8px;"><strong>Sleep Window (vs. 10:00 PM–5:00 AM Default)</strong><button class="btn light sm" id="resetSleepBtn" type="button">Reset Default</button></div>
-          <div class="grid-2" style="margin:0;">
-            <label class="row-meta">Bedtime Hour <select id="sleepStartHour"></select></label>
-            <label class="row-meta">Wake Hour <select id="sleepEndHour"></select></label>
-          </div>
-        </div>
-
-        <!-- LOG WHAT I DID -->
-        <div class="card" style="background:#ecfeff;border-color:#a5f3fc;margin-bottom:10px;">
-          <div class="card-head" style="margin:0 0 8px;"><strong>Log What I Did (Actual Rhythm)</strong><span class="pill cyan">Editable Below</span></div>
-          <div class="grid-2" style="margin:0;">
-            <select id="activityPreset">
-              <option value="Walking pad">🏋️ Exercising: Walking pad</option>
-              <option value="Kettlebells">🏋️ Exercising: Kettlebells</option>
-              <option value="Cooked dinner">🍳 Cooking: Dinner</option>
-              <option value="Work">💼 Working</option>
-              <option value="Commute">🚗 Commute</option>
-              <option value="Bus Time">🚌 Bus Time</option>
-              <option value="Family time">👨‍👩‍👧‍👦 Family Time</option>
-            </select>
-            <select id="activityStartMin"></select>
-            <select id="activityDurMin">
-              <option value="15">15m</option>
-              <option value="30" selected>30m</option>
-              <option value="45">45m</option>
-              <option value="60">60m</option>
-              <option value="120">2h</option>
-            </select>
-            <button class="btn primary sm" id="addActivityLogBtn" type="button">Log Activity</button>
-          </div>
-        </div>
-
-        <div class="card" style="background:var(--surface-soft);margin-bottom:10px;">
-          <div class="card-head" style="margin:0;">
-            <div class="controls">
-              <strong>Office Commute?</strong>
-              <div class="yn-group"><button class="yn-btn" id="officeYBtn" type="button">Y</button><button class="yn-btn active-n" id="officeNBtn" type="button">N</button></div>
-            </div>
-            <button class="btn primary sm" id="saveCommuteBtn" type="button">Save Commute</button>
-          </div>
-          <div id="commuteControls" class="grid-2 hidden" style="margin:10px 0 0;">
-            <label class="row-meta">Prep (m) <select id="prepMinSelect"><option value="15">15m</option><option value="20">20m</option><option value="30" selected>30m</option></select></label>
-            <label class="row-meta">Drive In (m) <select id="driveMinSelect"><option value="15" selected>15m</option><option value="20">20m</option><option value="25">25m</option><option value="30">30m</option></select></label>
-            <label class="row-meta">Prep Hour <select id="prepHourSelect"></select></label>
-            <label class="row-meta">Drive In Hour <select id="driveHourSelect"></select></label>
-            <label class="row-meta">Drive Home Hour <select id="returnHourSelect"></select></label>
-          </div>
-        </div>
-
-        <div class="card" style="background:var(--surface-soft);margin-bottom:12px;">
-          <div class="card-head" style="margin:0;">
-            <div class="controls">
-              <strong>Bus Schedule Change?</strong>
-              <div class="yn-group"><button class="yn-btn" id="busYBtn" type="button">Y</button><button class="yn-btn active-n" id="busNBtn" type="button">N</button></div>
-            </div>
-            <button class="btn light sm" id="saveBusBtn" type="button">Save Bus</button>
-          </div>
-          <div id="busControls" class="grid-2 hidden" style="margin:10px 0 0;">
-            <label class="row-meta">Day Bus Window <input id="busDayWindow" type="text" placeholder="16:05-16:20" /></label>
-            <label class="row-meta">School Day Default <input id="busSchool" type="text" value="16:05-16:20" /></label>
-            <label class="row-meta">Early Dismissal Default <input id="busEarly" type="text" value="13:30-13:45" /></label>
-            <label style="display:flex;align-items:center;gap:8px;min-height:auto;" class="row-meta"><input type="checkbox" id="busWeekend" style="width:auto;min-height:auto;" /> Allow weekend bus</label>
-          </div>
-        </div>
-
-        <div class="card" style="background:var(--surface-soft);margin-bottom:12px;">
-          <div class="grid-2" style="margin:0;">
-            <input id="adhocTitle" type="text" placeholder="Propose slot or activity (e.g., Karate 6:30-7:15pm)" />
-            <label class="row-meta">Start <select id="adhocHour"></select></label>
-            <label class="row-meta">End <select id="adhocEndHour"></select></label>
-            <label class="row-meta">Drive Buffer (m) <select id="travelBufferSelect"><option value="10">10m</option><option value="15" selected>15m</option><option value="20">20m</option><option value="30">30m</option></select></label>
-          </div>
-          <div class="controls" style="margin-top:8px;">
-            <button class="btn primary sm" id="addAdhocBtn" type="button">Propose Multi-Hour Slot</button>
-          </div>
-        </div>
-
-        <div id="dialWrap" class="dial-wrap hidden">
-          <svg id="dayDialSvg" class="dial-svg" viewBox="0 0 380 380"></svg>
-          <div class="cat-legend">
-            <span class="pill" style="background:#dbeafe;color:#1d4ed8;">🏋️ Exercising</span>
-            <span class="pill" style="background:#ffedd5;color:#c2410c;">🍳 Cooking</span>
-            <span class="pill" style="background:#e0e7ff;color:#3730a3;">💼 Working</span>
-            <span class="pill" style="background:#fef3c7;color:#92400e;">🚗 Commute</span>
-            <span class="pill" style="background:#fde68a;color:#78350f;">🚌 Bus Time</span>
-            <span class="pill" style="background:#ccfbf1;color:#0f766e;">👨‍👩‍👧‍👦 Family Time</span>
-            <span class="pill" style="background:#1e1b4b;color:#e0e7ff;">🌙 Sleep</span>
-          </div>
-          <div class="trends-grid" id="dialTrendsGrid"></div>
-        </div>
-        <div id="timelineWrap"></div>
-
-        <div class="card" style="margin-top:12px;">
-          <div class="card-head"><strong>Entered Activity Log (Edit or Delete)</strong></div>
-          <div style="overflow-x:auto;">
-            <table class="log-table">
-              <thead><tr><th>Activity</th><th>Category</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
-              <tbody id="activityLogTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- MEALS & INVENTORY -->
     <section id="tab-meals" class="hidden" style="margin-top:12px;">
       <div class="card">
         <div class="card-head">
-          <div class="row-main">
-            <h2 style="margin:0;font-size:1.15rem;">Staple Meals, Prep Timing &amp; Cook Log</h2>
-            <div class="row-meta">Flexible prep times (Chili: 30m, Tortellini: 15m). Edit recipe notes or slot onto Calendar.</div>
-          </div>
+          <div class="row-main"><h2 style="margin:0;font-size:1.15rem;">Staple Meals, Prep Timing &amp; Cook Log</h2><div class="row-meta">Flexible prep times (Chili: 30m, Tortellini: 15m). Edit recipe notes or slot onto Calendar.</div></div>
           <button class="btn light sm" id="logTakeoutBtn" type="button">Ordered Out</button>
         </div>
         <div id="mealsLibraryWrap"></div>
@@ -364,7 +437,7 @@
     <!-- CYCLE & MOON -->
     <section id="tab-cycle" class="hidden" style="margin-top:12px;">
       <div class="card glow-ring-card">
-        <div class="card-head"><span class="pill" style="background:rgba(255,255,255,0.18);color:#fff;">🌙 Glow-Style Blue View</span><span class="pill" id="cycleShiftBadge">Day 10</span></div>
+        <div class="card-head"><span class="pill">🌙 Lunar &amp; Cycle Sync</span><span class="pill" id="cycleShiftBadge">Day 10</span></div>
         <h2 style="margin:4px 0 6px;font-size:1.25rem;" id="cycleRingHeadline">Cycle Day 10 · Follicular</h2>
         <p id="cycleSynthesisText" style="margin:0;color:#dbeafe;"></p>
         <div id="cyclePredictionText" class="row-meta" style="color:#fef08a;margin-top:6px;"></div>
@@ -391,9 +464,9 @@
       <div class="card celestial-journal">
         <div class="card-head">
           <div class="row-main"><h2 style="margin:0;font-size:1.15rem;">Celestial Field Journal</h2><div style="color:#cbd5e1;font-size:0.86rem;">Saving Gratitude also completes Nighttime's Daily Gratitude habit.</div></div>
-          <div class="controls"><button class="btn primary sm" id="saveJournalBtn" type="button">Save</button><button class="btn sm" id="exportJsonBtn" type="button">Export</button></div>
+          <div class="controls"><button class="btn primary sm" id="saveJournalBtn" type="button">Save Entry</button><button class="btn sm" id="exportJsonBtn" type="button">Export</button></div>
         </div>
-        <div class="card" style="background:rgba(15,23,42,0.45);border-color:rgba(254,240,138,0.35);margin-bottom:10px;">
+        <div class="card" style="background:rgba(7,18,38,0.55);margin-bottom:10px;">
           <strong style="color:#fef08a;" id="gratitudePromptLabel">Daily Gratitude Prompt:</strong>
           <input id="gratitudeInput" type="text" placeholder="One small thing I'm grateful for tonight..." style="margin-top:6px;" />
         </div>
@@ -430,115 +503,41 @@
 
     <section class="card splurge-footer">
       <div class="card-head" style="margin:0;">
-        <div class="row-main"><strong style="color:var(--royal-900);">Splurge Points (Rolling 5-of-7)</strong><div id="pointsSummary" class="row-meta"></div></div>
+        <div class="row-main"><strong style="color:#7dd3fc;">Splurge Points (Rolling 5-of-7)</strong><div id="pointsSummary" class="row-meta"></div></div>
         <span class="pill" id="splurgePill">0 pts</span>
       </div>
     </section>
   </div>
 
-  <!-- EDIT LOG MODAL -->
-  <div id="editLogModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="card-head"><h3 style="margin:0;">Edit Activity Entry</h3><button class="btn light sm" id="closeEditLogBtn" type="button">Close</button></div>
-      <div class="grid-2">
-        <label class="row-meta">Title <input id="editLogTitle" type="text" /></label>
-        <label class="row-meta">Category
-          <select id="editLogCat">
-            <option value="exercise">Exercising</option>
-            <option value="cooking">Cooking</option>
-            <option value="working">Working</option>
-            <option value="commute">Commute</option>
-            <option value="bus">Bus Time</option>
-            <option value="family">Family Time</option>
-            <option value="downtime">Downtime</option>
-          </select>
-        </label>
-        <label class="row-meta">Start <select id="editLogStart"></select></label>
-        <label class="row-meta">Duration (m) <input id="editLogDur" type="number" min="15" max="240" step="15" /></label>
-      </div>
-      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="saveEditLogBtn" type="button">Save</button></div>
-    </div>
-  </div>
+  <!-- MODALS & SETTINGS DRAWER -->
+  <div id="editLogModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="card-head"><h3 style="margin:0;">Edit Activity Entry</h3><button class="btn light sm" id="closeEditLogBtn" type="button">Close</button></div><div class="grid-2"><label class="row-meta">Title <input id="editLogTitle" type="text" /></label><label class="row-meta">Category <select id="editLogCat"><option value="exercise">Exercising</option><option value="cooking">Cooking</option><option value="working">Working</option><option value="commute">Commute</option><option value="bus">Bus Time</option><option value="family">Family Time</option><option value="downtime">Downtime</option></select></label><label class="row-meta">Start <select id="editLogStart"></select></label><label class="row-meta">Duration (m) <input id="editLogDur" type="number" min="15" max="240" step="15" /></label></div><div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="saveEditLogBtn" type="button">Save</button></div></div></div>
+  <div id="recipeModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="card-head"><h3 style="margin:0;">Recipe Timing &amp; Notes</h3><button class="btn light sm" id="closeRecipeBtn" type="button">Close</button></div><div class="row-meta" id="recipeModalTitle" style="margin-bottom:8px;"></div><label class="row-meta">Prep / Cook Minutes <input id="recipePrepMin" type="number" min="5" max="240" step="5" /></label><label class="row-meta" style="margin-top:8px;">Notes <textarea id="recipeNotes"></textarea></label><div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="saveRecipeBtn" type="button">Save Recipe</button></div></div></div>
+  <div id="deadlineModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="card-head"><h3 style="margin:0;">Add All-Day Deadline</h3><button class="btn light sm" id="closeDeadlineBtn" type="button">Close</button></div><div class="row-meta" id="deadlineTaskTitle" style="margin-bottom:8px;"></div><label class="row-meta">Deadline Date <input id="deadlineDateInput" type="date" /></label><div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmDeadlineBtn" type="button">Save All-Day Deadline</button></div></div></div>
+  <div id="mealSlotModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="card-head"><h3 style="margin:0;">Propose Meal on Calendar</h3><button class="btn light sm" id="closeMealSlotBtn" type="button">Close</button></div><div class="row-meta" id="mealSlotTitle" style="margin-bottom:8px;"></div><div class="grid-2"><label class="row-meta">Date <input id="mealSlotDate" type="date" /></label><label class="row-meta">Start <select id="mealSlotStartMin"></select></label><label class="row-meta">Duration (min) <input id="mealSlotDur" type="number" min="10" max="240" step="5" value="30" /></label></div><div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmMealSlotBtn" type="button">Add Proposal</button></div></div></div>
+  <div id="gcalModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="card-head"><h3 style="margin:0;">Add to Google Calendar</h3><button class="btn light sm" id="closeGcalBtn" type="button">Close</button></div><div class="row-meta" id="gcalEventPreview" style="margin-bottom:10px;"></div><label class="row-meta">Target Calendar <select id="gcalTargetSelect"><option value="smulands@gmail.com">Family (smulands@gmail.com)</option><option value="jenny.smuland@gmail.com">Personal (jenny.smuland@gmail.com)</option></select></label><div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmGcalBtn" type="button">Approve &amp; Add</button></div></div></div>
+  <div id="editSlotModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="card-head"><h3 style="margin:0;">Edit Proposed Slot</h3><button class="btn light sm" id="closeEditSlotBtn" type="button">Close</button></div><div class="grid-2"><label class="row-meta">Title <input id="editSlotTitle" type="text" /></label><label class="row-meta">Start Hour <select id="editSlotHour"></select></label><label class="row-meta">End Hour <select id="editSlotEndHour"></select></label></div><div class="controls" style="margin-top:10px;"><button class="btn primary sm" id="saveEditSlotBtn" type="button">Save Changes</button><button class="btn danger sm" id="deleteEditSlotBtn" type="button">Remove Slot</button></div></div></div>
 
-  <!-- RECIPE TIMING & NOTES MODAL -->
-  <div id="recipeModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Recipe Details">
-    <div class="modal-card">
-      <div class="card-head"><h3 style="margin:0;">Recipe Timing &amp; Notes</h3><button class="btn light sm" id="closeRecipeBtn" type="button">Close</button></div>
-      <div class="row-meta" id="recipeModalTitle" style="margin-bottom:8px;"></div>
-      <label class="row-meta">Prep / Cook Minutes <input id="recipePrepMin" type="number" min="5" max="240" step="5" /></label>
-      <label class="row-meta" style="margin-top:8px;">Notes <textarea id="recipeNotes" placeholder="e.g., One-pot chili takes ~30m; double cheddar if making extra"></textarea></label>
-      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="saveRecipeBtn" type="button">Save Recipe</button></div>
-    </div>
-  </div>
-
-  <!-- TASK DEADLINE MODAL -->
-  <div id="deadlineModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add All-Day Deadline">
-    <div class="modal-card">
-      <div class="card-head"><h3 style="margin:0;">Add All-Day Deadline to Calendar</h3><button class="btn light sm" id="closeDeadlineBtn" type="button">Close</button></div>
-      <div class="row-meta" id="deadlineTaskTitle" style="margin-bottom:8px;"></div>
-      <label class="row-meta">Deadline Date <input id="deadlineDateInput" type="date" /></label>
-      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmDeadlineBtn" type="button">Save All-Day Deadline</button></div>
-    </div>
-  </div>
-
-  <!-- MEAL SLOT PROPOSAL MODAL -->
-  <div id="mealSlotModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Propose Meal on Calendar">
-    <div class="modal-card">
-      <div class="card-head"><h3 style="margin:0;">Slot Meal as Calendar Proposal</h3><button class="btn light sm" id="closeMealSlotBtn" type="button">Close</button></div>
-      <div class="row-meta" id="mealSlotTitle" style="margin-bottom:8px;"></div>
-      <div class="grid-2">
-        <label class="row-meta">Date <input id="mealSlotDate" type="date" /></label>
-        <label class="row-meta">Start <select id="mealSlotStartMin"></select></label>
-        <label class="row-meta">Duration (min) <input id="mealSlotDur" type="number" min="10" max="240" step="5" value="30" /></label>
-      </div>
-      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmMealSlotBtn" type="button">Add Proposal to Calendar</button></div>
-    </div>
-  </div>
-
-  <!-- DIRECT CALENDAR PICKER MODAL -->
-  <div id="gcalModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add to Google Calendar">
-    <div class="modal-card">
-      <div class="card-head"><h3 style="margin:0;">Add Directly to Google Calendar</h3><button class="btn light sm" id="closeGcalBtn" type="button">Close</button></div>
-      <div class="row-meta" id="gcalEventPreview" style="margin-bottom:10px;"></div>
-      <label class="row-meta">Target Calendar
-        <select id="gcalTargetSelect">
-          <option value="smulands@gmail.com">Family (smulands@gmail.com)</option>
-          <option value="jenny.smuland@gmail.com">Personal (jenny.smuland@gmail.com)</option>
-        </select>
-      </label>
-      <div class="controls" style="margin-top:12px;"><button class="btn primary sm" id="confirmGcalBtn" type="button">Approve &amp; Add to Calendar</button></div>
-    </div>
-  </div>
-
-  <!-- EDIT SLOT MODAL -->
-  <div id="editSlotModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Edit Proposed Slot">
-    <div class="modal-card">
-      <div class="card-head"><h3 style="margin:0;">Edit Proposed Slot</h3><button class="btn light sm" id="closeEditSlotBtn" type="button">Close</button></div>
-      <div class="grid-2">
-        <label class="row-meta">Title <input id="editSlotTitle" type="text" /></label>
-        <label class="row-meta">Start Hour <select id="editSlotHour"></select></label>
-        <label class="row-meta">End Hour <select id="editSlotEndHour"></select></label>
-      </div>
-      <div class="controls" style="margin-top:10px;">
-        <button class="btn primary sm" id="saveEditSlotBtn" type="button">Save Changes</button>
-        <button class="btn danger sm" id="deleteEditSlotBtn" type="button">Remove Slot</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MOBILE-SAFE SETTINGS DRAWER -->
-  <div id="settingsDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sync Settings">
+  <div id="settingsDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true">
     <div class="drawer-panel">
       <div class="card-head"><h3 style="margin:0;">Sync Settings</h3><div class="controls"><button class="btn primary sm" id="saveCfgBtn" type="button">Save &amp; Sync</button><button class="btn light sm" id="closeSettingsBtn" type="button">Close</button></div></div>
       <div class="grid-2"><label class="row-meta">Apps Script /exec URL <input id="execUrl" type="text" /></label><label class="row-meta">Sync Key <input id="syncKey" type="text" /></label></div>
       <label style="display:flex;align-items:center;gap:8px;min-height:auto;" class="row-meta"><input type="checkbox" id="allowanceEnabled" style="width:auto;min-height:auto;" /> Allowance multiplier active</label>
       <div id="healthBridgeNote" class="row-meta" style="margin-top:8px;">Health source: manual fallback.</div>
-      <div id="syncCard" class="status-banner hidden"><div class="card-head"><div class="controls"><span id="syncBadge" class="pill">Ready</span><strong id="syncSummary">No sync response yet</strong></div><span id="syncMeta" class="pill"></span></div><div id="syncDetails" class="status-tiles"></div><details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:700;color:var(--royal-900);">Technical details</summary><pre id="debugLog" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:auto;max-height:200px;margin-top:8px;"></pre></details></div>
+      <div id="syncCard" class="status-banner hidden"><div class="card-head"><div class="controls"><span id="syncBadge" class="pill">Ready</span><strong id="syncSummary">No sync response yet</strong></div><span id="syncMeta" class="pill"></span></div><div id="syncDetails" class="status-tiles"></div><details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:700;color:#7dd3fc;">Technical details</summary><pre id="debugLog" style="background:#050d1c;color:#e2e8f0;padding:12px;border-radius:12px;overflow:auto;max-height:200px;margin-top:8px;"></pre></details></div>
     </div>
   </div>
 
+  <nav class="bottom-nav">
+    <button class="active" data-nav="circadian">Circadian</button>
+    <button data-nav="habits">Habits</button>
+    <button data-nav="tasks">Tasks</button>
+    <button data-nav="meals">Meals</button>
+    <button data-nav="cycle">Cycle</button>
+    <button data-nav="journal">Journal</button>
+    <button data-nav="news">News</button>
+  </nav>
   <script>
-    const STORAGE_KEY = "jenny_hub_v34";
+    const STORAGE_KEY = "jenny_hub_v35_biome";
     const TASK_LIMIT = 500;
     const DEFAULT_SLEEP = { startHour: 22, endHour: 5 };
     const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
@@ -555,13 +554,13 @@
       "Lighter evening meals can ease sleep onset."
     ];
     const DIAL_CATS = {
-      exercise: { label: "Exercising", icon: "🏋️", color: "#1d4ed8" },
-      cooking:  { label: "Cooking",    icon: "🍳", color: "#ea580c" },
-      working:  { label: "Working",    icon: "💼", color: "#4338ca" },
-      commute:  { label: "Commute",    icon: "🚗", color: "#d97706" },
-      bus:      { label: "Bus Time",   icon: "🚌", color: "#b45309" },
-      family:   { label: "Family Time",icon: "👨‍👩‍👧‍👦", color: "#0f766e" },
-      downtime: { label: "Downtime",   icon: "🛋️", color: "#64748b" }
+      exercise: { label: "Exercising", icon: "🏋️", color: "#38bdf8" },
+      cooking:  { label: "Cooking",    icon: "🍳", color: "#fb923c" },
+      working:  { label: "Working",    icon: "💼", color: "#818cf8" },
+      commute:  { label: "Commute",    icon: "🚗", color: "#fbbf24" },
+      bus:      { label: "Bus Time",   icon: "🚌", color: "#f59e0b" },
+      family:   { label: "Family Time",icon: "👨‍👩‍👧‍👦", color: "#2dd4bf" },
+      downtime: { label: "Downtime",   icon: "🛋️", color: "#94a3b8" }
     };
     const DEFAULT_GOALS = [
       { id: "m_wake", label: "Wake up", section: "morning", points: 2, target: 1, timerSeconds: 0 },
@@ -602,28 +601,29 @@
     const STAPLES_CART = ["Olive oil", "Kosher salt", "Black pepper", "Garlic", "Butter"];
 
     const state = {
-      tab: "habits", calView: "vertical", dayOffset: 0, hideDone: true, showNoise: false, showShipping: false, hideSchoolFyi: false, taskQuery: "", todayKey: "2026-12-23",
+      tab: "circadian", csub: "dial", calView: "chrono", dayOffset: 0, hideDone: false, showNoise: false, showShipping: false, hideSchoolFyi: false, taskQuery: "", todayKey: "2026-12-23",
       execUrl: DEFAULT_EXEC_URL, syncKey: "smuland2026", allowanceEnabled: false, pointValue: 0.25,
       targetDays7d: 5, pointsPerFullDay: 25, stepGoal: 11000, travelBufferMin: 15, pickupMin: 10,
       kbWeightKg: 16, kbStrokeMode: 2, cycleStartDate: "2026-12-14", cycleLength: 28,
       busSchedule: { schoolDay: "16:05-16:20", earlyDismissal: "13:30-13:45", weekendEnabled: false },
-      busOverrides: {}, busChangedByDay: {}, sleepByDay: {}, dismissedAfterByDay: {},
+      busOverrides: {}, busChangedByDay: {}, sleepByDay: {}, sleepMetrics: {}, fitnessByDay: {}, dismissedAfterByDay: {},
       domainRules: { block: DEFAULT_BLOCK, prioritize: DEFAULT_PRIO },
       journalCategories: ["Physiology", "Stress & Load", "Family Logistics", "Sleep & Heat", "Gratitude"],
       stepsByDay: {}, healthSources: {}, completedTaskIds: [], clearedTaskIds: [], expandedTaskIds: ["cue_takostudy"], selfTasks: [],
-      allDayDeadlines: [], activityLogsByDay: {}, mealsLibrary: DEFAULT_MEALS,
+      allDayDeadlines: [], activityLogsByDay: {}, mealsLibrary: DEFAULT_MEALS, learningMemory: [],
       dayCommute: {}, adhocByDay: {}, journalEntries: [], gratitudeByDay: {}, holidays: HOLIDAY_FALLBACK,
       hourlyWeather: {},
       mealInventory: [{ id: "inv_cheddar", name: "Cheddar cheese (8oz bag)", qty: 8, unit: "oz", allocation: "free", linkedMealId: "meal_chili", status: "ok" }],
       cartChecked: Object.fromEntries(STAPLES_CART.map((s) => [s, true])),
       newsFeed: [], savedNews: [],
       context: { moonName: "Waxing", illumination: 97, weather: "Forecast pending", insight: "Anchor morning habits first." },
-      goals: DEFAULT_GOALS, habitDays: {}, calendarEvents: [], syncedTasks: [], cycle: {}, journal: {}
+      goals: DEFAULT_GOALS, habitDays: {}, dirtyHabitDays: {}, calendarEvents: [], syncedTasks: [], cycle: {}, journal: {}
     };
     try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (s) Object.assign(state, s); } catch (_) {}
 
-    const draftDays = {}, activeTimers = {};
+    const activeTimers = {};
     let editingSlot = null, editingLog = null, pendingGcal = null, pendingDeadlineTask = null, pendingMeal = null, editingRecipeId = null;
+
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function react(msg) { const b = document.getElementById("reactionBar"); b.textContent = msg; b.classList.remove("hidden"); clearTimeout(window._rt); window._rt = setTimeout(() => b.classList.add("hidden"), 5000); }
     function activeKey() { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() + state.dayOffset); return d.toISOString().slice(0, 10); }
@@ -633,6 +633,14 @@
     function fmtSec(s) { const v = Math.max(0, Number(s || 0)); return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`; }
     function formatTaskTime(t) { if (t.timeLabel) return t.timeLabel; const raw = t.startTime || t.sortTime; if (!raw) return ""; const dt = new Date(raw); return isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
     function moonIcon(name) { const n = String(name || "").toLowerCase(); if (n.includes("full")) return "🌕"; if (n.includes("new")) return "🌑"; if (n.includes("wan")) return "🌘"; return "🌓"; }
+
+    function ensureHabitDay(dk) {
+      if (!state.habitDays[dk]) state.habitDays[dk] = { checked: {}, reps: {}, timers: {} };
+      state.habitDays[dk].checked = state.habitDays[dk].checked || {};
+      state.habitDays[dk].reps = state.habitDays[dk].reps || {};
+      state.habitDays[dk].timers = state.habitDays[dk].timers || {};
+      return state.habitDays[dk];
+    }
 
     function getSleepForDay(dk) { return state.sleepByDay?.[dk] || DEFAULT_SLEEP; }
     function isSleepHour(h, sl) { return sl.startHour > sl.endHour ? (h >= sl.startHour || h < sl.endHour) : (h >= sl.startHour && h < sl.endHour); }
@@ -655,10 +663,10 @@
     }
 
     function isShippingTask(t) { return /\b(shipped|out for delivery|delivery confirmation|order received|tracking|arriving today|carrier)\b/i.test(`${t.title || ""} ${t.snippet || ""} ${t.bodyPreview || ""}`); }
-    function toggleTaskExpand(id) { const idx = state.expandedTaskIds.indexOf(id); if (idx >= 0) state.expandedTaskIds.splice(idx, 1); else state.expandedTaskIds.push(id); saveLocal(); render(); }
+    window.toggleTaskExpand = function(id) { const idx = state.expandedTaskIds.indexOf(id); if (idx >= 0) state.expandedTaskIds.splice(idx, 1); else state.expandedTaskIds.push(id); saveLocal(); render(); };
 
-    function openDeadlineModal(taskId, title, dueDate) { pendingDeadlineTask = { id: taskId, title }; document.getElementById("deadlineTaskTitle").textContent = title; document.getElementById("deadlineDateInput").value = dueDate || activeKey(); document.getElementById("deadlineModal").classList.remove("hidden"); }
-    function openMealSlotModal(mealId) {
+    window.openDeadlineModal = function(taskId, title, dueDate) { pendingDeadlineTask = { id: taskId, title }; document.getElementById("deadlineTaskTitle").textContent = title; document.getElementById("deadlineDateInput").value = dueDate || activeKey(); document.getElementById("deadlineModal").classList.remove("hidden"); };
+    window.openMealSlotModal = function(mealId) {
       const meal = (state.mealsLibrary || DEFAULT_MEALS).find((m) => m.id === mealId); if (!meal) return;
       pendingMeal = meal;
       document.getElementById("mealSlotTitle").textContent = `${meal.title} (${meal.prepMin || 30}m prep)`;
@@ -666,15 +674,15 @@
       document.getElementById("mealSlotStartMin").value = String(17 * 60);
       document.getElementById("mealSlotDur").value = String(meal.prepMin || 30);
       document.getElementById("mealSlotModal").classList.remove("hidden");
-    }
-    function openRecipeModal(mealId) {
+    };
+    window.openRecipeModal = function(mealId) {
       const meal = (state.mealsLibrary || DEFAULT_MEALS).find((m) => m.id === mealId); if (!meal) return;
       editingRecipeId = mealId;
       document.getElementById("recipeModalTitle").textContent = meal.title;
       document.getElementById("recipePrepMin").value = String(meal.prepMin || 30);
       document.getElementById("recipeNotes").value = meal.notes || "";
       document.getElementById("recipeModal").classList.remove("hidden");
-    }
+    };
 
     function weatherCodeToIcon(code) { if (code === 0) return "☀️"; if (code <= 3) return "⛅"; if (code <= 48) return "☁️"; if (code <= 67) return "🌧️"; if (code <= 77) return "❄️"; return "⛈️"; }
 
@@ -693,7 +701,7 @@
       } catch (_) {}
     }
 
-    function openGcalPicker(title, dk, hour, endHour, location = "", slotId = "") { pendingGcal = { title, dk, hour, endHour, location, slotId }; document.getElementById("gcalEventPreview").textContent = `${title} · ${fmtDisplayDate(dk)} ${fmtHour(hour)}–${fmtHour(Math.max(hour + 1, endHour))}`; document.getElementById("gcalModal").classList.remove("hidden"); }
+    window.openGcalPicker = function(title, dk, hour, endHour, location = "", slotId = "") { pendingGcal = { title, dk, hour, endHour, location, slotId }; document.getElementById("gcalEventPreview").textContent = `${title} · ${fmtDisplayDate(dk)} ${fmtHour(hour)}–${fmtHour(Math.max(hour + 1, endHour))}`; document.getElementById("gcalModal").classList.remove("hidden"); };
     async function confirmDirectCalendarAdd() {
       if (!pendingGcal) return;
       const { title, dk, hour, endHour, location, slotId } = pendingGcal, calendarId = document.getElementById("gcalTargetSelect").value, pad = (x) => String(x).padStart(2, "0"), eh = Math.max(hour + 1, Number(endHour || (hour + 1)));
@@ -714,9 +722,9 @@
       const svg = document.getElementById("lunarChart"); if (!svg) return;
       const start = new Date((state.cycleStartDate || "2026-12-14") + "T12:00:00"), len = Math.max(10, Math.min(28, Number(state.cycleLength || 28)));
       const moonPts = [], cycPts = [], dots = []; let hereX = 310, hereY = 65;
-      for (let i = 0; i < len; i++) { const dt = new Date(start.getTime() + i * 86400000), k = dt.toISOString().slice(0, 10), m = computeMoonIllumForDate(k).illum, p = 50 * (1 - Math.cos((2 * Math.PI * i) / len)); const x = (i / Math.max(1, len - 1)) * 316 + 12, yM = 122 - m * 0.96, yP = 122 - p * 0.96; moonPts.push(`${x.toFixed(1)},${yM.toFixed(1)}`); cycPts.push(`${x.toFixed(1)},${yP.toFixed(1)}`); if (k === dk) { hereX = x; hereY = yP; } if (state.journalEntries?.some((e) => e.dateKey === k)) dots.push(`<circle cx="${x.toFixed(1)}" cy="${yP.toFixed(1)}" r="3.5" fill="#d97706" />`); }
+      for (let i = 0; i < len; i++) { const dt = new Date(start.getTime() + i * 86400000), k = dt.toISOString().slice(0, 10), m = computeMoonIllumForDate(k).illum, p = 50 * (1 - Math.cos((2 * Math.PI * i) / len)); const x = (i / Math.max(1, len - 1)) * 316 + 12, yM = 122 - m * 0.96, yP = 122 - p * 0.96; moonPts.push(`${x.toFixed(1)},${yM.toFixed(1)}`); cycPts.push(`${x.toFixed(1)},${yP.toFixed(1)}`); if (k === dk) { hereX = x; hereY = yP; } if (state.journalEntries?.some((e) => e.dateKey === k)) dots.push(`<circle cx="${x.toFixed(1)}" cy="${yP.toFixed(1)}" r="3.5" fill="#fbbf24" />`); }
       const cDay = computeCycleDay(dk); document.getElementById("cycleShiftBadge").textContent = `Day ${cDay}`;
-      svg.innerHTML = `<polyline fill="none" stroke="#1e3a8a" stroke-width="2.2" points="${moonPts.join(" ")}" /><polyline fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5 3" points="${cycPts.join(" ")}" />${dots.join("")}<line x1="${hereX.toFixed(1)}" y1="8" x2="${hereX.toFixed(1)}" y2="132" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="3 2" /><circle cx="${hereX.toFixed(1)}" cy="${hereY.toFixed(1)}" r="5.5" fill="#e11d48" /><text x="12" y="148" font-size="9.5" font-weight="700" fill="#1e3a8a">Dec 14, 2026</text><text x="${Math.min(250, Math.max(18, hereX - 24)).toFixed(1)}" y="18" font-size="9" font-weight="700" fill="#e11d48">YOU ARE HERE</text><text x="268" y="148" font-size="9.5" font-weight="700" fill="#0f766e">${fmtDisplayDate(dk)}</text>`;
+      svg.innerHTML = `<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${moonPts.join(" ")}" /><polyline fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-dasharray="5 3" points="${cycPts.join(" ")}" />${dots.join("")}<line x1="${hereX.toFixed(1)}" y1="8" x2="${hereX.toFixed(1)}" y2="132" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="3 2" /><circle cx="${hereX.toFixed(1)}" cy="${hereY.toFixed(1)}" r="5.5" fill="#fb7185" /><text x="12" y="148" font-size="9.5" font-weight="700" fill="#93c5fd">Dec 14, 2026</text><text x="${Math.min(250, Math.max(18, hereX - 24)).toFixed(1)}" y="18" font-size="9" font-weight="700" fill="#fda4af">YOU ARE HERE</text><text x="268" y="148" font-size="9.5" font-weight="700" fill="#5eead4">${fmtDisplayDate(dk)}</text>`;
     }
 
     function polarToCartesian(cx, cy, r, hourFloat) { const angle = ((hourFloat / 24) * 360 - 90) * (Math.PI / 180); return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) }; }
@@ -725,17 +733,17 @@
       const now = new Date(), nowHour = dk === state.todayKey ? (now.getHours() + now.getMinutes() / 60) : 0;
       const sEnd = sl.endHour > sl.startHour ? sl.endHour : 24;
       const parts = [
-        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#e2e8f0" stroke-width="${isMini ? 7 : 22}" />`,
-        `<path d="${arcPath(cx, cy, r, sl.startHour, sEnd)}" fill="none" stroke="#1e1b4b" stroke-width="${isMini ? 7 : 22}" opacity="0.85" />`
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#071226" stroke="rgba(125,211,252,0.28)" stroke-width="${isMini ? 7 : 22}" />`,
+        `<path d="${arcPath(cx, cy, r, sl.startHour, sEnd)}" fill="none" stroke="#4f46e5" stroke-width="${isMini ? 7 : 22}" opacity="0.9" />`
       ];
-      if (sl.startHour > sl.endHour) parts.push(`<path d="${arcPath(cx, cy, r, 0, sl.endHour)}" fill="none" stroke="#1e1b4b" stroke-width="${isMini ? 7 : 22}" opacity="0.85" />`);
+      if (sl.startHour > sl.endHour) parts.push(`<path d="${arcPath(cx, cy, r, 0, sl.endHour)}" fill="none" stroke="#4f46e5" stroke-width="${isMini ? 7 : 22}" opacity="0.9" />`);
       if (!isMini) {
         for (let h = 5; h <= 22; h += 1) {
           const pIn = polarToCartesian(cx, cy, r - 12, h), pOut = polarToCartesian(cx, cy, r + 12, h);
-          parts.push(`<line x1="${pIn.x.toFixed(1)}" y1="${pIn.y.toFixed(1)}" x2="${pOut.x.toFixed(1)}" y2="${pOut.y.toFixed(1)}" stroke="#94a3b8" stroke-width="${h % 3 === 0 ? 2 : 1}" />`);
+          parts.push(`<line x1="${pIn.x.toFixed(1)}" y1="${pIn.y.toFixed(1)}" x2="${pOut.x.toFixed(1)}" y2="${pOut.y.toFixed(1)}" stroke="#64748b" stroke-width="${h % 3 === 0 ? 2 : 1}" />`);
           if (h % 3 === 0 || h === 5 || h === 22) {
             const pLbl = polarToCartesian(cx, cy, r + 26, h);
-            parts.push(`<text x="${pLbl.x.toFixed(1)}" y="${pLbl.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="#172554">${h === 12 ? "12p" : (h > 12 ? `${h - 12}p` : `${h}a`)}</text>`);
+            parts.push(`<text x="${pLbl.x.toFixed(1)}" y="${pLbl.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="#bae6fd">${h === 12 ? "12p" : (h > 12 ? `${h - 12}p` : `${h}a`)}</text>`);
           }
         }
       }
@@ -746,8 +754,8 @@
       }
       logs.forEach((l) => { const cat = DIAL_CATS[classifyDialCategory(l.title, l.category)] || DIAL_CATS.exercise; parts.push(`<path d="${arcPath(cx, cy, r - (isMini ? 5 : 18), l.startMin / 60, Math.max(l.startMin / 60 + 0.25, l.endMin / 60))}" fill="none" stroke="${cat.color}" stroke-width="${isMini ? 5 : 10}" stroke-linecap="round" />`); if (!isMini) { const mid = polarToCartesian(cx, cy, r - 18, (l.startMin + l.endMin) / 120); parts.push(`<text x="${mid.x.toFixed(1)}" y="${mid.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12">${cat.icon}</text>`); } });
       slots.forEach((s) => { const sh = Number(s.hour || 12), eh = Math.max(sh + 0.5, Number(s.endHour || (sh + 1))); const cat = DIAL_CATS[classifyDialCategory(s.title)] || DIAL_CATS.cooking; parts.push(`<path d="${arcPath(cx, cy, r + (isMini ? 5 : 15), sh, eh)}" fill="none" stroke="${cat.color}" stroke-width="${isMini ? 4 : 7}" stroke-dasharray="${s.accepted ? "" : "4 3"}" />`); });
-      if (!isMini && dk === state.todayKey) { const tip = polarToCartesian(cx, cy, r + 10, nowHour); parts.push(`<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#e11d48" stroke-width="2.5" /><circle cx="${cx}" cy="${cy}" r="5" fill="#e11d48" />`); }
-      if (!isMini) parts.push(`<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="13" font-weight="800" fill="#172554">${fmtDisplayDate(dk)}</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11" fill="#475569">Sleep ${fmtMinsLabel(sl.startHour * 60)}–${fmtMinsLabel(sl.endHour * 60)}</text>`);
+      if (!isMini && dk === state.todayKey) { const tip = polarToCartesian(cx, cy, r + 10, nowHour); parts.push(`<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(1)}" y2="${tip.y.toFixed(1)}" stroke="#fb7185" stroke-width="2.5" /><circle cx="${cx}" cy="${cy}" r="5" fill="#fb7185" />`); }
+      if (!isMini) parts.push(`<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="13" font-weight="800" fill="#f8fafc">${fmtDisplayDate(dk)}</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11" fill="#94a3b8">Sleep ${fmtMinsLabel(sl.startHour * 60)}–${fmtMinsLabel(sl.endHour * 60)}</text>`);
       return parts.join("");
     }
     function renderDayDial(dk, dayEvs, cfg, slots, logs, sl) {
@@ -755,6 +763,19 @@
       svg.innerHTML = buildDialSvgMarkup(dk, dayEvs, cfg, slots, logs, sl, 190, 190, 126, false);
       const keys = rollingWindowKeys(dk, 7).reverse();
       document.getElementById("dialTrendsGrid").innerHTML = keys.map((k) => `<div class="trend-cell"><svg viewBox="0 0 80 80" style="width:66px;height:66px;">${buildDialSvgMarkup(k, state.calendarEvents.filter((t) => t.dueDate === k && !state.clearedTaskIds.includes(t.id)), state.dayCommute[k] || {}, state.adhocByDay[k] || [], state.activityLogsByDay[k] || [], getSleepForDay(k), 40, 40, 26, true)}</svg><div><strong>${fmtDisplayDate(k).replace(", 2026", "")}</strong></div></div>`).join("");
+    }
+    function renderEnergyCurve() {
+      const svg = document.getElementById("energyCurveSvg"); if (!svg) return;
+      const line = (fn, stroke) => {
+        const pts = [];
+        for (let h = 0; h <= 24; h++) { const x = 22 + (h / 24) * 336, y = 178 - fn(h) * 146; pts.push(`${x.toFixed(1)},${y.toFixed(1)}`); }
+        return `<polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${pts.join(" ")}" />`;
+      };
+      svg.innerHTML =
+        line((h) => 0.14 + 0.84 * Math.exp(-Math.pow((h - 10.5) / 3.4, 2)) + 0.45 * Math.exp(-Math.pow((h - 17.5) / 2.2, 2)), "#38bdf8") +
+        line((h) => 0.1 + 0.76 * Math.exp(-Math.pow((h - 8) / 2.2, 2)), "#fbbf24") +
+        line((h) => 0.1 + 0.72 * Math.exp(-Math.pow(((h + 2) % 24 - 2) / 3.2, 2)), "#a78bfa");
+      document.getElementById("curveInsights").textContent = "Alertness (cyan) · Cortisol (gold) · Melatonin (indigo) — Peak focus 09:30–12:00, strength 17:00–18:30.";
     }
 
     function rollingWindowKeys(dk, days = 7) { const keys = []; for (let i = 0; i < days; i++) { const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - i); keys.push(d.toISOString().slice(0, 10)); } return keys; }
@@ -817,26 +838,30 @@
     function isBlockedTask(t) { if (t.source === "self_note") return false; const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase(); return [...DEFAULT_BLOCK, ...(state.domainRules?.block || [])].some((p) => hay.includes(String(p).toLowerCase())); }
     function isPrioritizedTask(t) { if (t.source === "self_note" || t.source === "cue") return true; const hay = `${t.title || ""} ${t.sender || ""}`.toLowerCase(); return [...DEFAULT_PRIO, ...(state.domainRules?.prioritize || [])].some((p) => hay.includes(String(p).toLowerCase())); }
     function isSchoolFyi(t) { return /parentsquare|nazzaro|newsletter|digest|weekly family update|qoswim|joffrey/i.test(`${t.title || ""} ${t.sender || ""}`); }
-    function addDomainRule(ruleType, pattern) { const p = String(pattern || "").trim().toLowerCase(); if (!p) return; state.domainRules = state.domainRules || { block: [], prioritize: [] }; const opp = ruleType === "block" ? "prioritize" : "block"; state.domainRules[opp] = (state.domainRules[opp] || []).filter((x) => x !== p); if (!(state.domainRules[ruleType] || []).includes(p)) state.domainRules[ruleType].push(p); saveLocal(); render(); postAction("saveDomainRules", { domainRules: state.domainRules }, `Added "${p}" to ${ruleType} rules.`); }
+    window.addDomainRule = function(ruleType, pattern) { const p = String(pattern || "").trim().toLowerCase(); if (!p) return; state.domainRules = state.domainRules || { block: [], prioritize: [] }; const opp = ruleType === "block" ? "prioritize" : "block"; state.domainRules[opp] = (state.domainRules[opp] || []).filter((x) => x !== p); if (!(state.domainRules[ruleType] || []).includes(p)) state.domainRules[ruleType].push(p); saveLocal(); render(); postAction("saveDomainRules", { domainRules: state.domainRules }, `Added "${p}" to ${ruleType} rules.`); };
 
-    function openEditSlot(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (!s) return; editingSlot = { dk, id }; document.getElementById("editSlotTitle").value = s.title || ""; document.getElementById("editSlotHour").value = String(s.hour ?? 12); document.getElementById("editSlotEndHour").value = String(Math.max(Number(s.hour ?? 12) + 1, Number(s.endHour ?? (Number(s.hour ?? 12) + 1)))); document.getElementById("editSlotModal").classList.remove("hidden"); }
-    function removeSlot(dk, id) { state.adhocByDay[dk] = (state.adhocByDay[dk] || []).filter((x) => x.id !== id); saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, "Removed proposed slot & synced."); }
+    window.openEditSlot = function(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (!s) return; editingSlot = { dk, id }; document.getElementById("editSlotTitle").value = s.title || ""; document.getElementById("editSlotHour").value = String(s.hour ?? 12); document.getElementById("editSlotEndHour").value = String(Math.max(Number(s.hour ?? 12) + 1, Number(s.endHour ?? (Number(s.hour ?? 12) + 1)))); document.getElementById("editSlotModal").classList.remove("hidden"); };
+    window.removeSlot = function(dk, id) { state.adhocByDay[dk] = (state.adhocByDay[dk] || []).filter((x) => x.id !== id); saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, "Removed proposed slot & synced."); };
 
-    function openEditLog(dk, id) { const l = (state.activityLogsByDay[dk] || []).find((x) => x.id === id); if (!l) return; editingLog = { dk, id }; document.getElementById("editLogTitle").value = l.title; document.getElementById("editLogCat").value = classifyDialCategory(l.title, l.category); document.getElementById("editLogStart").value = String(l.startMin); document.getElementById("editLogDur").value = String(Math.max(15, l.endMin - l.startMin)); document.getElementById("editLogModal").classList.remove("hidden"); }
-    function deleteLog(dk, id) { state.activityLogsByDay[dk] = (state.activityLogsByDay[dk] || []).filter((x) => x.id !== id); saveLocal(); render(); react("Deleted activity log entry."); }
-    function clearFromCutoff(dk, cutoffMin) { state.dismissedAfterByDay[dk] = cutoffMin; saveLocal(); render(); react(`Cleared conflicts from ${fmtMinsLabel(cutoffMin)} onward.`); }
+    window.openEditLog = function(dk, id) { const l = (state.activityLogsByDay[dk] || []).find((x) => x.id === id); if (!l) return; editingLog = { dk, id }; document.getElementById("editLogTitle").value = l.title; document.getElementById("editLogCat").value = classifyDialCategory(l.title, l.category); document.getElementById("editLogStart").value = String(l.startMin); document.getElementById("editLogDur").value = String(Math.max(15, l.endMin - l.startMin)); document.getElementById("editLogModal").classList.remove("hidden"); };
+    window.deleteLog = function(dk, id) { state.activityLogsByDay[dk] = (state.activityLogsByDay[dk] || []).filter((x) => x.id !== id); saveLocal(); render(); postAction("saveActivityLogs", { dateKey: dk, logs: state.activityLogsByDay[dk] }, "Deleted activity log entry."); };
+    window.clearFromCutoff = function(dk, cutoffMin) { state.dismissedAfterByDay[dk] = cutoffMin; saveLocal(); render(); react(`Cleared conflicts from ${fmtMinsLabel(cutoffMin)} onward.`); };
 
-    function cookStapleMeal(mealId, source) {
+    window.cookStapleMeal = function(mealId, source) {
       const meal = (state.mealsLibrary || DEFAULT_MEALS).find((m) => m.id === mealId); if (!meal) return;
       const dk = activeKey(), deductions = [];
       meal.items.forEach((it) => { const inv = state.mealInventory.find((x) => x.name.toLowerCase().includes(it.name.toLowerCase().split(" ")[0])); if (inv && inv.qty > 0) { const used = Math.min(inv.qty, Number(it.qty || 1)); inv.qty = Math.max(0, inv.qty - used); if (inv.qty === 0) inv.status = "low"; deductions.push({ item: inv.name, used, remaining: inv.qty }); } });
       saveLocal(); render(); postAction("saveMeals", { inventory: state.mealInventory, cookLogEntry: { id: "cook_" + Date.now(), dateKey: dk, mealId, source, deductions } }, `Logged "${meal.title}" (${source}).`);
-    }
-    function markInvSpoiled(id) { const inv = state.mealInventory.find((x) => x.id === id); if (!inv) return; inv.qty = 0; inv.status = "spoiled"; saveLocal(); render(); postAction("saveMeals", { inventory: state.mealInventory }, `Marked "${inv.name}" spoiled.`); }
-    function toggleInvAlloc(id) { const inv = state.mealInventory.find((x) => x.id === id); if (!inv) return; inv.allocation = inv.allocation === "planned" ? "free" : "planned"; saveLocal(); render(); }
+    };
+    window.markInvSpoiled = function(id) { const inv = state.mealInventory.find((x) => x.id === id); if (!inv) return; inv.qty = 0; inv.status = "spoiled"; saveLocal(); render(); postAction("saveMeals", { inventory: state.mealInventory }, `Marked "${inv.name}" spoiled.`); };
+    window.toggleInvAlloc = function(id) { const inv = state.mealInventory.find((x) => x.id === id); if (!inv) return; inv.allocation = inv.allocation === "planned" ? "free" : "planned"; saveLocal(); render(); };
 
-    function ensureDraft(dk) { if (!draftDays[dk]) { const src = state.habitDays[dk] || { checked: {}, reps: {}, timers: {} }; draftDays[dk] = { checked: Object.assign({}, src.checked || {}), reps: Object.assign({}, src.reps || {}), timers: Object.assign({}, src.timers || {}) }; } return draftDays[dk]; }
-    function isGoalSatisfiedForDay(dk, g) { const day = state.habitDays[dk] || { checked: {}, reps: {} }, target = Number(g.target || 1); if (g.section === "strength" && target > 1) return Number(day.reps?.[g.id] || 0) >= target || rollingRepsTotal(dk, g.id) >= target * 7; return target > 1 ? Number(day.reps?.[g.id] || 0) >= target : !!day.checked?.[g.id]; }
+    // Fixed swings & squats today counter: checks today's reps directly (plus 7d rolling bonus badge)
+    function isGoalSatisfiedForDay(dk, g) {
+      const day = state.habitDays[dk] || { checked: {}, reps: {} }, target = Number(g.target || 1);
+      if (target > 1) return Number(day.reps?.[g.id] || 0) >= target || !!day.checked?.[g.id];
+      return !!day.checked?.[g.id];
+    }
     function isDayFullComplete(dk) { const day = state.habitDays[dk]; if (!day) return false; return Math.max(state.goals.filter((g) => isGoalSatisfiedForDay(dk, g)).length, Object.values(day.checked || {}).filter(Boolean).length) >= Math.min(16, state.goals.length); }
     function countRollingFullDays() { let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(state.todayKey + "T12:00:00"); d.setDate(d.getDate() - i); if (isDayFullComplete(d.toISOString().slice(0, 10))) n++; } return n; }
     function populateHourSelects() {
@@ -847,12 +872,12 @@
       const halfOpts = []; for (let m = 300; m <= 1350; m += 30) halfOpts.push(`<option value="${m}">${fmtMinsLabel(m)}</option>`);
       ["activityStartMin", "mealSlotStartMin", "editLogStart"].forEach((id) => { const el = document.getElementById(id); if (el && !el.options.length) el.innerHTML = halfOpts.join(""); });
     }
-    function toggleHabitTimer(goalId, defaultSec) { const dk = activeKey(), key = `${dk}:${goalId}`, dr = ensureDraft(dk); if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; } if (!dr.timers[goalId]) dr.timers[goalId] = defaultSec; activeTimers[key] = setInterval(() => { const cur = dr.timers[goalId] ?? defaultSec; if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; dr.timers[goalId] = 0; dr.checked[goalId] = true; render(); return; } dr.timers[goalId] = cur - 1; render(); }, 1000); render(); }
+    function toggleHabitTimer(goalId, defaultSec) { const dk = activeKey(), key = `${dk}:${goalId}`, day = ensureHabitDay(dk); if (activeTimers[key]) { clearInterval(activeTimers[key]); delete activeTimers[key]; render(); return; } if (day.timers[goalId] == null) day.timers[goalId] = defaultSec; activeTimers[key] = setInterval(() => { const cur = day.timers[goalId] ?? defaultSec; if (cur <= 1) { clearInterval(activeTimers[key]); delete activeTimers[key]; day.timers[goalId] = 0; day.checked[goalId] = true; state.dirtyHabitDays[dk] = true; saveLocal(); render(); return; } day.timers[goalId] = cur - 1; render(); }, 1000); render(); }
 
     function renderSyncResult(data, action) {
       const card = document.getElementById("syncCard"), badge = document.getElementById("syncBadge");
       card.classList.remove("hidden"); const ok = Boolean(data && data.ok);
-      badge.textContent = ok ? "Connected" : "Needs attention"; badge.style.background = ok ? "#dcfce7" : "#fee2e2"; badge.style.color = ok ? "#166534" : "#991b1b";
+      badge.textContent = ok ? "Connected" : "Needs attention"; badge.style.background = ok ? "rgba(20,184,166,0.25)" : "rgba(244,63,94,0.25)"; badge.style.color = ok ? "#99f6e4" : "#fecdd3";
       document.getElementById("syncSummary").textContent = ok ? `Synced / Saved (${action})` : (data?.error || "Sync issue");
       document.getElementById("syncMeta").textContent = data?.syncedAt || data?.updatedAt || "";
       document.getElementById("syncDetails").innerHTML = [["Date", fmtDisplayDate(data?.todayKey || activeKey())], ["Goals", Array.isArray(data?.goals) ? `${data.goals.length} loaded` : `${state.goals.length} local`], ["Tasks", Array.isArray(data?.syncedTasks) ? `${data.syncedTasks.length} synced` : "0"]].map(([k, v]) => `<div class="status-tile"><div style="font-size:0.76rem;color:var(--muted);">${k}</div><strong>${v}</strong></div>`).join("") + (data?.sheetUrl ? `<a class="sheet-link" href="${data.sheetUrl}" target="_blank" rel="noopener">Open Warehouse Sheet</a>` : "");
@@ -874,11 +899,20 @@
         if (data.calendarSlots) state.adhocByDay = Object.assign({}, state.adhocByDay, data.calendarSlots);
         if (data.holidays) state.holidays = Object.assign({}, HOLIDAY_FALLBACK, data.holidays);
         if (data.healthSources) state.healthSources = Object.assign({}, state.healthSources, data.healthSources);
+        if (data.sleepByDay) Object.assign(state.sleepByDay, data.sleepByDay);
+        if (data.sleepMetrics) Object.assign(state.sleepMetrics, data.sleepMetrics);
+        if (data.fitnessByDay) Object.assign(state.fitnessByDay, data.fitnessByDay);
+        if (data.activityLogsByDay) Object.assign(state.activityLogsByDay, data.activityLogsByDay);
+        if (Array.isArray(data.learningMemory)) state.learningMemory = data.learningMemory;
         if (Array.isArray(data.mealInventory) && data.mealInventory.length) state.mealInventory = data.mealInventory;
         if (Array.isArray(data.newsFeed)) state.newsFeed = data.newsFeed;
         if (Array.isArray(data.savedNews)) state.savedNews = data.savedNews;
         if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
-        if (data.habitDays) { Object.assign(state.habitDays, data.habitDays); Object.keys(draftDays).forEach((k) => delete draftDays[k]); }
+        if (data.habitDays) {
+          Object.keys(data.habitDays).forEach((dk) => {
+            if (!state.dirtyHabitDays[dk]) state.habitDays[dk] = data.habitDays[dk];
+          });
+        }
         if (data.stepsByDay) Object.assign(state.stepsByDay, data.stepsByDay);
         if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
         if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks.slice(0, TASK_LIMIT);
@@ -891,16 +925,21 @@
     }
 
     async function postAction(action, extra, msg) {
+      saveLocal();
       try {
         const res = await fetch(state.execUrl, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ key: state.syncKey, action }, extra || {})) });
         const out = JSON.parse(await res.text()); if (!out.ok) throw new Error(out.error || "save_failed");
-        renderSyncResult(Object.assign({ action }, out), action); if (msg) react(msg);
+        if (action === "saveHabits" && extra?.habitDays) Object.keys(extra.habitDays).forEach((dk) => { delete state.dirtyHabitDays[dk]; });
+        saveLocal(); renderSyncResult(Object.assign({ action }, out), action); if (msg) react(msg);
       } catch (e) { renderSyncResult({ ok: false, action, error: e.message }, action); react(`Saved locally (${e.message}).`); }
     }
 
     function render() {
       populateHourSelects();
       document.querySelectorAll('[role="tab"]').forEach((b) => { const a = b.dataset.tab === state.tab; b.setAttribute("aria-selected", a); document.getElementById("tab-" + b.dataset.tab).classList.toggle("hidden", !a); });
+      document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.toggle("active", b.dataset.nav === state.tab));
+      document.querySelectorAll("[data-csub]").forEach((b) => { const on = b.dataset.csub === state.csub; b.classList.toggle("active-tab", on); document.getElementById("csub-" + b.dataset.csub).classList.toggle("hidden", !on); });
+
       const dk = activeKey(), isToday = state.dayOffset === 0, stepGoal = Number(state.stepGoal || 11000), rollingStepGoal = stepGoal * 7;
       const sl = getSleepForDay(dk);
       const posLabel = isToday ? "TODAY" : (state.dayOffset < 0 ? `${Math.abs(state.dayOffset)}d AGO` : `+${state.dayOffset}d AHEAD`);
@@ -917,33 +956,42 @@
       document.getElementById("sleepStartHour").value = String(sl.startHour);
       document.getElementById("sleepEndHour").value = String(sl.endHour);
       document.getElementById("pickupMinSelect").value = String(state.pickupMin ?? 10);
+      document.getElementById("viewChronoBtn").className = `yn-btn ${state.calView === "chrono" ? "active-y" : ""}`;
       document.getElementById("viewVerticalBtn").className = `yn-btn ${state.calView === "vertical" ? "active-y" : ""}`;
-      document.getElementById("viewDialBtn").className = `yn-btn ${state.calView === "dial" ? "active-y" : ""}`;
-      document.getElementById("dialWrap").classList.toggle("hidden", state.calView !== "dial");
-      document.getElementById("timelineWrap").classList.toggle("hidden", state.calView === "dial");
+      document.getElementById("chronoBlocksWrap").classList.toggle("hidden", state.calView !== "chrono");
+      document.getElementById("timelineWrap").classList.toggle("hidden", state.calView === "chrono");
+
+      const fit = state.fitnessByDay[dk] || { readiness: 88, hrvMs: 68, recoveryPct: 92 };
+      const slm = state.sleepMetrics[dk] || { sleepHours: 8.0 };
+      document.getElementById("fitReadiness").textContent = fit.readiness;
+      document.getElementById("fitHrv").textContent = `${fit.hrvMs} ms`;
+      document.getElementById("fitRecovery").textContent = `${fit.recoveryPct}%`;
+      document.getElementById("fitSleep").textContent = `${slm.sleepHours}h`;
 
       const holidayName = state.holidays?.[dk] || HOLIDAY_FALLBACK[dk] || "";
       const hPill = document.getElementById("holidayPill"); hPill.textContent = holidayName; hPill.classList.toggle("hidden", !holidayName);
       document.getElementById("healthBridgeNote").textContent = `Health source (${dk}): ${state.healthSources?.[dk] || "pwa_manual"}.`;
 
-      const dr = ensureDraft(dk), wrap = document.getElementById("sectionsWrap"); wrap.innerHTML = "";
+      const dayH = ensureHabitDay(dk), wrap = document.getElementById("sectionsWrap"); wrap.innerHTML = "";
       let hitCount = 0; const missingLabels = [], hitLabels = [];
       const kbKg = Math.max(0.5, Number(state.kbWeightKg || 16)), mult = Number(state.kbStrokeMode || 2);
       const swings7d = rollingRepsTotal(dk, "s_swings"), volKg = swings7d * kbKg * mult, volLbs = Math.round(volKg * 2.20462262);
 
       ["morning", "strength", "night"].forEach((sec) => {
         const items = state.goals.filter((g) => g.section === sec), savedDone = items.filter((g) => isGoalSatisfiedForDay(dk, g)).length;
-        const draftDone = items.filter((g) => { const target = Number(g.target || 1); if (sec === "strength" && target > 1) return Number(dr.reps[g.id] || 0) >= target || rollingRepsTotal(dk, g.id) >= target * 7; return target > 1 ? Number(dr.reps[g.id] || 0) >= target : !!dr.checked[g.id]; }).length;
         items.forEach((g) => { if (isGoalSatisfiedForDay(dk, g)) { hitCount++; hitLabels.push(g.label); } else missingLabels.push(g.label); });
         if (state.hideDone && savedDone === items.length) return;
         const card = document.createElement("div"); card.className = "card";
-        card.innerHTML = `<div class="card-head"><strong>${SECTION_ICONS[sec] || ""} ${sec.toUpperCase()} (${draftDone}/${items.length})</strong><button class="btn primary sm" data-save-sec="${sec}">Save ${sec}</button></div>`;
-        card.querySelector(`[data-save-sec="${sec}"]`).addEventListener("click", () => { state.habitDays[dk] = { checked: Object.assign({}, dr.checked), reps: Object.assign({}, dr.reps), timers: Object.assign({}, dr.timers) }; saveLocal(); render(); postAction("saveHabits", { habitDays: state.habitDays }, `Saved ${sec}.`); });
+        card.innerHTML = `<div class="card-head"><strong>${SECTION_ICONS[sec] || ""} ${sec.toUpperCase()} (${savedDone}/${items.length})</strong><button class="btn primary sm" data-save-sec="${sec}">Save ${sec}</button></div>`;
+        card.querySelector(`[data-save-sec="${sec}"]`).addEventListener("click", () => {
+          state.dirtyHabitDays[dk] = true;
+          postAction("saveHabits", { habitDays: { [dk]: state.habitDays[dk] } }, `Saved ${sec} box.`);
+        });
 
         if (sec === "strength") {
           const stepsToday = Number(state.stepsByDay[dk] || 0), steps7d = rollingStepsTotal(dk);
           const stepBox = document.createElement("div"); stepBox.className = "row"; stepBox.style.flexDirection = "column"; stepBox.style.alignItems = "stretch";
-          stepBox.innerHTML = `<div class="card-head" style="margin:0;"><strong>Steps 7d Pool: ${steps7d.toLocaleString()} / ${rollingStepGoal.toLocaleString()}</strong><span class="pill ${steps7d >= rollingStepGoal ? "ok" : ""}">Today: ${stepsToday.toLocaleString()}</span></div><div class="meter"><span style="width:${Math.min(100, (steps7d / rollingStepGoal) * 100)}%"></span></div><div class="controls" style="margin-top:8px;"><input id="stepsInput" type="number" min="0" value="${state.stepsByDay[dk] ?? ""}" placeholder="Daily total steps" style="flex:1 1 150px;" /><button class="btn primary sm" id="saveStepsBtn" type="button">Save Steps</button></div>`;
+          stepBox.innerHTML = `<div class="card-head" style="margin:0;"><strong>Steps 7d Pool: ${steps7d.toLocaleString()} / ${rollingStepGoal.toLocaleString()}</strong><div class="controls"><span class="pill ${steps7d >= rollingStepGoal ? "ok" : ""}">Today: ${stepsToday.toLocaleString()}</span><button class="btn primary sm" id="saveStepsBtn" type="button">Save Steps</button></div></div><div class="meter"><span style="width:${Math.min(100, (steps7d / rollingStepGoal) * 100)}%"></span></div><input id="stepsInput" type="number" min="0" value="${state.stepsByDay[dk] ?? ""}" placeholder="Daily total steps" style="margin-top:8px;" />`;
           stepBox.querySelector("#saveStepsBtn").addEventListener("click", () => { const steps = Math.max(0, Number(stepBox.querySelector("#stepsInput").value || 0)); state.stepsByDay[dk] = steps; state.healthSources[dk] = "pwa_manual"; saveLocal(); render(); postAction("healthLog", { payload: { dateKey: dk, steps, goal: state.stepGoal, mode: "replace", source: "pwa_manual" } }, `Saved ${steps.toLocaleString()} steps.`); });
           card.appendChild(stepBox);
         }
@@ -951,11 +999,23 @@
         items.forEach((g) => {
           const target = Number(g.target || 1); if (state.hideDone && isGoalSatisfiedForDay(dk, g)) return;
           if (target > 1) {
-            const reps = Number(dr.reps[g.id] || 0), isStrength = sec === "strength", rollingGoal = target * 7, rollingTotal = isStrength ? rollingRepsTotal(dk, g.id) : reps, box = document.createElement("div");
-            box.className = `row ${(isStrength ? rollingTotal >= rollingGoal : reps >= target) ? "done" : ""}`; box.style.flexDirection = "column"; box.style.alignItems = "stretch";
+            const reps = Number(dayH.reps[g.id] || 0), rollingGoal = target * 7, rollingTotal = rollingRepsTotal(dk, g.id), satisfied = reps >= target || !!dayH.checked[g.id];
+            const box = document.createElement("div");
+            box.className = `row ${satisfied ? "done" : ""}`; box.style.flexDirection = "column"; box.style.alignItems = "stretch";
             const extraVol = g.id === "s_swings" ? ` • ${((reps * kbKg * mult) || 0).toLocaleString()} kg today` : "";
-            box.innerHTML = `<div class="card-head" style="margin:0;"><span class="title-text" style="font-weight:700;">${g.label} (+${g.points} pts)</span><div class="controls"><span class="pill">${isStrength ? `7d: ${rollingTotal}/${rollingGoal} (today ${reps}${extraVol})` : `${reps}/${target}`}</span>${(isStrength ? rollingTotal >= rollingGoal : reps > target) ? `<span class="pill ok">7d Target Met!</span>` : ""}</div></div><div class="meter"><span style="width:${Math.min(100, (rollingTotal / rollingGoal) * 100)}%"></span></div><div class="rep-btns"><button class="btn light" data-rep="10">+10</button><button class="btn light" data-rep="20">+20</button><button class="btn light" data-rep="-10">-10</button><button class="btn danger" data-rep="reset">Reset</button></div>`;
-            box.querySelectorAll("[data-rep]").forEach((b) => b.addEventListener("click", () => { const v = b.dataset.rep; dr.reps[g.id] = v === "reset" ? 0 : Math.max(0, reps + Number(v)); dr.checked[g.id] = dr.reps[g.id] >= target; render(); }));
+            box.innerHTML = `<div class="card-head" style="margin:0;"><span class="title-text" style="font-weight:700;">${g.label} (+${g.points} pts)</span><div class="controls"><span class="pill ${satisfied ? "ok" : ""}">Today: ${reps}/${target}${extraVol}</span><span class="pill">7d: ${rollingTotal}/${rollingGoal}</span><button class="btn primary sm" data-save-item="${g.id}">Save</button></div></div><div class="meter"><span style="width:${Math.min(100, (reps / target) * 100)}%"></span></div><div class="rep-btns"><button class="btn light" data-rep="-10">-10</button><button class="btn light" data-rep="10">+10</button><button class="btn light" data-rep="20">+20</button><button class="btn light" data-rep="50">+50</button><button class="btn danger" data-rep="reset">Reset</button></div>`;
+            box.querySelectorAll("[data-rep]").forEach((b) => b.addEventListener("click", () => {
+              const v = b.dataset.rep;
+              const next = v === "reset" ? 0 : Math.max(0, reps + Number(v));
+              dayH.reps[g.id] = next;
+              dayH.checked[g.id] = next >= target;
+              state.dirtyHabitDays[dk] = true;
+              saveLocal(); render();
+            }));
+            box.querySelector(`[data-save-item="${g.id}"]`).addEventListener("click", () => {
+              state.dirtyHabitDays[dk] = true;
+              postAction("saveHabits", { habitDays: { [dk]: state.habitDays[dk] } }, `Saved ${g.label} (${dayH.reps[g.id] || 0} today).`);
+            });
             card.appendChild(box);
             if (g.id === "s_swings") {
               const kbBox = document.createElement("div"); kbBox.className = "row"; kbBox.style.flexDirection = "column"; kbBox.style.alignItems = "stretch";
@@ -965,10 +1025,11 @@
               card.appendChild(kbBox);
             }
           } else {
-            const isChecked = !!dr.checked[g.id], row = document.createElement("div"); row.className = `row ${isChecked ? "done" : ""}`;
-            const tChip = g.timerSeconds ? `<span class="timer-chip" data-timer="${g.id}">${fmtSec(dr.timers[g.id] ?? g.timerSeconds)} ${activeTimers[`${dk}:${g.id}`] ? "Pause" : "Start"}</span>` : "";
-            row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;" data-toggle="${g.id}"><input class="check" type="checkbox" ${isChecked ? "checked" : ""} /><span class="title-text row-main">${g.label} <strong>(+${g.points} pts)</strong></span></div>${tChip}`;
-            row.querySelector(`[data-toggle="${g.id}"]`).addEventListener("click", () => { dr.checked[g.id] = !isChecked; render(); });
+            const isChecked = !!dayH.checked[g.id], row = document.createElement("div"); row.className = `row ${isChecked ? "done" : ""}`;
+            const tChip = g.timerSeconds ? `<span class="timer-chip" data-timer="${g.id}">${fmtSec(dayH.timers[g.id] ?? g.timerSeconds)} ${activeTimers[`${dk}:${g.id}`] ? "Pause" : "Start"}</span>` : "";
+            row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;" data-toggle="${g.id}"><input class="check" type="checkbox" ${isChecked ? "checked" : ""} /><span class="title-text row-main">${g.label} <strong>(+${g.points} pts)</strong></span></div><div class="row-actions">${tChip}<button class="btn light sm" data-save-item="${g.id}">Save</button></div>`;
+            row.querySelector(`[data-toggle="${g.id}"]`).addEventListener("click", () => { dayH.checked[g.id] = !isChecked; state.dirtyHabitDays[dk] = true; saveLocal(); render(); });
+            row.querySelector(`[data-save-item="${g.id}"]`).addEventListener("click", () => { state.dirtyHabitDays[dk] = true; postAction("saveHabits", { habitDays: { [dk]: state.habitDays[dk] } }, `Saved ${g.label}.`); });
             const chip = row.querySelector(`[data-timer="${g.id}"]`); if (chip) chip.addEventListener("click", () => toggleHabitTimer(g.id, g.timerSeconds));
             card.appendChild(row);
           }
@@ -978,7 +1039,6 @@
 
       const pct = state.goals.length ? Math.round((hitCount / state.goals.length) * 100) : 0;
       const rollingDays = countRollingFullDays(), targetDays = Number(state.targetDays7d || 5), splurgePts = rollingDays * Number(state.pointsPerFullDay || 25);
-      const mName = state.context.moonName || "Waxing";
       document.getElementById("dayCompletionPct").textContent = `${pct}% (${hitCount}/${state.goals.length})`; document.getElementById("dayDoneBadge").textContent = `${pct}%`; document.getElementById("dayDoneBadge").className = `pill ${pct === 100 ? "ok" : ""}`; document.getElementById("dayBreakdownText").textContent = `Hit: ${hitLabels.join(", ") || "None yet"} • Remaining: ${missingLabels.join(", ") || "None!"}`;
       document.getElementById("reportFullDays").textContent = `${rollingDays} / ${targetDays} rolling days`; document.getElementById("reportDaysBar").style.width = `${Math.min(100, (rollingDays / targetDays) * 100)}%`; document.getElementById("reportTakeaway").textContent = dailyLunarInsight(dk); document.getElementById("pointsSummary").textContent = `${rollingDays} of last 7 days complete (target: ${targetDays}/7)${state.allowanceEnabled ? ` • $${(splurgePts * state.pointValue).toFixed(2)}` : ""}`; document.getElementById("splurgePill").textContent = `${splurgePts} pts`;
 
@@ -987,6 +1047,7 @@
       document.getElementById("globalRolling7d").textContent = `7d Full: ${rollingDays}/${targetDays}`;
       document.getElementById("globalWeather").textContent = state.context.weather || "Forecast pending";
 
+      // TASKS
       const allTasks = [...state.selfTasks, ...SEED_CUES, ...state.syncedTasks];
       document.getElementById("kidsSummaryBody").innerHTML = ["<strong>Dec 21–Break:</strong> TMES Winter Reading Challenge", "<strong>Dec 28 (12–2pm):</strong> GK Mechanical arrival window", "<strong>Jan 3 (11:59pm):</strong> QOSA PVS Open Meet deadline", "<strong>Jan 9–10:</strong> Joffrey Workshop at Bella Ballet"].join(" • ");
       const q = String(state.taskQuery || "").trim().toLowerCase();
@@ -998,9 +1059,10 @@
         const pill = shipping ? `<span class="pill warn">Shipping</span>` : (blocked ? `<span class="pill danger">Blocked</span>` : `<span class="pill vip">${t.cue || (t.source === "self_note" ? "Self-Note" : "Cue")}</span>`);
         const detailHtml = expanded ? `<div class="row-detail"><div>${t.bodyPreview || t.snippet || "No body snippet cached; open in Gmail to review attachments."}</div><div class="row-meta" style="margin-top:6px;"><strong>Next step:</strong> ${t.nextDeadline || (t.dueDate ? `Due ${fmtDisplayDate(t.dueDate)}` : "Pick a target follow-up date")}</div></div>` : "";
         const ruleBtns = t.source !== "self_note" ? `<button class="btn light sm" onclick="event.stopPropagation();addDomainRule('prioritize','${pat.replace(/'/g, "")}')">Prioritize</button><button class="btn light sm" onclick="event.stopPropagation();addDomainRule('block','${pat.replace(/'/g, "")}')">Block</button>` : "";
-        return `<div class="row ${done ? "done" : ""} priority-high" onclick="toggleTaskExpand('${t.id}')"><div class="row-main"><strong class="title-text">${t.title}</strong><div class="row-meta">${senderLine}${calSignal} · ${expanded ? "Hide details" : "Expand"}</div>${detailHtml}</div><div class="row-actions">${pill}<button class="btn primary sm" onclick="event.stopPropagation();openDeadlineModal('${t.id}','${t.title.replace(/'/g, "")}','${t.dueDate || ""}')">Add Deadline</button><button class="btn light sm" onclick="event.stopPropagation();toggleTaskDone('${t.id}')">${done ? "Undo" : "Done"}</button>${ruleBtns}<button class="btn danger" onclick="event.stopPropagation();clearTask('${t.id}')">Clear</button></div></div>`;
+        return `<div class="row ${done ? "done" : ""}" onclick="toggleTaskExpand('${t.id}')"><div class="row-main"><strong class="title-text">${t.title}</strong><div class="row-meta">${senderLine}${calSignal} · ${expanded ? "Hide details" : "Expand"}</div>${detailHtml}</div><div class="row-actions">${pill}<button class="btn primary sm" onclick="event.stopPropagation();openDeadlineModal('${t.id}','${t.title.replace(/'/g, "")}','${t.dueDate || ""}')">Add Deadline</button><button class="btn light sm" onclick="event.stopPropagation();toggleTaskDone('${t.id}')">${done ? "Undo" : "Done"}</button>${ruleBtns}<button class="btn danger" onclick="event.stopPropagation();clearTask('${t.id}')">Clear</button></div></div>`;
       }).join("") : `<div class="row-meta">No matching action cues.</div>`;
 
+      // SCHEDULE & DIAL
       const cfg = state.dayCommute[dk] || { office: "N", prepMin: 30, driveMin: 15, prepHour: 8, driveHour: 9, returnHour: 17 }, isOffice = cfg.office === "Y";
       const dayDeadlines = (state.allDayDeadlines || []).filter((d) => d.dateKey === dk && !state.clearedTaskIds.includes(d.id));
       const dayAllDayCal = state.calendarEvents.filter((e) => e.dueDate === dk && e.allDay && !state.clearedTaskIds.includes(e.id));
@@ -1025,7 +1087,27 @@
       const cPill = document.getElementById("conflictSummaryPill"); cPill.textContent = conflictCount ? `${conflictCount} conflict(s)` : (bufferCount ? `${bufferCount} pickup/buffer` : "No conflicts"); cPill.className = `pill ${conflictCount ? "danger" : (bufferCount ? "warn" : "ok")}`;
 
       renderDayDial(dk, dayEvs, cfg, slots, logs, sl);
+      renderEnergyCurve();
 
+      // Chrono Blocks view
+      const chronoWrap = document.getElementById("chronoBlocksWrap");
+      const blockRows = [
+        `<div class="chrono-block"><div class="card-head"><strong>🌙 Deep Restorative Sleep</strong><span class="pill">FIXED</span></div><div class="row-meta">${fmtMinsLabel(sl.startHour * 60)} – ${fmtMinsLabel(sl.endHour * 60)}</div></div>`,
+        `<div class="buffer-strip">15m Wake / Sunlight Transition Buffer</div>`,
+        ...dayEvs.map((ev) => `<div class="chrono-block current"><div class="card-head"><strong>${ev.title}</strong><span class="pill ok">${formatTaskTime(ev)}</span></div><div class="row-actions"><button class="btn danger sm" onclick="clearTask('${ev.id}')">Clear</button></div></div>`),
+        ...slots.map((s) => { const eh = Math.max(Number(s.hour) + 1, Number(s.endHour || (Number(s.hour) + 1))); return `<div class="chrono-block"><div class="card-head"><strong>${s.title}</strong><span class="pill ${s.accepted ? "ok" : "warn"}">${s.accepted ? "ACCEPTED" : "PROPOSED"}</span></div><div class="row-meta">${fmtHour(Number(s.hour))} – ${fmtHour(eh)}</div><div class="row-actions" style="margin-top:6px;"><button class="btn light sm" onclick="acceptSlot('${dk}','${s.id}')">${s.accepted ? "Accepted ✓" : "Accept"}</button><button class="btn light sm" onclick="openEditSlot('${dk}','${s.id}')">Edit</button><button class="btn danger sm" onclick="removeSlot('${dk}','${s.id}')">Remove</button><button class="btn primary sm" onclick="openGcalPicker('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh},'','${s.id}')">${s.gcalAdded ? "Added ✓" : "Add to Calendar"}</button></div></div>`; })
+      ];
+      chronoWrap.innerHTML = blockRows.join("");
+
+      // Analytics & Learning Memory
+      document.getElementById("analyticsTiles").innerHTML = [
+        ["7d Step Pool", `${rollingStepsTotal(dk).toLocaleString()} / ${rollingStepGoal.toLocaleString()}`],
+        ["7d Swing Volume", `${volKg.toLocaleString()} kg`],
+        ["Memory Notes", `${(state.learningMemory || []).length} logged`]
+      ].map(([k, v]) => `<div class="status-tile"><div class="row-meta">${k}</div><strong>${v}</strong></div>`).join("");
+      document.getElementById("learningMemoryWrap").innerHTML = (state.learningMemory || []).slice(-6).reverse().map((m) => `<div class="row"><div class="row-main"><strong>${m.sourceAgent} · ${m.domain}</strong><div class="row-meta">${m.summary}</div></div><span class="pill">${m.dateKey}</span></div>`).join("") || `<div class="row-meta">No learning notes recorded yet.</div>`;
+
+      // Vertical :30 fallback
       const tl = document.getElementById("timelineWrap"); tl.innerHTML = "";
       for (let slot = 10; slot <= 45; slot++) {
         const ss = slot * 30, se = ss + 30, isHalf = slot % 2 === 1, h = Math.floor(slot / 2);
@@ -1037,26 +1119,15 @@
         const slotAtS = slots.filter((s) => { const sh = Number(s.hour || 12) * 60, eh = Math.max(sh + 60, Number(s.endHour || (Number(s.hour || 12) + 1)) * 60); return sh < se && ss < eh; });
         const sFlag = halfStatus[slot];
         let title = sleepRow ? "Sleep window" : (halfNotes[slot] || (isHalf ? "" : "Downtime / Open")), cls = sleepRow ? "row sleep-band" : (isHalf ? "row half-hr slot-open" : "row slot-open"), badge = sleepRow ? "🌙 Sleep" : (halfNotes[slot] ? "Pickup" : (isHalf ? ":30" : "🛋️ Downtime")), actions = "";
-        if (evAtS.length) {
-          const ev = evAtS[0], cat = DIAL_CATS[classifyDialCategory(ev.title)] || DIAL_CATS.family;
-          title = evAtS.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = "row slot-booked"; badge = `${cat.icon} ${cat.label}`;
-          actions = `<button class="btn danger sm" onclick="clearTask('${ev.id}')">Clear</button>`;
-        } else if (logAtS.length) {
-          const cat = DIAL_CATS[classifyDialCategory(logAtS[0].title, logAtS[0].category)] || DIAL_CATS.exercise;
-          title = logAtS.map((l) => `${l.title} (${fmtMinsLabel(l.startMin)}–${fmtMinsLabel(l.endMin)})`).join(", "); cls = "row slot-logged"; badge = `${cat.icon} Logged`;
-        } else if (slotAtS.length) {
-          const s = slotAtS[0], eh = Math.max(Number(s.hour) + 1, Number(s.endHour || (Number(s.hour) + 1))), cat = DIAL_CATS[classifyDialCategory(s.title)] || DIAL_CATS.cooking;
-          title = `${s.title} (${fmtHour(Number(s.hour))}–${fmtHour(eh)})`; cls = s.accepted ? "row slot-booked" : "row slot-proposed"; badge = s.gcalAdded ? "On GCal ✓" : `${cat.icon} Proposed`;
-          if (!isHalf) actions = `<button class="btn light sm" onclick="acceptSlot('${dk}','${s.id}')">${s.accepted ? "Accepted ✓" : "Accept"}</button><button class="btn light sm" onclick="openEditSlot('${dk}','${s.id}')">Edit</button><button class="btn danger sm" onclick="removeSlot('${dk}','${s.id}')">Remove</button><button class="btn primary sm" onclick="openGcalPicker('${s.title.replace(/'/g, "")}','${dk}',${Number(s.hour)},${eh},'','${s.id}')">${s.gcalAdded ? "Added ✓" : "Add to Calendar"}</button>`;
-        } else if (busHour === h && !isHalf) { title = busInfo.label; cls = "row slot-booked"; badge = "🚌 Bus"; }
-        if (sFlag === "conflict") {
-          cls = "row slot-conflict"; badge = `Conflict • ${badge}`;
-          const cutoff = halfConflictCutoff[slot] ?? ss;
-          actions += `<button class="btn danger sm" onclick="clearFromCutoff('${dk}',${cutoff})">Clear from ${fmtMinsLabel(cutoff)}</button>`;
-        } else if (sFlag === "buffer") { cls = `${isHalf ? "row half-hr " : "row "}slot-buffer`; badge = `${halfNotes[slot] || "Buffer"} • ${badge}`; }
+        if (evAtS.length) { const ev = evAtS[0], cat = DIAL_CATS[classifyDialCategory(ev.title)] || DIAL_CATS.family; title = evAtS.map((e) => `${e.title} (${formatTaskTime(e)})`).join(", "); cls = "row slot-booked"; badge = `${cat.icon} ${cat.label}`; actions = `<button class="btn danger sm" onclick="clearTask('${ev.id}')">Clear</button>`; }
+        else if (logAtS.length) { const cat = DIAL_CATS[classifyDialCategory(logAtS[0].title, logAtS[0].category)] || DIAL_CATS.exercise; title = logAtS.map((l) => `${l.title} (${fmtMinsLabel(l.startMin)}–${fmtMinsLabel(l.endMin)})`).join(", "); cls = "row slot-logged"; badge = `${cat.icon} Logged`; }
+        else if (slotAtS.length) { const s = slotAtS[0], eh = Math.max(Number(s.hour) + 1, Number(s.endHour || (Number(s.hour) + 1))), cat = DIAL_CATS[classifyDialCategory(s.title)] || DIAL_CATS.cooking; title = `${s.title} (${fmtHour(Number(s.hour))}–${fmtHour(eh)})`; cls = s.accepted ? "row slot-booked" : "row slot-proposed"; badge = s.gcalAdded ? "On GCal ✓" : `${cat.icon} Proposed`; }
+        else if (busHour === h && !isHalf) { title = busInfo.label; cls = "row slot-booked"; badge = "🚌 Bus"; }
+        if (sFlag === "conflict") { cls = "row slot-conflict"; badge = `Conflict • ${badge}`; const cutoff = halfConflictCutoff[slot] ?? ss; actions += `<button class="btn danger sm" onclick="clearFromCutoff('${dk}',${cutoff})">Clear from ${fmtMinsLabel(cutoff)}</button>`; }
+        else if (sFlag === "buffer") { cls = `${isHalf ? "row half-hr " : "row "}slot-buffer`; badge = `${halfNotes[slot] || "Buffer"} • ${badge}`; }
         if (isHalf && !evAtS.length && !logAtS.length && !slotAtS.length && !sFlag) continue;
         const row = document.createElement("div"); row.className = cls;
-        row.innerHTML = `<strong class="hour-label">${fmtMinsLabel(ss)} ${wxChip ? `<span class="pill">${wxChip}</span>` : ""}</strong><span class="title-text row-main">${title}</span><div class="row-actions"><span class="pill ${sFlag === "conflict" ? "danger" : (sFlag === "buffer" ? "warn" : "")}">${badge}</span>${actions}</div>`;
+        row.innerHTML = `<strong class="hour-label">${fmtMinsLabel(ss)} ${wxChip ? `<span class="pill">${wxChip}</span>` : ""}</strong><span class="title-text row-main">${title}</span><div class="row-actions"><span class="pill">${badge}</span>${actions}</div>`;
         tl.appendChild(row);
       }
 
@@ -1065,13 +1136,15 @@
         return `<tr><td><strong>${l.title}</strong></td><td>${cat.icon} ${cat.label}</td><td>${fmtMinsLabel(l.startMin)}</td><td>${fmtMinsLabel(l.endMin)}</td><td><button class="btn light sm" onclick="openEditLog('${dk}','${l.id}')">Edit</button> <button class="btn danger sm" onclick="deleteLog('${dk}','${l.id}')">Delete</button></td></tr>`;
       }).join("") : `<tr><td colspan="5" class="row-meta">No activity logs entered for ${fmtDisplayDate(dk)} yet.</td></tr>`;
 
+      // MEALS
       const meals = state.mealsLibrary || DEFAULT_MEALS;
       document.getElementById("mealsLibraryWrap").innerHTML = meals.map((m) => `<div class="row"><div class="row-main"><strong>${m.title}</strong><div class="row-meta">${m.prepMin || 30}m prep • ${m.notes || m.items.map((x) => x.name).join(", ")}</div></div><div class="row-actions"><button class="btn primary sm" onclick="openMealSlotModal('${m.id}')">Propose on Day</button><button class="btn light sm" onclick="openRecipeModal('${m.id}')">Timing/Notes</button><button class="btn light sm" onclick="cookStapleMeal('${m.id}','plan')">Cooked</button></div></div>`).join("");
       const cartItems = [...STAPLES_CART.map((name) => ({ name, aisle: "Staples" })), ...meals.flatMap((m) => m.items.filter((i) => i.alloc === "planned"))];
       document.getElementById("shoppingListWrap").innerHTML = cartItems.map((c) => { const checked = state.cartChecked?.[c.name] ?? STAPLES_CART.includes(c.name); return `<div class="row ${checked ? "done" : ""}"><div style="display:flex;align-items:center;gap:10px;" onclick="toggleCartItem('${c.name.replace(/'/g, "")}')"><input class="check" type="checkbox" ${checked ? "checked" : ""} /><span class="title-text">${c.name}</span></div><span class="pill">${c.aisle || "Meal"}</span></div>`; }).join("");
       document.getElementById("inventoryWrap").innerHTML = (state.mealInventory || []).map((inv) => `<div class="row"><div class="row-main"><strong>${inv.name}</strong><div class="row-meta">${inv.qty} ${inv.unit} • ${inv.allocation.toUpperCase()} • ${inv.status}</div></div><div class="row-actions"><button class="btn light sm" onclick="toggleInvAlloc('${inv.id}')">Toggle Plan/Free</button><button class="btn danger sm" onclick="markInvSpoiled('${inv.id}')">Spoiled</button></div></div>`).join("");
 
-      const cDay = computeCycleDay(dk), moonPct = computeMoonIllumForDate(dk).illum;
+      // CYCLE
+      const mName = state.context.moonName || "Waxing", cDay = computeCycleDay(dk), moonPct = computeMoonIllumForDate(dk).illum;
       document.getElementById("cycleRingHeadline").textContent = `${moonIcon(mName)} Cycle Day ${cDay} · ${mName}`;
       document.getElementById("cycleStartDate").value = state.cycleStartDate || "2026-12-14"; document.getElementById("cycleLength").value = String(state.cycleLength || 28);
       document.getElementById("cycleEnergy").value = state.cycle?.[dk]?.energy || ""; document.getElementById("cycleMood").value = state.cycle?.[dk]?.mood || "";
@@ -1081,6 +1154,7 @@
       renderLunarSvg(dk);
       document.getElementById("cycleLogList").innerHTML = Object.keys(state.cycle || {}).sort().reverse().slice(0, 6).map((k) => `<div class="row"><div class="row-main"><strong>${fmtDisplayDate(k)}</strong><div class="row-meta">Stress: ${state.cycle[k].energy || "--"} • ${state.cycle[k].mood || "--"}</div></div><span class="pill">Day ${computeCycleDay(k)}</span></div>`).join("");
 
+      // JOURNAL
       const promptIdx = Math.abs(dk.split("-").reduce((a, b) => a + Number(b), 0)) % GRATITUDE_PROMPTS.length;
       document.getElementById("gratitudePromptLabel").textContent = `Daily Gratitude Prompt: ${GRATITUDE_PROMPTS[promptIdx]}`;
       document.getElementById("gratitudeInput").value = state.gratitudeByDay?.[dk] || "";
@@ -1090,29 +1164,39 @@
       document.getElementById("journalTrends").innerHTML = state.journalCategories.map((c) => `<div class="status-tile"><div style="font-size:0.76rem;color:var(--muted);">${c}</div><strong>${byCat[c] || 0} entries • Score ${catSum[c] || 0}</strong></div>`).join("");
       document.getElementById("journalHistory").innerHTML = entries.slice(-8).reverse().map((e) => `<div class="row"><div class="row-main"><strong>${fmtDisplayDate(e.dateKey)} • ${e.theme} (Score ${e.score || 3}/5)</strong><div class="row-meta">${e.text}</div></div><div class="row-actions"><span class="pill">${e.feeling}</span></div></div>`).join("");
 
+      // NEWS
       document.getElementById("newsFeedWrap").innerHTML = (state.newsFeed || []).length ? state.newsFeed.map((n) => `<div class="row"><div class="row-main"><strong>${n.title}</strong><div class="row-meta">${n.source}</div></div><div class="row-actions"><button class="btn light sm" onclick="saveFeedClip('${n.source}','${n.title.replace(/'/g, "")}','${n.url}')">Save</button></div></div>`).join("") : `<div class="row-meta">Tap Sync to pull The Atlantic RSS feed, or save NYT / New Yorker clips below.</div>`;
       document.getElementById("savedNewsWrap").innerHTML = (state.savedNews || []).map((n) => `<div class="row"><div class="row-main"><strong>${n.title}</strong><div class="row-meta">${n.source}${n.url ? ` · ${n.url}` : ""}</div></div></div>`).join("");
 
       document.getElementById("execUrl").value = state.execUrl; document.getElementById("syncKey").value = state.syncKey; document.getElementById("allowanceEnabled").checked = !!state.allowanceEnabled;
     }
 
-    function toggleCartItem(name) { state.cartChecked[name] = !(state.cartChecked[name] ?? STAPLES_CART.includes(name)); saveLocal(); render(); }
-    function saveFeedClip(source, title, url) { state.savedNews.unshift({ id: "news_" + Date.now(), source, title, url }); saveLocal(); render(); postAction("saveNews", { savedNews: state.savedNews }, "Saved article to queue."); }
-    function toggleTaskDone(id) { const i = state.completedTaskIds.indexOf(id); if (i >= 0) state.completedTaskIds.splice(i, 1); else state.completedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Updated task completion."); }
-    function clearTask(id) { if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Cleared item."); }
-    function acceptSlot(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (s) { s.accepted = !s.accepted; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, s.accepted ? "Accepted & synced slot." : "Moved back to Proposed."); } }
+    window.toggleCartItem = function(name) { state.cartChecked[name] = !(state.cartChecked[name] ?? STAPLES_CART.includes(name)); saveLocal(); render(); };
+    window.saveFeedClip = function(source, title, url) { state.savedNews.unshift({ id: "news_" + Date.now(), source, title, url }); saveLocal(); render(); postAction("saveNews", { savedNews: state.savedNews }, "Saved article to queue."); };
+    window.toggleTaskDone = function(id) { const i = state.completedTaskIds.indexOf(id); if (i >= 0) state.completedTaskIds.splice(i, 1); else state.completedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Updated task completion."); };
+    window.clearTask = function(id) { if (!state.clearedTaskIds.includes(id)) state.clearedTaskIds.push(id); saveLocal(); render(); postAction("saveTasks", { userState: { manualTasks: state.selfTasks, completedIds: state.completedTaskIds, dismissedIds: state.clearedTaskIds } }, "Cleared item."); };
+    window.acceptSlot = function(dk, id) { const s = (state.adhocByDay[dk] || []).find((x) => x.id === id); if (s) { s.accepted = !s.accepted; saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, s.accepted ? "Accepted & synced slot." : "Moved back to Proposed."); } };
 
-    document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
+    document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; saveLocal(); render(); }));
+    document.querySelectorAll(".bottom-nav button").forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.nav; saveLocal(); render(); }));
+    document.querySelectorAll("[data-csub]").forEach((b) => b.addEventListener("click", () => { state.csub = b.dataset.csub; saveLocal(); render(); }));
+    document.getElementById("viewChronoBtn").addEventListener("click", () => { state.calView = "chrono"; saveLocal(); render(); });
     document.getElementById("viewVerticalBtn").addEventListener("click", () => { state.calView = "vertical"; saveLocal(); render(); });
-    document.getElementById("viewDialBtn").addEventListener("click", () => { state.calView = "dial"; saveLocal(); render(); });
     document.getElementById("wallBtn").addEventListener("click", () => document.documentElement.requestFullscreen?.().catch(() => {}));
-    document.getElementById("settingsBtn").addEventListener("click", () => { document.getElementById("settingsDrawer").classList.remove("hidden"); });
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => { document.getElementById("settingsDrawer").classList.add("hidden"); });
+    document.getElementById("settingsBtn").addEventListener("click", () => document.getElementById("settingsDrawer").classList.remove("hidden"));
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => document.getElementById("settingsDrawer").classList.add("hidden"));
     document.getElementById("settingsDrawer").addEventListener("click", (e) => { if (e.target.id === "settingsDrawer") document.getElementById("settingsDrawer").classList.add("hidden"); });
 
     document.getElementById("sleepStartHour").addEventListener("change", (e) => { const dk = activeKey(), cur = getSleepForDay(dk); state.sleepByDay[dk] = { startHour: Number(e.target.value), endHour: cur.endHour }; saveLocal(); render(); });
     document.getElementById("sleepEndHour").addEventListener("change", (e) => { const dk = activeKey(), cur = getSleepForDay(dk); state.sleepByDay[dk] = { startHour: cur.startHour, endHour: Number(e.target.value) }; saveLocal(); render(); });
     document.getElementById("resetSleepBtn").addEventListener("click", () => { delete state.sleepByDay[activeKey()]; saveLocal(); render(); react("Reset sleep window to 10:00 PM–5:00 AM."); });
+    document.getElementById("saveSleepBoxBtn").addEventListener("click", () => { const dk = activeKey(), sl = getSleepForDay(dk); postAction("saveSleepWindow", { payload: { dateKey: dk, startHour: sl.startHour, endHour: sl.endHour } }, "Saved sleep window to warehouse."); });
+    document.getElementById("saveLogsBoxBtn").addEventListener("click", () => { const dk = activeKey(); postAction("saveActivityLogs", { dateKey: dk, logs: state.activityLogsByDay[dk] || [] }, "Saved activity log to warehouse."); });
+    document.getElementById("saveSlotsBoxBtn").addEventListener("click", () => postAction("saveSlots", { calendarSlots: state.adhocByDay }, "Saved proposed slots to warehouse."));
+    document.getElementById("saveDeadlinesBoxBtn").addEventListener("click", () => postAction("saveDeadlines", { allDayDeadlines: state.allDayDeadlines }, "Saved deadlines to warehouse."));
+    document.getElementById("saveRulesBoxBtn").addEventListener("click", () => postAction("saveDomainRules", { domainRules: state.domainRules }, "Saved domain rules to warehouse."));
+    document.getElementById("saveLearningBtn").addEventListener("click", () => { const dk = activeKey(), summary = prompt("What pattern did you notice today (sleep, swings, energy, cycle)?"); if (!summary) return; state.learningMemory.push({ id: "mem_" + Date.now(), dateKey: dk, sourceAgent: "app", domain: "circadian", summary }); postAction("recordLearning", { payload: { dateKey: dk, sourceAgent: "app", domain: "circadian", summary, confidence: 0.8 } }, "Recorded learning note."); });
+    document.getElementById("pushHealthSnapshotBtn").addEventListener("click", () => { const dk = activeKey(); postAction("healthSnapshot", { payload: { dateKey: dk, source: "google_health_reconciled", steps: Number(state.stepsByDay[dk] || 8600), sleep: { sleepHours: 8.0, remMin: 105, deepMin: 92, efficiencyPct: 92 }, fitness: { readiness: 88, hrvMs: 68, restingHr: 56, recoveryPct: 92 } } }, "Posted health snapshot."); });
 
     document.getElementById("addActivityLogBtn").addEventListener("click", () => {
       const dk = activeKey(), title = document.getElementById("activityPreset").value, startMin = Number(document.getElementById("activityStartMin").value || 1080), dur = Number(document.getElementById("activityDurMin").value || 30);
@@ -1125,42 +1209,18 @@
     document.getElementById("saveEditLogBtn").addEventListener("click", () => {
       if (!editingLog) return;
       const l = (state.activityLogsByDay[editingLog.dk] || []).find((x) => x.id === editingLog.id);
-      if (l) {
-        l.title = document.getElementById("editLogTitle").value.trim() || l.title;
-        l.category = document.getElementById("editLogCat").value;
-        l.startMin = Number(document.getElementById("editLogStart").value);
-        l.endMin = l.startMin + Math.max(15, Number(document.getElementById("editLogDur").value || 30));
-        saveLocal(); render(); react("Updated activity log entry.");
-      }
+      if (l) { l.title = document.getElementById("editLogTitle").value.trim() || l.title; l.category = document.getElementById("editLogCat").value; l.startMin = Number(document.getElementById("editLogStart").value); l.endMin = l.startMin + Math.max(15, Number(document.getElementById("editLogDur").value || 30)); saveLocal(); render(); postAction("saveActivityLogs", { dateKey: editingLog.dk, logs: state.activityLogsByDay[editingLog.dk] }, "Updated activity log entry."); }
       editingLog = null; document.getElementById("editLogModal").classList.add("hidden");
     });
 
     document.getElementById("closeRecipeBtn").addEventListener("click", () => { editingRecipeId = null; document.getElementById("recipeModal").classList.add("hidden"); });
-    document.getElementById("saveRecipeBtn").addEventListener("click", () => {
-      const meal = (state.mealsLibrary || DEFAULT_MEALS).find((m) => m.id === editingRecipeId);
-      if (meal) { meal.prepMin = Math.max(5, Number(document.getElementById("recipePrepMin").value || 30)); meal.notes = document.getElementById("recipeNotes").value.trim(); saveLocal(); render(); react("Updated recipe timing & notes."); }
-      editingRecipeId = null; document.getElementById("recipeModal").classList.add("hidden");
-    });
+    document.getElementById("saveRecipeBtn").addEventListener("click", () => { const meal = (state.mealsLibrary || DEFAULT_MEALS).find((m) => m.id === editingRecipeId); if (meal) { meal.prepMin = Math.max(5, Number(document.getElementById("recipePrepMin").value || 30)); meal.notes = document.getElementById("recipeNotes").value.trim(); saveLocal(); render(); react("Updated recipe timing & notes."); } editingRecipeId = null; document.getElementById("recipeModal").classList.add("hidden"); });
 
     document.getElementById("closeDeadlineBtn").addEventListener("click", () => { pendingDeadlineTask = null; document.getElementById("deadlineModal").classList.add("hidden"); });
-    document.getElementById("confirmDeadlineBtn").addEventListener("click", () => {
-      if (!pendingDeadlineTask) return;
-      const dateKey = document.getElementById("deadlineDateInput").value || activeKey();
-      state.allDayDeadlines.push({ id: "dl_" + Date.now(), taskId: pendingDeadlineTask.id, title: pendingDeadlineTask.title, dateKey });
-      saveLocal(); render(); postAction("saveDeadlines", { allDayDeadlines: state.allDayDeadlines }, `Added all-day deadline for ${fmtDisplayDate(dateKey)}.`);
-      pendingDeadlineTask = null; document.getElementById("deadlineModal").classList.add("hidden");
-    });
+    document.getElementById("confirmDeadlineBtn").addEventListener("click", () => { if (!pendingDeadlineTask) return; const dateKey = document.getElementById("deadlineDateInput").value || activeKey(); state.allDayDeadlines.push({ id: "dl_" + Date.now(), taskId: pendingDeadlineTask.id, title: pendingDeadlineTask.title, dateKey }); saveLocal(); render(); postAction("saveDeadlines", { allDayDeadlines: state.allDayDeadlines }, `Added all-day deadline for ${fmtDisplayDate(dateKey)}.`); pendingDeadlineTask = null; document.getElementById("deadlineModal").classList.add("hidden"); });
 
     document.getElementById("closeMealSlotBtn").addEventListener("click", () => { pendingMeal = null; document.getElementById("mealSlotModal").classList.add("hidden"); });
-    document.getElementById("confirmMealSlotBtn").addEventListener("click", () => {
-      if (!pendingMeal) return;
-      const dk = document.getElementById("mealSlotDate").value || activeKey(), startMin = Number(document.getElementById("mealSlotStartMin").value || 1020), dur = Math.max(10, Number(document.getElementById("mealSlotDur").value || pendingMeal.prepMin || 30));
-      const hour = Math.floor(startMin / 60), endHour = Math.max(hour + 1, Math.ceil((startMin + dur) / 60));
-      state.adhocByDay[dk] = state.adhocByDay[dk] || [];
-      state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title: `Meal: ${pendingMeal.title} (${dur}m)`, hour, endHour, accepted: false, gcalAdded: false });
-      saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, `Proposed "${pendingMeal.title}" on ${fmtDisplayDate(dk)}.`);
-      pendingMeal = null; document.getElementById("mealSlotModal").classList.add("hidden");
-    });
+    document.getElementById("confirmMealSlotBtn").addEventListener("click", () => { if (!pendingMeal) return; const dk = document.getElementById("mealSlotDate").value || activeKey(), startMin = Number(document.getElementById("mealSlotStartMin").value || 1020), dur = Math.max(10, Number(document.getElementById("mealSlotDur").value || pendingMeal.prepMin || 30)); const hour = Math.floor(startMin / 60), endHour = Math.max(hour + 1, Math.ceil((startMin + dur) / 60)); state.adhocByDay[dk] = state.adhocByDay[dk] || []; state.adhocByDay[dk].push({ id: "slot_" + Date.now(), title: `Meal: ${pendingMeal.title} (${dur}m)`, hour, endHour, accepted: false, gcalAdded: false }); saveLocal(); render(); postAction("saveSlots", { calendarSlots: state.adhocByDay }, `Proposed "${pendingMeal.title}" on ${fmtDisplayDate(dk)}.`); pendingMeal = null; document.getElementById("mealSlotModal").classList.add("hidden"); });
 
     document.getElementById("closeGcalBtn").addEventListener("click", () => { pendingGcal = null; document.getElementById("gcalModal").classList.add("hidden"); });
     document.getElementById("confirmGcalBtn").addEventListener("click", confirmDirectCalendarAdd);
@@ -1201,8 +1261,8 @@
 
     document.getElementById("saveCycleBtn").addEventListener("click", () => { const dk = activeKey(); state.cycleStartDate = document.getElementById("cycleStartDate").value || state.cycleStartDate; state.cycleLength = Math.max(21, Math.min(40, Number(document.getElementById("cycleLength").value || 28))); state.cycle[dk] = { day: String(computeCycleDay(dk)), energy: document.getElementById("cycleEnergy").value, mood: document.getElementById("cycleMood").value }; saveLocal(); render(); postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: state.cycle[dk].day, energy: state.cycle[dk].energy, mood: state.cycle[dk].mood, entry: { text: state.journal[dk] || "", cycle: state.cycle[dk] } } }, "Saved cycle anchor & check-in."); });
     document.getElementById("addCategoryBtn").addEventListener("click", () => { const inp = document.getElementById("newCategoryInput"), val = inp.value.trim(); if (!val) return; if (!state.journalCategories.includes(val)) state.journalCategories.push(val); inp.value = ""; saveLocal(); render(); react(`Added category "${val}".`); });
-    document.getElementById("saveJournalBtn").addEventListener("click", () => { const dk = activeKey(), grat = document.getElementById("gratitudeInput").value.trim(), text = document.getElementById("journalBody").value.trim(), theme = document.getElementById("journalTheme").value, feeling = document.getElementById("journalFeeling").value, score = Math.max(1, Math.min(5, Number(document.getElementById("journalScore").value || 3))); if (grat) { state.gratitudeByDay[dk] = grat; const dr = ensureDraft(dk); dr.checked.n_gratitude = true; state.habitDays[dk] = { checked: Object.assign({}, dr.checked), reps: Object.assign({}, dr.reps), timers: Object.assign({}, dr.timers) }; } if (!text && !grat) return; const combined = [grat ? `Gratitude: ${grat}` : "", text].filter(Boolean).join(" — "); const entry = { id: "je_" + Date.now(), dateKey: dk, theme: grat && !text ? "Gratitude" : theme, feeling, score, text: combined }; state.journalEntries.push(entry); state.journal[dk] = combined; saveLocal(); document.getElementById("journalBody").value = ""; document.getElementById("journalScore").value = "3"; render(); const cyc = state.cycle[dk] || {}; postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: cyc.day || "", energy: cyc.energy || "", mood: feeling, entry } }, grat ? "Saved gratitude & checked off Nighttime habit." : "Saved entry."); });
-    document.getElementById("addClipBtn").addEventListener("click", () => { const t = document.getElementById("clipTitle").value.trim(), u = document.getElementById("clipUrl").value.trim(); if (!t) return; state.savedNews.unshift({ id: "news_" + Date.now(), source: "Saved Clip", title: t, url: u }); document.getElementById("clipTitle").value = ""; document.getElementById("clipUrl").value = ""; saveLocal(); render(); postAction("saveNews", { savedNews: state.savedNews }, "Saved clip."); });
+    document.getElementById("saveJournalBtn").addEventListener("click", () => { const dk = activeKey(), grat = document.getElementById("gratitudeInput").value.trim(), text = document.getElementById("journalBody").value.trim(), theme = document.getElementById("journalTheme").value, feeling = document.getElementById("journalFeeling").value, score = Math.max(1, Math.min(5, Number(document.getElementById("journalScore").value || 3))); if (grat) { state.gratitudeByDay[dk] = grat; const dayH = ensureHabitDay(dk); dayH.checked.n_gratitude = true; state.dirtyHabitDays[dk] = true; } if (!text && !grat) return; const combined = [grat ? `Gratitude: ${grat}` : "", text].filter(Boolean).join(" — "); const entry = { id: "je_" + Date.now(), dateKey: dk, theme: grat && !text ? "Gratitude" : theme, feeling, score, text: combined }; state.journalEntries.push(entry); state.journal[dk] = combined; saveLocal(); document.getElementById("journalBody").value = ""; document.getElementById("journalScore").value = "3"; render(); const cyc = state.cycle[dk] || {}; postAction("saveJournal", { payload: { dateKey: dk, moonName: state.context.moonName || "", cycleDay: cyc.day || "", energy: cyc.energy || "", mood: feeling, entry } }, grat ? "Saved gratitude & checked off Nighttime habit." : "Saved entry."); });
+    document.getElementById("addClipBtn").addEventListener("click", () => { const t = document.getElementById("clipTitle").value.trim(), u = document.getElementById("clipUrl").value.trim(); if (!t) return; state.savedNews.unshift({ id: "news_" + Date.now(), source: "Saved Clip", title: t, url: u }); saveLocal(); render(); postAction("saveNews", { savedNews: state.savedNews }, "Saved clip."); });
     document.getElementById("saveNewsBtn").addEventListener("click", () => { saveLocal(); postAction("saveNews", { savedNews: state.savedNews }, "Saved news queue."); });
     document.getElementById("saveCfgBtn").addEventListener("click", () => { state.execUrl = document.getElementById("execUrl").value.trim() || DEFAULT_EXEC_URL; state.syncKey = document.getElementById("syncKey").value.trim() || "smuland2026"; state.allowanceEnabled = document.getElementById("allowanceEnabled").checked; saveLocal(); render(); pullCloud(); });
     document.getElementById("exportJsonBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = `jenny-hub-${activeKey()}.json`; a.click(); });
