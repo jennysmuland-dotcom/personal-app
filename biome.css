@@ -207,6 +207,9 @@ html, body {
 .biome-matrix-table th:first-child, .biome-matrix-table td:first-child { text-align: left; color: #e2e8f0; font-weight: 700; }
 .biome-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; }
 
+.biome-toggle-pill { min-height: 28px; padding: 0 11px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: rgba(14, 30, 58, 0.9); color: var(--muted); font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+.biome-toggle-pill.is-on { background: rgba(56, 189, 248, 0.28); border-color: var(--cyan); color: #fff; }
+
 .biome-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--glass-soft); border: 1px solid rgba(125, 211, 252, 0.16); margin-bottom: 6px; }
 .biome-row.is-done { background: rgba(13, 148, 136, 0.18); border-color: rgba(45, 212, 191, 0.45); }
 .biome-row-main { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
