@@ -1,125 +1,1043 @@
 {
   "spreadsheet": "Health Data Export",
-  "sheet_tab": "Sheet1",
-  "headers": [
-    "date_key",
-    "steps",
-    "sleep_hours",
-    "rem_min",
-    "deep_min",
-    "efficiency_pct",
-    "readiness",
-    "hrv_ms",
-    "resting_hr",
-    "recovery_pct",
-    "source"
-  ],
-  "rows": [
-    [
-      "2026-12-17",
-      9879,
-      7.8,
-      112,
-      99,
-      93,
-      85,
-      75,
-      57,
-      94,
-      "health_data_export"
-    ],
-    [
-      "2026-12-18",
-      9880,
-      7.9,
-      113,
-      100,
-      94,
-      86,
-      62,
-      58,
-      95,
-      "health_data_export"
-    ],
-    [
-      "2026-12-19",
-      9881,
-      8,
-      114,
-      101,
-      95,
-      87,
-      63,
-      59,
-      96,
-      "health_data_export"
-    ],
-    [
-      "2026-12-20",
-      9903,
-      7.8,
-      114,
-      87,
-      93,
-      85,
-      71,
-      57,
-      91,
-      "health_data_export"
-    ],
-    [
-      "2026-12-21",
-      9904,
-      7.9,
-      115,
-      88,
-      94,
-      86,
-      72,
-      58,
-      92,
-      "health_data_export"
-    ],
-    [
-      "2026-12-22",
-      9905,
-      8,
-      116,
-      89,
-      95,
-      87,
-      73,
-      59,
-      93,
-      "health_data_export"
-    ],
-    [
-      "2026-12-23",
-      9906,
-      8.1,
-      95,
-      90,
-      90,
-      88,
-      74,
-      54,
-      94,
-      "health_data_export"
-    ],
-    [
-      "2026-12-24",
-      9907,
-      8.2,
-      96,
-      91,
-      91,
-      89,
-      75,
-      55,
-      95,
-      "health_data_export"
-    ]
-  ],
-  "last_updated": "2026-12-24T12:01:23.152Z",
-  "status": "exported_to_sheet_pending_apps_script_trigger"
+  "last_updated": "2026-12-24T12:28:44.071Z",
+  "status": "exported_to_sheet_pending_apps_script_trigger",
+  "tabs": {
+    "Activity": {
+      "headers": [
+        "date_key",
+        "timestamp",
+        "activity_name",
+        "duration_min",
+        "steps",
+        "calories",
+        "source",
+        "composite_key"
+      ],
+      "rows": [
+        [
+          "2026-12-17",
+          "2026-12-17T07:30:00Z",
+          "Morning Walk",
+          35,
+          3279,
+          174,
+          "fitbit_watch",
+          "2026-12-17::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-17",
+          "2026-12-17T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          499,
+          139,
+          "fitbit_watch",
+          "2026-12-17::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-18",
+          "2026-12-18T07:30:00Z",
+          "Morning Walk",
+          35,
+          3280,
+          175,
+          "fitbit_watch",
+          "2026-12-18::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-18",
+          "2026-12-18T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          500,
+          140,
+          "fitbit_watch",
+          "2026-12-18::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-19",
+          "2026-12-19T07:30:00Z",
+          "Morning Walk",
+          35,
+          3281,
+          176,
+          "fitbit_watch",
+          "2026-12-19::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-19",
+          "2026-12-19T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          501,
+          141,
+          "fitbit_watch",
+          "2026-12-19::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-20",
+          "2026-12-20T07:30:00Z",
+          "Morning Walk",
+          35,
+          3303,
+          168,
+          "fitbit_watch",
+          "2026-12-20::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-20",
+          "2026-12-20T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          423,
+          138,
+          "fitbit_watch",
+          "2026-12-20::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-21",
+          "2026-12-21T07:30:00Z",
+          "Morning Walk",
+          35,
+          3304,
+          169,
+          "fitbit_watch",
+          "2026-12-21::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-21",
+          "2026-12-21T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          424,
+          139,
+          "fitbit_watch",
+          "2026-12-21::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-22",
+          "2026-12-22T07:30:00Z",
+          "Morning Walk",
+          35,
+          3305,
+          170,
+          "fitbit_watch",
+          "2026-12-22::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-22",
+          "2026-12-22T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          425,
+          140,
+          "fitbit_watch",
+          "2026-12-22::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-23",
+          "2026-12-23T07:30:00Z",
+          "Morning Walk",
+          35,
+          3306,
+          171,
+          "fitbit_watch",
+          "2026-12-23::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-23",
+          "2026-12-23T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          426,
+          141,
+          "fitbit_watch",
+          "2026-12-23::fitbit_watch::kettlebell_swings"
+        ],
+        [
+          "2026-12-24",
+          "2026-12-24T07:30:00Z",
+          "Morning Walk",
+          35,
+          3307,
+          172,
+          "fitbit_watch",
+          "2026-12-24::fitbit_watch::morning_walk"
+        ],
+        [
+          "2026-12-24",
+          "2026-12-24T17:15:00Z",
+          "Kettlebell Swings",
+          22,
+          427,
+          142,
+          "fitbit_watch",
+          "2026-12-24::fitbit_watch::kettlebell_swings"
+        ]
+      ]
+    },
+    "Daily/Steps": {
+      "headers": [
+        "date_key",
+        "steps",
+        "step_goal",
+        "source",
+        "composite_key"
+      ],
+      "rows": [
+        [
+          "2026-12-17",
+          9879,
+          11000,
+          "fitbit_watch",
+          "2026-12-17::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-18",
+          9880,
+          11000,
+          "fitbit_watch",
+          "2026-12-18::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-19",
+          9881,
+          11000,
+          "fitbit_watch",
+          "2026-12-19::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-20",
+          9903,
+          11000,
+          "fitbit_watch",
+          "2026-12-20::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-21",
+          9904,
+          11000,
+          "fitbit_watch",
+          "2026-12-21::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-22",
+          9905,
+          11000,
+          "fitbit_watch",
+          "2026-12-22::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-23",
+          9906,
+          11000,
+          "fitbit_watch",
+          "2026-12-23::fitbit_watch::steps"
+        ],
+        [
+          "2026-12-24",
+          9907,
+          11000,
+          "fitbit_watch",
+          "2026-12-24::fitbit_watch::steps"
+        ]
+      ]
+    },
+    "Sleep": {
+      "headers": [
+        "date_key",
+        "sleep_hours",
+        "rem_min",
+        "deep_min",
+        "efficiency_pct",
+        "source",
+        "composite_key"
+      ],
+      "rows": [
+        [
+          "2026-12-17",
+          7.8,
+          112,
+          99,
+          93,
+          "fitbit_watch",
+          "2026-12-17::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-18",
+          7.9,
+          113,
+          100,
+          94,
+          "fitbit_watch",
+          "2026-12-18::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-19",
+          8,
+          114,
+          101,
+          95,
+          "fitbit_watch",
+          "2026-12-19::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-20",
+          7.8,
+          114,
+          87,
+          93,
+          "fitbit_watch",
+          "2026-12-20::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-21",
+          7.9,
+          115,
+          88,
+          94,
+          "fitbit_watch",
+          "2026-12-21::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-22",
+          8,
+          116,
+          89,
+          95,
+          "fitbit_watch",
+          "2026-12-22::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-23",
+          8.1,
+          95,
+          90,
+          90,
+          "fitbit_watch",
+          "2026-12-23::fitbit_watch::sleep"
+        ],
+        [
+          "2026-12-24",
+          8.2,
+          96,
+          91,
+          91,
+          "fitbit_watch",
+          "2026-12-24::fitbit_watch::sleep"
+        ]
+      ]
+    },
+    "Fitness": {
+      "headers": [
+        "date_key",
+        "readiness",
+        "hrv_ms",
+        "resting_hr",
+        "recovery_pct",
+        "source",
+        "composite_key"
+      ],
+      "rows": [
+        [
+          "2026-12-17",
+          85,
+          75,
+          57,
+          94,
+          "fitbit_watch",
+          "2026-12-17::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-18",
+          86,
+          62,
+          58,
+          95,
+          "fitbit_watch",
+          "2026-12-18::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-19",
+          87,
+          63,
+          59,
+          96,
+          "fitbit_watch",
+          "2026-12-19::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-20",
+          85,
+          71,
+          57,
+          91,
+          "fitbit_watch",
+          "2026-12-20::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-21",
+          86,
+          72,
+          58,
+          92,
+          "fitbit_watch",
+          "2026-12-21::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-22",
+          87,
+          73,
+          59,
+          93,
+          "fitbit_watch",
+          "2026-12-22::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-23",
+          88,
+          74,
+          54,
+          94,
+          "fitbit_watch",
+          "2026-12-23::fitbit_watch::fitness"
+        ],
+        [
+          "2026-12-24",
+          89,
+          75,
+          55,
+          95,
+          "fitbit_watch",
+          "2026-12-24::fitbit_watch::fitness"
+        ]
+      ]
+    },
+    "_dedup_archive": {
+      "headers": [
+        "archived_at",
+        "original_tab",
+        "composite_key",
+        "dedup_reason",
+        "date_key",
+        "activity_or_metric",
+        "source",
+        "raw_data"
+      ],
+      "rows": [
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-17::fitbit_watch::kettlebell_swings",
+          "exact_duplicate",
+          "2026-12-17",
+          "Kettlebell Swings",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-17\",\"timestamp\":\"2026-12-17T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":22,\"steps\":499,\"calories\":139,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-18::fitbit_watch::morning_walk",
+          "exact_duplicate",
+          "2026-12-18",
+          "Morning Walk",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-18\",\"timestamp\":\"2026-12-18T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":35,\"steps\":3280,\"calories\":175,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-20::fitbit_watch::kettlebell_swings",
+          "exact_duplicate",
+          "2026-12-20",
+          "Kettlebell Swings",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-20\",\"timestamp\":\"2026-12-20T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":22,\"steps\":423,\"calories\":138,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-21::fitbit_watch::morning_walk",
+          "exact_duplicate",
+          "2026-12-21",
+          "Morning Walk",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-21\",\"timestamp\":\"2026-12-21T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":35,\"steps\":3304,\"calories\":169,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-23::fitbit_watch::morning_walk",
+          "exact_duplicate",
+          "2026-12-23",
+          "Morning Walk",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-23\",\"timestamp\":\"2026-12-23T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":35,\"steps\":3306,\"calories\":171,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-23::fitbit_watch::kettlebell_swings",
+          "exact_duplicate",
+          "2026-12-23",
+          "Kettlebell Swings",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-23\",\"timestamp\":\"2026-12-23T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":22,\"steps\":426,\"calories\":141,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-17::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-17",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-17\",\"timestamp\":\"2026-12-17T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-17::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-17",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-17\",\"timestamp\":\"2026-12-17T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-18::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-18",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-18\",\"timestamp\":\"2026-12-18T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-18::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-18",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-18\",\"timestamp\":\"2026-12-18T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-19::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-19",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-19\",\"timestamp\":\"2026-12-19T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-19::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-19",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-19\",\"timestamp\":\"2026-12-19T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-20::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-20",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-20\",\"timestamp\":\"2026-12-20T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-20::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-20",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-20\",\"timestamp\":\"2026-12-20T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-21::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-21",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-21\",\"timestamp\":\"2026-12-21T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-21::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-21",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-21\",\"timestamp\":\"2026-12-21T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-22::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-22",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-22\",\"timestamp\":\"2026-12-22T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-22::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-22",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-22\",\"timestamp\":\"2026-12-22T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-23::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-23",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-23\",\"timestamp\":\"2026-12-23T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-23::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-23",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-23\",\"timestamp\":\"2026-12-23T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-24::phone_health::morning_walk",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-24",
+          "Morning Walk",
+          "phone_health",
+          "{\"date_key\":\"2026-12-24\",\"timestamp\":\"2026-12-24T07:30:00Z\",\"activity_name\":\"Morning Walk\",\"duration_min\":30,\"steps\":2800,\"calories\":140,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Activity",
+          "2026-12-24::phone_health::kettlebell_swings",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-24",
+          "Kettlebell Swings",
+          "phone_health",
+          "{\"date_key\":\"2026-12-24\",\"timestamp\":\"2026-12-24T17:15:00Z\",\"activity_name\":\"Kettlebell Swings\",\"duration_min\":20,\"steps\":0,\"calories\":95,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-17::fitbit_watch::daily_steps",
+          "exact_duplicate",
+          "2026-12-17",
+          "Daily/Steps",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-17\",\"steps\":9879,\"step_goal\":11000,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-19::fitbit_watch::daily_steps",
+          "exact_duplicate",
+          "2026-12-19",
+          "Daily/Steps",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-19\",\"steps\":9881,\"step_goal\":11000,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-20::fitbit_watch::daily_steps",
+          "exact_duplicate",
+          "2026-12-20",
+          "Daily/Steps",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-20\",\"steps\":9903,\"step_goal\":11000,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-22::fitbit_watch::daily_steps",
+          "exact_duplicate",
+          "2026-12-22",
+          "Daily/Steps",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-22\",\"steps\":9905,\"step_goal\":11000,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-24::fitbit_watch::daily_steps",
+          "exact_duplicate",
+          "2026-12-24",
+          "Daily/Steps",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-24\",\"steps\":9907,\"step_goal\":11000,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-17::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-17",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-17\",\"steps\":8979,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.069Z",
+          "Daily/Steps",
+          "2026-12-18::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-18",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-18\",\"steps\":8980,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Daily/Steps",
+          "2026-12-19::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-19",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-19\",\"steps\":8981,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Daily/Steps",
+          "2026-12-20::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-20",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-20\",\"steps\":9003,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Daily/Steps",
+          "2026-12-21::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-21",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-21\",\"steps\":9004,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Daily/Steps",
+          "2026-12-22::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-22",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-22\",\"steps\":9005,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Daily/Steps",
+          "2026-12-23::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-23",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-23\",\"steps\":9006,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Daily/Steps",
+          "2026-12-24::phone_health::daily_steps",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-24",
+          "Daily/Steps",
+          "phone_health",
+          "{\"date_key\":\"2026-12-24\",\"steps\":9007,\"step_goal\":11000,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-18::fitbit_watch::sleep",
+          "exact_duplicate",
+          "2026-12-18",
+          "Sleep",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-18\",\"sleep_hours\":7.9,\"rem_min\":113,\"deep_min\":100,\"efficiency_pct\":94,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-21::fitbit_watch::sleep",
+          "exact_duplicate",
+          "2026-12-21",
+          "Sleep",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-21\",\"sleep_hours\":7.9,\"rem_min\":115,\"deep_min\":88,\"efficiency_pct\":94,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-23::fitbit_watch::sleep",
+          "exact_duplicate",
+          "2026-12-23",
+          "Sleep",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-23\",\"sleep_hours\":8.1,\"rem_min\":95,\"deep_min\":90,\"efficiency_pct\":90,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-17::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-17",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-17\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-18::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-18",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-18\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-19::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-19",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-19\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-20::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-20",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-20\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-21::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-21",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-21\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-22::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-22",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-22\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-23::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-23",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-23\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Sleep",
+          "2026-12-24::phone_health::sleep",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-24",
+          "Sleep",
+          "phone_health",
+          "{\"date_key\":\"2026-12-24\",\"sleep_hours\":7,\"rem_min\":0,\"deep_min\":0,\"efficiency_pct\":85,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-18::fitbit_watch::fitness",
+          "exact_duplicate",
+          "2026-12-18",
+          "Fitness",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-18\",\"readiness\":86,\"hrv_ms\":62,\"resting_hr\":58,\"recovery_pct\":95,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-21::fitbit_watch::fitness",
+          "exact_duplicate",
+          "2026-12-21",
+          "Fitness",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-21\",\"readiness\":86,\"hrv_ms\":72,\"resting_hr\":58,\"recovery_pct\":92,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-24::fitbit_watch::fitness",
+          "exact_duplicate",
+          "2026-12-24",
+          "Fitness",
+          "fitbit_watch",
+          "{\"date_key\":\"2026-12-24\",\"readiness\":89,\"hrv_ms\":75,\"resting_hr\":55,\"recovery_pct\":95,\"source\":\"fitbit_watch\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-17::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-17",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-17\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-18::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-18",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-18\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-19::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-19",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-19\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-20::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-20",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-20\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-21::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-21",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-21\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-22::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-22",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-22\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-23::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-23",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-23\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ],
+        [
+          "2026-12-24T12:28:44.070Z",
+          "Fitness",
+          "2026-12-24::phone_health::fitness",
+          "near_duplicate_superseded_by_fitbit_watch",
+          "2026-12-24",
+          "Fitness",
+          "phone_health",
+          "{\"date_key\":\"2026-12-24\",\"readiness\":78,\"hrv_ms\":55,\"resting_hr\":60,\"recovery_pct\":80,\"source\":\"phone_health\"}"
+        ]
+      ]
+    }
+  },
+  "audit_summary": {
+    "date_base": "2026-12-24",
+    "tab_metrics": {
+      "Activity": {
+        "initialCount": 38,
+        "exactDupesRemoved": 6,
+        "nearDupesRemoved": 16,
+        "totalRemoved": 22,
+        "remainingCount": 16
+      },
+      "Daily/Steps": {
+        "initialCount": 21,
+        "exactDupesRemoved": 5,
+        "nearDupesRemoved": 8,
+        "totalRemoved": 13,
+        "remainingCount": 8
+      },
+      "Sleep": {
+        "initialCount": 19,
+        "exactDupesRemoved": 3,
+        "nearDupesRemoved": 8,
+        "totalRemoved": 11,
+        "remainingCount": 8
+      },
+      "Fitness": {
+        "initialCount": 19,
+        "exactDupesRemoved": 3,
+        "nearDupesRemoved": 8,
+        "totalRemoved": 11,
+        "remainingCount": 8
+      }
+    },
+    "total_archived_rows": 57,
+    "duplicate_activity_keys_remaining": 0,
+    "duplicate_composite_keys_remaining": {
+      "Activity": 0,
+      "Daily/Steps": 0,
+      "Sleep": 0,
+      "Fitness": 0
+    }
+  }
 }
