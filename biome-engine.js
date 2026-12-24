@@ -251,29 +251,29 @@
     if (!svg) return;
 
     const sl = state.sleepByDay[dk] || DEFAULT_SLEEP;
-    const cx = 210, cy = 210;
-    const rIn = 82, rOut = 154, rCore = 54, rWave = 73;
+    const cx = 220, cy = 220;
+    const rIn = 84, rOut = 166, rCore = 56, rWave = 75;
 
     const rad = (h) => ((h / 24) * 360 - 90) * (Math.PI / 180);
     const pt = (h, r) => [cx + r * Math.cos(rad(h)), cy + r * Math.sin(rad(h))];
 
     const slices = [
-      { id: "sleep", h1: sl.startHour, h2: sl.endHour > sl.startHour ? sl.endHour : sl.endHour + 24, kind: "fixed", icon: "🌙", title: "SLEEP", sub: "Anchor", fill: "#312e81", stroke: "#818cf8" },
-      { id: "morn",  h1: 6.5, h2: 8.5,  kind: "fixed", icon: "☀️", title: "MORNING", sub: "Cortisol", fill: "#b45309", stroke: "#fbbf24" },
-      { id: "focus", h1: 8.5, h2: 12.5, kind: "fixed", icon: "💻", title: "DEEP WORK", sub: "Peak", fill: "#0369a1", stroke: "#38bdf8" },
-      { id: "lunch", h1: 12.5, h2: 13.5, kind: "flex", icon: "🥗", title: "LUNCH", sub: "Flex", fill: "#a16207", stroke: "#fde047" },
-      { id: "flexw", h1: 13.5, h2: 17.0, kind: "flex", icon: "📅", title: "FLEX WORK", sub: "Meetings", fill: "#0f766e", stroke: "#2dd4bf" },
-      { id: "move",  h1: 17.0, h2: 18.5, kind: "fixed", icon: "🏋️", title: "VITALITY", sub: "Swings", fill: "#c2410c", stroke: "#fb923c" },
-      { id: "fam",   h1: 18.5, h2: 21.0, kind: "flex",  icon: "🍽", title: "DINNER", sub: "Family", fill: "#9d174d", stroke: "#f472b6" },
-      { id: "wind",  h1: 21.0, h2: 22.0, kind: "flex",  icon: "🕯", title: "WIND-DOWN", sub: "Dim", fill: "#5b21b6", stroke: "#c4b5fd" }
+      { id: "sleep", h1: sl.startHour, h2: sl.endHour > sl.startHour ? sl.endHour : sl.endHour + 24, kind: "fixed", icon: "🌙", line1: "SLEEP", line2: "9.0h", line3: "[Fixed]", fill: "#282a6b", stroke: "#818cf8" },
+      { id: "morn",  h1: 6.0, h2: 8.5,  kind: "fixed", icon: "☀️", line1: "MORNING", line2: "1.5h", line3: "Cortisol", fill: "#b45309", stroke: "#fbbf24" },
+      { id: "focus", h1: 8.5, h2: 12.0, kind: "fixed", icon: "💻", line1: "DEEP WORK", line2: "4.0h", line3: "Peak", fill: "#0369a1", stroke: "#38bdf8" },
+      { id: "lunch", h1: 12.0, h2: 13.5, kind: "flex", icon: "🥗", line1: "LUNCH", line2: "1.0h", line3: "Flex", fill: "#a16207", stroke: "#fde047" },
+      { id: "flexw", h1: 13.5, h2: 16.8, kind: "flex", icon: "🗓", line1: "FLEX WORK", line2: "3.5h", line3: "Meetings", fill: "#0f766e", stroke: "#2dd4bf" },
+      { id: "move",  h1: 16.8, h2: 18.5, kind: "fixed", icon: "🏋️", line1: "VITALITY", line2: "1.5h", line3: "Swings", fill: "#c2410c", stroke: "#fb923c" },
+      { id: "fam",   h1: 18.5, h2: 20.8, kind: "flex",  icon: "🍽", line1: "DINNER", line2: "2.5h", line3: "Family", fill: "#9d174d", stroke: "#f472b6" },
+      { id: "wind",  h1: 20.8, h2: 22.0, kind: "flex",  icon: "🕯", line1: "WIND-DOWN", line2: "2.0h", line3: "Melatonin", fill: "#5b21b6", stroke: "#c4b5fd" }
     ];
 
     const wedgeSvg = slices.map((s) => {
       const span = ((s.h2 - s.h1) % 24 + 24) % 24 || 24;
       const steps = Math.max(1, Math.ceil(span / 12));
       const dimmed = modeFilter !== "all" && modeFilter !== s.kind;
-      const opacity = dimmed ? 0.24 : 0.9;
-      const dash = s.kind === "flex" ? 'stroke-dasharray="5 3"' : "";
+      const opacity = dimmed ? 0.22 : 0.92;
+      const dash = s.kind === "flex" ? 'stroke-dasharray="6 3"' : "";
       const paths = [];
       for (let i = 0; i < steps; i++) {
         const a = s.h1 + (span * i) / steps;
@@ -282,22 +282,23 @@
         const [x1, y1] = pt(a, rOut), [x2, y2] = pt(b, rOut);
         const [x3, y3] = pt(b, rIn), [x4, y4] = pt(a, rIn);
         paths.push(
-          `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${s.fill}" fill-opacity="${opacity}" stroke="${s.stroke}" stroke-width="1.4" ${dash}/>`
+          `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${s.fill}" fill-opacity="${opacity}" stroke="${s.stroke}" stroke-width="1.5" ${dash}/>`
         );
       }
 
       const midH = s.h1 + span / 2;
-      const rMid = (rIn + rOut) / 2;
-      const [ix, iy] = pt(midH, rMid + 16);
-      const [tx, ty] = pt(midH, rMid - 4);
-      const [sx, sy] = pt(midH, rMid - 18);
+      const [ix, iy] = pt(midH, rOut - 22);
+      const [t1x, t1y] = pt(midH, rOut - 44);
+      const [t2x, t2y] = pt(midH, rOut - 58);
+      const [t3x, t3y] = pt(midH, rOut - 70);
 
       return [
         paths.join(""),
         `<g opacity="${dimmed ? 0.35 : 1}">`,
         `  <text x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="14">${s.icon}</text>`,
-        `  <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" font-size="7.6" font-weight="800">${s.title}</text>`,
-        `  <text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#cbd5e1" font-size="6.4" font-weight="600">${s.sub}</text>`,
+        `  <text x="${t1x.toFixed(1)}" y="${t1y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#f8fafc" font-size="7.6" font-weight="800">${s.line1}</text>`,
+        `  <text x="${t2x.toFixed(1)}" y="${t2y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#e0f2fe" font-size="7" font-weight="700">${s.line2}</text>`,
+        `  <text x="${t3x.toFixed(1)}" y="${t3y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#cbd5e1" font-size="6.3" font-weight="600">${s.line3}</text>`,
         `</g>`
       ].join("");
     }).join("");
@@ -314,10 +315,10 @@
     }).join("");
 
     const cardinals = [
-      { h: 0, text: "☾ NIGHT", r: 194, fill: "#93c5fd" },
-      { h: 6, text: "DAWN ☀", r: 196, fill: "#fde68a" },
-      { h: 12, text: "SOLAR NOON", r: 194, fill: "#fbbf24" },
-      { h: 18, text: "SUNSET", r: 195, fill: "#fdba74" }
+      { h: 0, text: "☾ NIGHT", r: 204, fill: "#93c5fd" },
+      { h: 6, text: "DAWN ☀", r: 206, fill: "#fde68a" },
+      { h: 12, text: "SOLAR NOON", r: 204, fill: "#fbbf24" },
+      { h: 18, text: "SUNSET", r: 205, fill: "#fdba74" }
     ].map(({ h, text, r, fill }) => {
       const [x, y] = pt(h, r);
       return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${fill}" font-size="8.5" font-weight="800">${text}</text>`;
@@ -341,11 +342,11 @@
       wedgeSvg,
       ticks,
       cardinals,
-      `<polyline fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.9" points="${wavePts.join(" ")}"/>`,
-      `<circle cx="${cx}" cy="${cy}" r="${rCore}" fill="#050e1f" stroke="rgba(56,189,248,0.7)" stroke-width="2"/>`,
-      `<text x="${cx}" y="${cy - 12}" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">${clockStr}</text>`,
-      `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">${modeFilter === "all" ? "24H BIOME" : modeFilter.toUpperCase()}</text>`,
-      `<text x="${cx}" y="${cy + 18}" text-anchor="middle" fill="#99f6e4" font-size="6.8">${fmtMins(sl.startHour * 60)}–${fmtMins(sl.endHour * 60)}</text>`
+      `<polyline fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.92" points="${wavePts.join(" ")}"/>`,
+      `<circle cx="${cx}" cy="${cy}" r="${rCore}" fill="#050e1f" stroke="rgba(56,189,248,0.75)" stroke-width="2"/>`,
+      `<text x="${cx}" y="${cy - 13}" text-anchor="middle" fill="#f8fafc" font-size="16.5" font-weight="800">${clockStr}</text>`,
+      `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">${modeFilter === "all" ? "FLEXIBLE WORK" : modeFilter.toUpperCase()}</text>`,
+      `<text x="${cx}" y="${cy + 17}" text-anchor="middle" fill="#99f6e4" font-size="6.8">Alertness: Steady</text>`
     ].join("");
   }
 
