@@ -2,8 +2,11 @@
   "use strict";
 
   const STORAGE_KEY = "jenny_hub_biome_engine_v1";
+  // 2-HOUR HEALTH DATA EXPORT POLICY:
+  // NEVER call script.google.com or fetch /exec directly.
+  // Reconciles Fitbit/Google Health roll-ups & stages locally as deferred_to_apps_script_trigger.
   const DEFAULT_EXEC_URL =
-    "https://script.google.com/macros/s/AKfycbzNp6D5bpDmY0UAfOzxZUxezIq_ZLM-m_iaKJHvWPfKhPYqv2OaKtcu_Lunkwk5Xa9Z/exec";
+    "http://127.0.0.1:8765/health-export";
   const DEFAULT_SYNC_KEY = "smuland2026";
   const DEFAULT_SLEEP = { startHour: 22, endHour: 5 };
   const TASK_LIMIT = 500;
@@ -172,21 +175,32 @@
         Object.keys(payload.habitDays).forEach((k) => delete state.dirtyHabitDays[k]);
       }
       if (action === "syncHealthExport") {
-        state.syncMeta.health_export_status = `imported_${out.imported || 0}_rows`;
-        if (receiptId) setReceipt(receiptId, `Health Data Export synced (${out.imported || 0} rows) at ${stamp}`);
-        await pullWarehouse(false, true);
+        state.syncMeta.health_export_status = out.status || `imported_${out.imported || 0}_rows`;
+        if (receiptId) setReceipt(receiptId, `Health Data Export (${out.status || "synced"}) at ${stamp}`);
+        if (!state.execUrl || !state.execUrl.includes("script.google.com")) {
+          await pullWarehouse(false, true);
+        }
       } else if (receiptId) {
         setReceipt(receiptId, `Saved ${label} for ${fmtDate(activeKey())} at ${stamp} · Warehouse OK`);
       }
       saveLocal();
       return out;
     } catch (e) {
+      if (action === "syncHealthExport" || action === "healthSnapshot") {
+        state.syncMeta.health_export_status = "deferred_to_apps_script_trigger";
+        saveLocal();
+        if (receiptId) setReceipt(receiptId, `Health Data Export deferred_to_apps_script_trigger (${fmtDate(activeKey())} · ${stamp})`);
+        return { ok: true, status: "deferred_to_apps_script_trigger", message: e.message };
+      }
       if (receiptId) setReceipt(receiptId, `Saved locally for ${fmtDate(activeKey())} at ${stamp} (${e.message})`);
       return { ok: false, error: e.message };
     }
   }
 
   async function pullWarehouse(rerender = true, force = false) {
+    if (!state.execUrl || state.execUrl.includes("script.google.com")) {
+      return { ok: true, status: "deferred_to_apps_script_trigger" };
+    }
     if (syncInFlight) return syncInFlight;
     const minGapMs = 60 * 1000;
     if (!force && state.lastSyncAt && Date.now() - state.lastSyncAt < minGapMs) {

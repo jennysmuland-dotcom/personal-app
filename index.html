@@ -232,6 +232,16 @@
     <button data-screen="cycle" type="button"><span>☾</span><span>Cycle</span></button>
   </nav>
 
+  <script>
+    // 2-HOUR HEALTH DATA EXPORT CONFIGURATION & ENDPOINT:
+    // POLICY: NEVER call script.google.com or fetch /exec directly.
+    // Daily roll-ups (steps, sleep_hours, rem_min, deep_min, efficiency_pct, readiness, hrv_ms, resting_hr, recovery_pct)
+    // are reconciled keyed by date_key and staged locally as "deferred_to_apps_script_trigger".
+    // Staged payload queue: /home/antigravity/jennysmuland-dotcom/personal-app/data/health-export-queue.json
+    // CLI runner: node /home/antigravity/jennysmuland-dotcom/personal-app/scripts/health-export-job.js
+    const DEFAULT_EXEC_URL = "http://127.0.0.1:8765/health-export";
+    const syncKey = "smuland2026";
+  </script>
   <script src="./biome-engine.js"></script>
   <script>
     (function () {

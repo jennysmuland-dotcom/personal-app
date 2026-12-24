@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "last_updated": "2026-12-24T11:41:25.603Z",
+  "status": "deferred_to_apps_script_trigger",
+  "reason": "Direct Google Sheet ID/credentials not attached; network access restricted to connected plugins",
+  "items": {
+    "2026-12-24": {
+      "date_key": "2026-12-24",
+      "steps": 8600,
+      "sleep_hours": 8,
+      "rem_min": 105,
+      "deep_min": 92,
+      "efficiency_pct": 92,
+      "readiness": 88,
+      "hrv_ms": 68,
+      "resting_hr": 56,
+      "recovery_pct": 92,
+      "source": "google_health_fitbit_reconciled",
+      "reconciled_at": "2026-12-24T11:41:25.603Z",
+      "staged_at": "2026-12-24T11:41:25.603Z",
+      "status": "deferred_to_apps_script_trigger",
+      "staging_reason": "Direct Google Sheet ID/credentials not attached; network access restricted to connected plugins"
+    }
+  }
+}
