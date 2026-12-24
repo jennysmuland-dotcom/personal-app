@@ -149,7 +149,6 @@ html, body {
 .biome-metric-label { font-size: 0.59rem; text-transform: uppercase; color: var(--muted); }
 .biome-metric-val { font-size: 0.76rem; font-weight: 800; color: #f8fafc; margin-top: 1px; }
 
-/* Dial + horizontal 4-card strip */
 .biome-dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .biome-dial-svg { width: 100%; max-width: 430px; height: auto; display: block; border-radius: 16px; background: radial-gradient(circle at 50% 45%, #122b57 0%, #071329 68%, #030814 100%); border: 1px solid rgba(125, 211, 252, 0.25); }
 .biome-legend-bar { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px 8px; border-radius: var(--radius-md); background: rgba(5, 14, 30, 0.86); border: 1px solid rgba(125, 211, 252, 0.2); }
@@ -169,7 +168,6 @@ html, body {
 .biome-summary-v { font-size: 0.86rem; font-weight: 800; color: #fff; margin-top: 2px; }
 .biome-summary-sub { font-size: 0.58rem; color: var(--muted); margin-top: 2px; }
 
-/* Habits cards & step pool chart */
 .biome-priority-box { border-radius: var(--radius-lg); padding: 11px 12px; margin-bottom: 10px; background: linear-gradient(165deg, rgba(35, 29, 14, 0.94), rgba(10, 19, 36, 0.96)); border: 1.5px solid rgba(251, 191, 36, 0.58); box-shadow: var(--shadow-card); }
 .biome-priority-banner { padding: 8px 10px; border-radius: var(--radius-md); background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a; font-size: 0.73rem; font-weight: 800; margin-bottom: 8px; }
 .biome-step-pool-box { border-radius: var(--radius-lg); padding: 12px; margin-bottom: 10px; background: linear-gradient(165deg, rgba(10, 31, 56, 0.96), rgba(6, 15, 32, 0.98)); border: 1.5px solid rgba(56, 189, 248, 0.55); box-shadow: var(--shadow-card); }
@@ -197,13 +195,10 @@ html, body {
 
 .biome-splurge-box { border-radius: var(--radius-lg); padding: 12px; margin-top: 10px; background: linear-gradient(155deg, rgba(25, 25, 48, 0.96), rgba(52, 35, 16, 0.95)); border: 1.5px solid rgba(251, 191, 36, 0.62); box-shadow: var(--shadow-card); }
 
-/* Schedule blocks & conflict cards */
 .biome-sched-block { border-radius: var(--radius-md); padding: 9px 11px; margin-bottom: 6px; background: rgba(11, 25, 50, 0.92); border: 1px solid var(--line); }
 .biome-sched-block.is-current { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45); }
-.biome-sched-block.is-conflict { border-color: var(--rose); background: rgba(76, 14, 34, 0.72); }
 .biome-buffer { margin: 2px 0 6px 8px; padding: 4px 8px; border-left: 2px dashed rgba(251, 191, 36, 0.65); font-size: 0.69rem; color: #fde68a; }
 
-/* Tasks, Meals, Journal, Matrix */
 .biome-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .biome-chip-btn { min-height: 28px; padding: 0 9px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: rgba(15, 34, 68, 0.88); color: #e2e8f0; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
 .biome-chip-btn.is-active { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); color: #fff; }
@@ -211,9 +206,6 @@ html, body {
 .biome-matrix-table th, .biome-matrix-table td { padding: 6px 5px; border-bottom: 1px solid rgba(125, 211, 252, 0.14); text-align: center; }
 .biome-matrix-table th:first-child, .biome-matrix-table td:first-child { text-align: left; color: #e2e8f0; font-weight: 700; }
 .biome-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; }
-
-.biome-toggle-pill { min-height: 28px; padding: 0 11px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: rgba(14, 30, 58, 0.9); color: var(--muted); font-size: 0.68rem; font-weight: 800; cursor: pointer; }
-.biome-toggle-pill.is-on { background: rgba(56, 189, 248, 0.28); border-color: var(--cyan); color: #fff; }
 
 .biome-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--glass-soft); border: 1px solid rgba(125, 211, 252, 0.16); margin-bottom: 6px; }
 .biome-row.is-done { background: rgba(13, 148, 136, 0.18); border-color: rgba(45, 212, 191, 0.45); }
