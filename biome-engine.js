@@ -103,6 +103,7 @@
     newsFeed: [],
     savedNews: [],
     syncMeta: {},
+    lastSyncAt: 0,
     context: { moonName: "Waning Gibbous", illumination: 97, weather: "Forecast pending" }
   };
 
@@ -112,6 +113,7 @@
   } catch (_) {}
 
   const activeTimers = {};
+  let syncInFlight = null;
 
   function saveLocal() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -172,7 +174,7 @@
       if (action === "syncHealthExport") {
         state.syncMeta.health_export_status = `imported_${out.imported || 0}_rows`;
         if (receiptId) setReceipt(receiptId, `Health Data Export synced (${out.imported || 0} rows) at ${stamp}`);
-        await pullWarehouse(false);
+        await pullWarehouse(false, true);
       } else if (receiptId) {
         setReceipt(receiptId, `Saved ${label} for ${fmtDate(activeKey())} at ${stamp} · Warehouse OK`);
       }
@@ -184,87 +186,164 @@
     }
   }
 
-  async function pullWarehouse(rerender = true) {
-    try {
-      const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}&_t=${Date.now()}`, {
-        cache: "no-store",
-        redirect: "follow"
-      });
-      const data = JSON.parse(await res.text());
-      if (!data.ok) throw new Error(data.error || "unauthorized");
-      if (data.todayKey) state.todayKey = data.todayKey;
-      if (data.context) Object.assign(state.context, data.context);
-      if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
-      if (data.habitDays) {
-        Object.keys(data.habitDays).forEach((dk) => {
-          if (!state.dirtyHabitDays[dk]) state.habitDays[dk] = data.habitDays[dk];
-        });
-      }
-      if (data.stepsByDay) Object.assign(state.stepsByDay, data.stepsByDay);
-      if (data.sleepByDay) Object.assign(state.sleepByDay, data.sleepByDay);
-      if (data.sleepMetrics) Object.assign(state.sleepMetrics, data.sleepMetrics);
-      if (data.fitnessByDay) Object.assign(state.fitnessByDay, data.fitnessByDay);
-      if (data.activityLogsByDay) Object.assign(state.activityLogsByDay, data.activityLogsByDay);
-      if (data.calendarSlots) Object.assign(state.adhocByDay, data.calendarSlots);
-      if (Array.isArray(data.cookLog) && data.cookLog.length) state.cookLog = data.cookLog;
-      if (Array.isArray(data.mealInventory) && data.mealInventory.length) state.mealInventory = data.mealInventory;
-      if (Array.isArray(data.learningMemory)) state.learningMemory = data.learningMemory;
-      if (Array.isArray(data.journalEntries)) state.journalEntries = data.journalEntries;
-      if (Array.isArray(data.newsFeed)) state.newsFeed = data.newsFeed;
-      if (Array.isArray(data.savedNews)) state.savedNews = data.savedNews;
-      if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
-      if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks.slice(0, TASK_LIMIT);
-      if (data.syncMeta) Object.assign(state.syncMeta, data.syncMeta);
-      saveLocal();
-      if (rerender && typeof global.onBiomeRender === "function") global.onBiomeRender();
-      return data;
-    } catch (e) {
-      return { ok: false, error: e.message };
+  async function pullWarehouse(rerender = true, force = false) {
+    if (syncInFlight) return syncInFlight;
+    const minGapMs = 60 * 1000;
+    if (!force && state.lastSyncAt && Date.now() - state.lastSyncAt < minGapMs) {
+      return { ok: true, cached: true };
     }
+    syncInFlight = (async () => {
+      try {
+        const res = await fetch(`${state.execUrl}?key=${encodeURIComponent(state.syncKey)}&_t=${Date.now()}`, {
+          cache: "no-store",
+          redirect: "follow"
+        });
+        const data = JSON.parse(await res.text());
+        if (!data.ok) throw new Error(data.error || "unauthorized");
+        if (data.todayKey) state.todayKey = data.todayKey;
+        if (data.context) Object.assign(state.context, data.context);
+        if (Array.isArray(data.goals) && data.goals.length) state.goals = data.goals;
+        if (data.habitDays) {
+          Object.keys(data.habitDays).forEach((dk) => {
+            if (!state.dirtyHabitDays[dk]) state.habitDays[dk] = data.habitDays[dk];
+          });
+        }
+        if (data.stepsByDay) Object.assign(state.stepsByDay, data.stepsByDay);
+        if (data.sleepByDay) Object.assign(state.sleepByDay, data.sleepByDay);
+        if (data.sleepMetrics) Object.assign(state.sleepMetrics, data.sleepMetrics);
+        if (data.fitnessByDay) Object.assign(state.fitnessByDay, data.fitnessByDay);
+        if (data.activityLogsByDay) Object.assign(state.activityLogsByDay, data.activityLogsByDay);
+        if (data.calendarSlots) Object.assign(state.adhocByDay, data.calendarSlots);
+        if (Array.isArray(data.cookLog) && data.cookLog.length) state.cookLog = data.cookLog;
+        if (Array.isArray(data.mealInventory) && data.mealInventory.length) state.mealInventory = data.mealInventory;
+        if (Array.isArray(data.learningMemory)) state.learningMemory = data.learningMemory;
+        if (Array.isArray(data.journalEntries)) state.journalEntries = data.journalEntries;
+        if (Array.isArray(data.newsFeed)) state.newsFeed = data.newsFeed;
+        if (Array.isArray(data.savedNews)) state.savedNews = data.savedNews;
+        if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
+        if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks.slice(0, TASK_LIMIT);
+        if (data.syncMeta) Object.assign(state.syncMeta, data.syncMeta);
+        state.lastSyncAt = Date.now();
+        saveLocal();
+        if (rerender && typeof global.onBiomeRender === "function") global.onBiomeRender();
+        return data;
+      } catch (e) {
+        return { ok: false, error: e.message };
+      } finally {
+        syncInFlight = null;
+      }
+    })();
+    return syncInFlight;
+  }
+
+  function startAutoSync() {
+    pullWarehouse(true, false);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pullWarehouse(true, false);
+    });
+    global.setInterval(() => {
+      if (document.visibilityState === "visible") pullWarehouse(true, false);
+    }, 15 * 60 * 1000);
   }
 
   function renderCircadianDial(svgId, dk) {
     const svg = document.getElementById(svgId);
     if (!svg) return;
+
     const sl = state.sleepByDay[dk] || DEFAULT_SLEEP;
-    const cx = 180, cy = 180, r = 114;
-    const pt = (h, rad) => {
-      const a = ((h / 24) * 360 - 90) * (Math.PI / 180);
-      return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    const cx = 180, cy = 180;
+    const rOuter = 132, rWedgeIn = 78, rWave = 66, rCore = 48;
+
+    const rad = (h) => ((h / 24) * 360 - 90) * (Math.PI / 180);
+    const pt = (h, r) => [cx + r * Math.cos(rad(h)), cy + r * Math.sin(rad(h))];
+
+    const sector = (hStart, hEnd, rIn, rOut, fill, stroke, opacity = 0.92, dash = "") => {
+      const span = ((hEnd - hStart) % 24 + 24) % 24 || 24;
+      const steps = Math.max(1, Math.ceil(span / 12));
+      const parts = [];
+      for (let i = 0; i < steps; i++) {
+        const a = hStart + (span * i) / steps;
+        const b = hStart + (span * (i + 1)) / steps;
+        const lg = (b - a) > 12 ? 1 : 0;
+        const [x1, y1] = pt(a, rOut), [x2, y2] = pt(b, rOut);
+        const [x3, y3] = pt(b, rIn), [x4, y4] = pt(a, rIn);
+        parts.push(
+          `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="1.2" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`
+        );
+      }
+      return parts.join("");
     };
-    const wedge = (h1, h2, rad, color, w = 24) => {
-      const [x1, y1] = pt(h1, rad), [x2, y2] = pt(h2, rad);
-      const span = ((h2 - h1) % 24 + 24) % 24;
-      const lg = span > 12 ? 1 : 0;
-      return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rad} ${rad} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-    };
-    const ticks = [0, 6, 12, 18].map((h) => {
-      const [x1, y1] = pt(h, r - 18), [x2, y2] = pt(h, r + 18);
-      const [lx, ly] = pt(h, r + 32);
-      const lbl = h === 0 ? "NIGHT" : h === 6 ? "DAWN" : h === 12 ? "NOON" : "SUNSET";
-      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#7dd3fc" stroke-width="2"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#bae6fd" font-size="9" font-weight="800">${lbl}</text>`;
+
+    const hourMarks = Array.from({ length: 24 }, (_, h) => {
+      const [x1, y1] = pt(h, rOuter + 2);
+      const [x2, y2] = pt(h, rOuter + (h % 3 === 0 ? 10 : 6));
+      const [tx, ty] = pt(h, rOuter + 21);
+      const lbl = h % 2 === 0 ? String(h).padStart(2, "0") : "";
+      return [
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(186,230,253,0.45)" stroke-width="${h % 6 === 0 ? 2 : 1}"/>`,
+        lbl ? `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">${lbl}</text>` : ""
+      ].join("");
     }).join("");
-    const wave = [];
-    for (let h = 0; h <= 24; h++) {
-      const amp = 62 + 16 * Math.exp(-Math.pow((h - 10.5) / 3.5, 2)) + 10 * Math.exp(-Math.pow((h - 17.5) / 2.2, 2));
-      const [x, y] = pt(h, amp);
-      wave.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+
+    const sunCues = [
+      { h: 0, text: "☾ NIGHT", r: 164, fill: "#93c5fd" },
+      { h: 6, text: "DAWN ☀", r: 166, fill: "#fde68a" },
+      { h: 12, text: "SOLAR NOON", r: 164, fill: "#fbbf24" },
+      { h: 18, text: "SUNSET", r: 165, fill: "#fdba74" }
+    ].map(({ h, text, r, fill }) => {
+      const [x, y] = pt(h, r);
+      return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${fill}" font-size="8.5" font-weight="800">${text}</text>`;
+    }).join("");
+
+    const wavePts = [];
+    for (let i = 0; i <= 96; i++) {
+      const h = (i / 96) * 24;
+      const alert =
+        0.55 * Math.exp(-Math.pow((h - 10.5) / 3.0, 2)) +
+        0.35 * Math.exp(-Math.pow((h - 17.5) / 2.0, 2));
+      const cortisol = 0.45 * Math.exp(-Math.pow((h - 7.8) / 1.8, 2));
+      const r = rCore + 6 + (rWave - rCore - 6) * Math.min(1, 0.25 + alert + cortisol * 0.4);
+      const [x, y] = pt(h, r);
+      wavePts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
+
+    const now = new Date();
+    const clockStr = dk === state.todayKey
+      ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+      : `${EfmtShort(dk)}`;
+
+    function EfmtShort(k) {
+      return new Date(k + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    const fit = state.fitnessByDay[dk] || {};
+    const readinessTxt = fit.readiness ? `Readiness ${fit.readiness}` : "Alertness Peak: Steady";
+
     svg.innerHTML = [
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(5,14,30,0.85)" stroke="rgba(125,211,252,0.22)" stroke-width="26"/>`,
-      wedge(sl.startHour, 24, r, "#4f46e5", 24),
-      wedge(0, sl.endHour, r, "#4f46e5", 24),
-      wedge(7, 8.5, r, "#fbbf24", 22),
-      wedge(8.5, 12.5, r, "#0ea5e9", 24),
-      wedge(12.5, 13.5, r, "#eab308", 20),
-      wedge(13.5, 17, r, "#2dd4bf", 22),
-      wedge(17, 18.5, r, "#fb923c", 24),
-      wedge(18.5, 21, r, "#a855f7", 22),
-      ticks,
-      `<polyline fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.85" points="${wave.join(" ")}"/>`,
-      `<circle cx="${cx}" cy="${cy}" r="52" fill="#061124" stroke="rgba(56,189,248,0.45)" stroke-width="2"/>`,
-      `<text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">${dk === state.todayKey ? "LIVE" : dk.slice(5)}</text>`,
-      `<text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#7dd3fc" font-size="10">${fmtMins(sl.startHour * 60)}–${fmtMins(sl.endHour * 60)}</text>`
+      `<defs>`,
+      `  <radialGradient id="biomeGlow" cx="50%" cy="50%" r="55%">`,
+      `    <stop offset="0%" stop-color="#0f2952" stop-opacity="0.95"/>`,
+      `    <stop offset="70%" stop-color="#071329" stop-opacity="0.98"/>`,
+      `    <stop offset="100%" stop-color="#030814" stop-opacity="1"/>`,
+      `  </radialGradient>`,
+      `</defs>`,
+      `<rect x="0" y="0" width="360" height="360" rx="18" fill="url(#biomeGlow)"/>`,
+      `<circle cx="${cx}" cy="${cy}" r="${rOuter + 12}" fill="none" stroke="rgba(125,211,252,0.18)" stroke-width="1.5"/>`,
+      hourMarks,
+      sunCues,
+      sector(sl.startHour, sl.endHour > sl.startHour ? sl.endHour : sl.endHour + 24, rWedgeIn, rOuter - 4, "#312e81", "#818cf8", 0.88),
+      sector(6.5, 8.5, rWedgeIn, rOuter - 4, "#d97706", "#fbbf24", 0.86),
+      sector(8.5, 12.5, rWedgeIn, rOuter - 4, "#0284c7", "#38bdf8", 0.86),
+      sector(12.5, 13.5, rWedgeIn, rOuter - 4, "#ca8a04", "#fde047", 0.82, "4 2"),
+      sector(13.5, 17, rWedgeIn, rOuter - 4, "#0f766e", "#2dd4bf", 0.82, "4 2"),
+      sector(17, 18.5, rWedgeIn, rOuter - 4, "#ea580c", "#fb923c", 0.9),
+      sector(18.5, 21, rWedgeIn, rOuter - 4, "#9d174d", "#f472b6", 0.84, "4 2"),
+      sector(21, 22.5, rWedgeIn, rOuter - 4, "#6d28d9", "#c4b5fd", 0.82, "4 2"),
+      `<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${wavePts.join(" ")}"/>`,
+      `<circle cx="${cx}" cy="${cy}" r="${rCore}" fill="#050e1f" stroke="rgba(56,189,248,0.65)" stroke-width="2"/>`,
+      `<text x="${cx}" y="${cy - 12}" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">${clockStr}</text>`,
+      `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="700">CIRCADIAN DIAL</text>`,
+      `<text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#99f6e4" font-size="7" font-weight="600">${readinessTxt}</text>`
     ].join("");
   }
 
@@ -497,6 +576,7 @@
     setReceipt,
     postBox,
     pullWarehouse,
+    startAutoSync,
     renderCircadianDial,
     renderEnergyCurve,
     renderAnalyticsBars,
