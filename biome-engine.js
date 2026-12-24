@@ -49,24 +49,19 @@
   ];
 
   const SEED_CUES = [
-    { id: "cue_gk_dec28", title: "GK Mechanical: Arrival window (12201 Galesville Dr)", sender: "deliveries@payzer.com", dueDate: "2026-12-28", dueLabel: "Dec 28 · 12–2pm", cue: "VIP / Critical", nextStep: "Confirm access & prep utility area by Dec 28.", bodyPreview: "Arrival window Mon, Dec 28, 2026 between 12:00 PM and 2:00 PM.", source: "cue" },
-    { id: "cue_qosa_meet", title: "QOSA: PVS January Open Meet sign-ups", sender: "no-reply@qoswim.captynmail.com", dueDate: "2027-01-03", dueLabel: "Due Jan 3 · 11:59pm", cue: "Action", nextStep: "Submit event entries and fees by Jan 3.", bodyPreview: "No regular competitive practices Dec 24–Jan 2; Open Meet is Jan 16–17.", source: "cue" },
-    { id: "cue_nazzaro_winter", title: "Pamela Nazzaro (ParentSquare): TMES Winter Reading Challenge", sender: "donotreply@parentsquare.com", dueDate: "2026-12-21", dueLabel: "Dec 21–Break", cue: "School", nextStep: "Track reading logs over break.", bodyPreview: "Winter Reading Challenge across Thurgood Marshall Elementary.", source: "cue" },
-    { id: "cue_joffrey_jan9", title: "Joffrey Workshop: Bella Ballet registration", sender: "info@joffreyworkshop.enrollioapp6.com", dueDate: "2027-01-09", dueLabel: "Jan 9–10", cue: "Family", nextStep: "Confirm Sat 1–5:30pm / Sun 10am–2:30pm.", bodyPreview: "Workshop registration confirmed for Jan 9–10, 2027.", source: "cue" }
+    { id: "cue_takostudy", title: "NYU Langone TakoStudy: Registry follow-up", sender: "TakoStudy@nyulangone.org", dueDate: "", dueLabel: "Dec 22", cue: "Follow-Up", nextDeadline: "Suggested: Dec 28", bodyPreview: "Takotsubo registry follow-up.", source: "cue" },
+    { id: "cue_nazzaro_winter", title: "Pamela Nazzaro (ParentSquare): TMES Winter Challenge", sender: "donotreply@parentsquare.com", dueDate: "2026-12-21", dueLabel: "Dec 21–Break", cue: "School", nextDeadline: "Track reading logs", bodyPreview: "Winter Reading Challenge.", source: "cue" },
+    { id: "cue_gk_dec28", title: "GK Mechanical: Appointment arrival window", sender: "deliveries@payzer.com", dueDate: "2026-12-28", dueLabel: "Dec 28 · 12–2pm", cue: "VIP / Critical", nextDeadline: "Confirm home access Dec 28", bodyPreview: "12201 Galesville Dr arrival window.", source: "cue" },
+    { id: "cue_qosa_meet", title: "QOSA: PVS January Open Meet sign-ups", sender: "no-reply@qoswim.captynmail.com", dueDate: "2027-01-03", dueLabel: "Due Jan 3", cue: "Action", nextDeadline: "Register by Sun, Jan 3", bodyPreview: "January Open Meet sign-ups.", source: "cue" },
+    { id: "cue_joffrey_jan9", title: "Joffrey Workshop: Bella Ballet registration", sender: "info@joffreyworkshop.enrollioapp6.com", dueDate: "2027-01-09", dueLabel: "Jan 9–10", cue: "Family", nextDeadline: "Sat/Sun workshop", bodyPreview: "Bella Ballet workshop.", source: "cue" }
   ];
 
   const DEFAULT_MEALS = [
-    { id: "meal_chicken_broc", title: "Chicken with Broccoli & Pasta", prepMin: 35, notes: "Boil pasta & steam broccoli together.", items: [{ name: "Chicken breasts (1.5 lbs)", qty: 1.5, alloc: "planned", aisle: "Wegmans: Meat Case" }] },
-    { id: "meal_chili", title: "Chili (One-Pot)", prepMin: 30, notes: "Takes ~30m total; cheddar bag is flex.", items: [{ name: "Cheddar cheese (8oz bag)", qty: 8, alloc: "free", aisle: "Instacart: 1 unit" }] },
-    { id: "meal_steak_peppers", title: "Steak with Peppers & Rice", prepMin: 35, notes: "Sear steak while peppers & rice finish.", items: [{ name: "Bell peppers", qty: 3, alloc: "planned", aisle: "Wegmans: Fresh Produce" }] },
-    { id: "meal_tortellini", title: "Tortellini Night", prepMin: 15, notes: "Fastest weeknight option; 5m boil.", items: [{ name: "Short pasta (16oz)", qty: 1, alloc: "planned", aisle: "Wegmans: Aisle 7" }] },
-    { id: "meal_shrimp_linguine", title: "Shrimp Linguine with Peas", prepMin: 20, notes: "Toss peas & shrimp in savory sauce.", items: [] }
-  ];
-
-  const DEFAULT_NEWS = [
-    { id: "rss_1", source: "The Atlantic · 2h ago", title: "How Circadian Clocks Govern Human Vitality & Performance", url: "https://www.theatlantic.com" },
-    { id: "rss_2", source: "Nature Science · 5h ago", title: "Lunar Cycles & Sleep Disruption: New Findings in Chronobiology", url: "https://www.nature.com" },
-    { id: "rss_3", source: "The Atlantic · Today", title: "The Mechanics of Daily Habits: Why Consistency Trumps Intensity", url: "https://www.theatlantic.com" }
+    { id: "meal_chicken_broc", title: "Chicken with broccoli & pasta", prepMin: 35, notes: "Boil pasta & steam broccoli together.", items: [{ name: "Chicken", qty: 1, alloc: "planned", aisle: "Meat Case · Wegmans" }] },
+    { id: "meal_chili", title: "Chili (One-Pot)", prepMin: 30, notes: "Takes ~30m total; cheddar bag is flex.", items: [{ name: "Cheddar cheese (8oz bag)", qty: 8, alloc: "free", aisle: "Dairy · Instacart" }] },
+    { id: "meal_steak_peppers", title: "Steak with peppers & rice", prepMin: 35, notes: "Sear steak while peppers & rice finish.", items: [{ name: "Bell peppers", qty: 3, alloc: "planned", aisle: "Produce · Wegmans" }] },
+    { id: "meal_tortellini", title: "Tortellini night", prepMin: 15, notes: "Fastest weeknight option.", items: [{ name: "Tortellini", qty: 1, alloc: "planned", aisle: "Aisle 7 · Wegmans" }] },
+    { id: "meal_shrimp_linguine", title: "Linguine with shrimp & peas", prepMin: 20, notes: "Toss shrimp & peas at the end.", items: [{ name: "Shrimp", qty: 1, alloc: "planned", aisle: "Seafood · Wegmans" }] }
   ];
 
   const STAPLES_CART = ["Olive oil", "Kosher salt", "Black pepper", "Garlic", "Butter"];
@@ -82,9 +77,8 @@
     splurgeSpent: 6,
     allowanceEnabled: true,
     allowanceRate: 0.25,
-    encryptBiometric: true,
-    shareAnonAggregates: false,
-    autoSyncEnabled: true,
+    kbWeightKg: 16,
+    kbStrokeMode: 2,
     cycleStartDate: "2026-12-14",
     cycleLength: 28,
     showHiddenSections: false,
@@ -102,43 +96,24 @@
     activityLogsByDay: {},
     adhocByDay: {},
     mealsLibrary: DEFAULT_MEALS,
-    mealInventory: [
-      { id: "inv_1", name: "Cheddar cheese (8oz bag)", qty: 8, unit: "oz", allocation: "planned", status: "ok" },
-      { id: "inv_2", name: "Chicken breasts", qty: 1.5, unit: "lbs", allocation: "planned", status: "ok" },
-      { id: "inv_3", name: "Short pasta (box)", qty: 1, unit: "unit", allocation: "free", status: "ok" },
-      { id: "inv_4", name: "Sirloin Steak", qty: 1, unit: "lb", allocation: "planned", status: "low" }
-    ],
-    cookLog: [
-      { id: "c1", dateKey: "2026-12-22", mealId: "meal_tortellini", title: "Tortellini Night", source: "Plan" },
-      { id: "c2", dateKey: "2026-12-20", mealId: "meal_chili", title: "Chili", source: "Plan" },
-      { id: "c3", dateKey: "2026-12-19", mealId: "takeout", title: "Takeout", source: "Takeout" }
-    ],
-    cartChecked: { "Olive oil": true, "Kosher salt": true },
-    selfTasks: [{ id: "man_passport", title: "Get passport renewed along with Mike", dueDate: "2026-12-28", dueLabel: "Due Dec 28", cue: "Action", source: "self_note" }],
+    mealInventory: [{ id: "inv_cheddar", name: "Cheddar cheese (8oz bag)", qty: 8, unit: "oz", allocation: "free", status: "ok" }],
+    cookLog: [],
+    cartChecked: Object.fromEntries(STAPLES_CART.map((x) => [x, true])),
+    selfTasks: [],
     completedTaskIds: [],
     clearedTaskIds: [],
-    expandedTaskIds: ["cue_gk_dec28"],
-    allDayDeadlines: [
-      { id: "dl_1", title: "Passport Renewal (Dec 28)", dateKey: "2026-12-28" },
-      { id: "dl_2", title: "Early Dismissal Bus (Jan 5)", dateKey: "2027-01-05" }
-    ],
+    expandedTaskIds: ["cue_takostudy"],
+    allDayDeadlines: [],
     domainRules: { block: DEFAULT_BLOCK, prioritize: DEFAULT_PRIO },
     syncedTasks: [],
     calendarEvents: [],
-    journalCategories: ["Physiology & Health", "Stress & Load", "Family Logistics", "Sleep & Rest", "Gratitude"],
-    journalFeelings: ["Grounded", "Stretched", "Tired", "Calm", "Inspired"],
-    journalEntries: [
-      { id: "je_1", dateKey: "2026-12-22", theme: "Physiology & Health", feeling: "Grounded", score: 3, text: "Restful night, gentle wind-down." },
-      { id: "je_2", dateKey: "2026-12-21", theme: "Family Logistics", feeling: "Stretched", score: 4, text: "Busy MCPS logistics, held boundary." }
-    ],
-    gratitudeByDay: { "2026-12-23": "Grateful for the quiet evening walk with Braden, hot herbal tea before 9 PM, and hitting the kettlebell set." },
+    journalCategories: ["Physiology", "Stress & Load", "Family Logistics", "Sleep & Rest", "Gratitude"],
+    journalEntries: [],
+    gratitudeByDay: {},
     learningMemory: [],
-    newsFeed: DEFAULT_NEWS,
-    savedNews: [
-      { id: "sv_1", source: "NYT Wellness · Saved 2d ago", title: "Why 100 Daily Kettlebell Swings Build Long-Term Stamina", url: "" },
-      { id: "sv_2", source: "New Yorker · Saved 4d ago", title: "The Natural History of the 24-Hour Day & Sleep Architecture", url: "" }
-    ],
-    syncMeta: { health_export_status: "FITBIT & GOOGLE HEALTH ✓" },
+    newsFeed: [],
+    savedNews: [],
+    syncMeta: {},
     lastSyncAt: 0,
     context: { moonName: "Waning Gibbous", illumination: 97, weather: "Forecast pending" }
   };
@@ -247,8 +222,8 @@
         if (Array.isArray(data.mealInventory) && data.mealInventory.length) state.mealInventory = data.mealInventory;
         if (Array.isArray(data.learningMemory)) state.learningMemory = data.learningMemory;
         if (Array.isArray(data.journalEntries)) state.journalEntries = data.journalEntries;
-        if (Array.isArray(data.newsFeed) && data.newsFeed.length) state.newsFeed = data.newsFeed;
-        if (Array.isArray(data.savedNews) && data.savedNews.length) state.savedNews = data.savedNews;
+        if (Array.isArray(data.newsFeed)) state.newsFeed = data.newsFeed;
+        if (Array.isArray(data.savedNews)) state.savedNews = data.savedNews;
         if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
         if (Array.isArray(data.syncedTasks)) state.syncedTasks = data.syncedTasks.slice(0, TASK_LIMIT);
         if (data.syncMeta) Object.assign(state.syncMeta, data.syncMeta);
@@ -267,8 +242,8 @@
 
   function startAutoSync() {
     pullWarehouse(true, false);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.autoSyncEnabled) pullWarehouse(true, false); });
-    global.setInterval(() => { if (document.visibilityState === "visible" && state.autoSyncEnabled) pullWarehouse(true, false); }, 15 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pullWarehouse(true, false); });
+    global.setInterval(() => { if (document.visibilityState === "visible") pullWarehouse(true, false); }, 15 * 60 * 1000);
   }
 
   function renderCircadianDial(svgId, dk, modeFilter = "all") {
@@ -318,27 +293,25 @@
 
   function renderEnergyCurve(svgId) {
     const svg = document.getElementById(svgId); if (!svg) return;
-    const line = (fn, stroke, dash) => `<polyline fill="none" stroke="${stroke}" stroke-width="2.4" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${Array.from({ length: 25 }, (_, h) => `${(24 + (h / 24) * 336).toFixed(1)},${(166 - fn(h) * 136).toFixed(1)}`).join(" ")}"/>`;
-    const bands = [[24, 70, "rgba(79,70,229,0.22)"], [94, 44, "rgba(251,191,36,0.16)"], [138, 66, "rgba(56,189,248,0.18)"], [204, 34, "rgba(148,163,184,0.14)"], [238, 42, "rgba(45,212,191,0.16)"], [280, 38, "rgba(251,146,60,0.18)"]].map(([x, w, fill]) => `<rect x="${x}" y="18" width="${w}" height="154" fill="${fill}"/>`).join("");
-    svg.innerHTML = `${bands}<line x1="24" y1="172" x2="360" y2="172" stroke="rgba(125,211,252,0.3)"/>` + line((h) => 0.14 + 0.84 * Math.exp(-Math.pow((h - 10.5) / 3.2, 2)) + 0.46 * Math.exp(-Math.pow((h - 17.2) / 2.0, 2)), "#38bdf8", "") + line((h) => 0.08 + 0.78 * Math.exp(-Math.pow((h - 7.8) / 2.1, 2)), "#fbbf24", "") + line((h) => 0.08 + 0.74 * Math.exp(-Math.pow(((h + 2) % 24 - 2) / 3.2, 2)), "#818cf8", "4 2");
+    const line = (fn, stroke, dash) => `<polyline fill="none" stroke="${stroke}" stroke-width="2.2" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${Array.from({ length: 25 }, (_, h) => `${(20 + (h / 24) * 320).toFixed(1)},${(156 - fn(h) * 126).toFixed(1)}`).join(" ")}"/>`;
+    svg.innerHTML = line((h) => 0.14 + 0.84 * Math.exp(-Math.pow((h - 10.5) / 3.4, 2)) + 0.48 * Math.exp(-Math.pow((h - 17.5) / 2.1, 2)), "#38bdf8", "") + line((h) => 0.08 + 0.78 * Math.exp(-Math.pow((h - 8) / 2.2, 2)), "#fbbf24", "5 3") + line((h) => 0.08 + 0.72 * Math.exp(-Math.pow(((h + 2) % 24 - 2) / 3.2, 2)), "#818cf8", "");
   }
 
   function renderAnalyticsBars(svgId, dk) {
     const svg = document.getElementById(svgId); if (!svg) return;
     const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], shifts = [-12, 5, 8, -4, 15, 22, -8];
-    const bars = days.map((lbl, i) => { const s = shifts[i], h = Math.abs(s) * 2, y = s >= 0 ? 78 - h : 78, x = 22 + i * 48; return `<rect x="${x}" y="${y}" width="26" height="${h}" rx="3" fill="${s >= 0 ? "#38bdf8" : "#fb923c"}"/><text x="${x + 13}" y="134" text-anchor="middle" fill="#94a3b8" font-size="8.5">${lbl}</text>`; }).join("");
-    const eff = [88, 91, 86, 92, 89, 94, 90].map((v, i) => `${22 + i * 48 + 13},${122 - (v - 75) * 2.1}`).join(" ");
-    const foc = [3.1, 3.8, 3.5, 4.0, 3.7, 3.9, 4.2].map((v, i) => `${22 + i * 48 + 13},${122 - (v - 2) * 18}`).join(" ");
-    svg.innerHTML = `<line x1="16" y1="78" x2="360" y2="78" stroke="rgba(125,211,252,0.35)"/>${bars}<polyline fill="none" stroke="#a78bfa" stroke-width="2" points="${eff}"/><polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="${foc}"/>`;
+    const stepSum = [0, 1, 2, 3, 4, 5, 6].reduce((acc, idx) => { const d = new Date(dk + "T12:00:00"); d.setDate(d.getDate() - (6 - idx)); return acc + Number(state.stepsByDay[d.toISOString().slice(0, 10)] || 0); }, 0);
+    svg.innerHTML = `<line x1="16" y1="78" x2="344" y2="78" stroke="rgba(125,211,252,0.35)"/>` + days.map((lbl, i) => { const s = shifts[i], h = Math.abs(s) * 2, y = s >= 0 ? 78 - h : 78, x = 22 + i * 46; return `<rect x="${x}" y="${y}" width="24" height="${h}" rx="3" fill="${s >= 0 ? "#38bdf8" : "#fb923c"}"/><text x="${x + 12}" y="132" text-anchor="middle" fill="#94a3b8" font-size="8.5">${lbl}</text>`; }).join("") + `<text x="20" y="18" fill="#bae6fd" font-size="9.5" font-weight="700">7d Steps: ${stepSum.toLocaleString()}</text>`;
   }
 
   function renderLunarRings(svgId, dk) {
     const svg = document.getElementById(svgId); if (!svg) return;
-    const cx = 180, cy = 152, radii = [52, 72, 92, 112];
-    const rings = radii.map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fb7185" stroke-width="10" stroke-dasharray="36 360" stroke-dashoffset="-8" opacity="${0.3 + i * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-dasharray="84 360" stroke-dashoffset="-48" opacity="${0.3 + i * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fbbf24" stroke-width="10" stroke-dasharray="60 360" stroke-dashoffset="-136" opacity="${0.3 + i * 0.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#818cf8" stroke-width="10" stroke-dasharray="104 360" stroke-dashoffset="-202" opacity="${0.3 + i * 0.14}"/>`).join("");
+    const cx = 180, cy = 155, radii = [54, 74, 94, 114];
+    const rings = radii.map((r, i) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#38bdf8" stroke-width="10" stroke-dasharray="110 260" opacity="${0.28 + i * 0.16}"/>`).join("");
     const diff = Math.floor((new Date(dk + "T12:00:00") - new Date((state.cycleStartDate || "2026-12-14") + "T12:00:00")) / 86400000);
-    const cDay = ((diff % Math.max(21, Number(state.cycleLength || 28))) + Math.max(21, Number(state.cycleLength || 28))) % Math.max(21, Number(state.cycleLength || 28)) + 1;
-    svg.innerHTML = `${rings}<circle cx="${cx}" cy="${cy}" r="36" fill="#061124" stroke="#fbbf24" stroke-width="1.5"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">DAY ${cDay}</text><text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#99f6e4" font-size="8">${state.context.moonName || "Lunar"}</text>`;
+    const len = Math.max(21, Number(state.cycleLength || 28));
+    const cDay = ((diff % len) + len) % len + 1;
+    svg.innerHTML = `${rings}<circle cx="${cx}" cy="${cy}" r="36" fill="#061124" stroke="#fbbf24" stroke-width="1.5"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">DAY ${cDay}</text><text x="${cx}" y="${cy + 11}" text-anchor="middle" fill="#99f6e4" font-size="8.5">${state.context.moonName || "Lunar"}</text>`;
   }
 
   function buildStepPoolMarkup(dk) {
