@@ -15,12 +15,12 @@
         <span style="font-size:1.35rem;">🌙</span>
         <div>
           <div class="biome-brand-title">Jenny Hub</div>
-          <div class="biome-brand-sub" id="headerSubtitle">BIOME · Auto-Sync Active</div>
+          <div class="biome-brand-sub" id="headerSubtitle">CIRCADIAN ROUTINE</div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <button class="biome-btn icon-only" id="prevDayBtn" type="button" title="Previous day">‹</button>
-        <button class="biome-date-pill" id="datePillBtn" type="button">TODAY · DEC 23</button>
+        <button class="biome-date-pill" id="datePillBtn" type="button">TODAY · WED, DEC 23</button>
         <button class="biome-btn icon-only" id="nextDayBtn" type="button" title="Next day">›</button>
         <button class="biome-btn primary" id="syncTopBtn" type="button">Sync</button>
       </div>
@@ -36,32 +36,24 @@
 
       <section class="biome-card accent-teal">
         <div class="biome-sync-strip">
-          <span id="healthBridgeStatus">✓ HEALTH EXPORT · READY</span>
+          <span id="healthBridgeStatus">↻ HEALTH SYNC · FITBIT &amp; GOOGLE HEALTH ✓</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="biome-btn ok" id="pullExportBtn" type="button">Pull Health Sheet</button>
             <button class="biome-btn primary" id="pushSnapshotBtn" type="button">Push Snapshot</button>
           </div>
         </div>
         <div class="biome-metrics-4">
-          <div class="biome-metric"><div class="biome-metric-label">Readiness</div><div class="biome-metric-val" id="mReadiness">88</div></div>
+          <div class="biome-metric"><div class="biome-metric-label">Readiness</div><div class="biome-metric-val" id="mReadiness">88 (Optimal)</div></div>
           <div class="biome-metric"><div class="biome-metric-label">HRV</div><div class="biome-metric-val" id="mHrv">68 ms</div></div>
-          <div class="biome-metric"><div class="biome-metric-label">Recovery</div><div class="biome-metric-val" id="mRecovery">92%</div></div>
-          <div class="biome-metric"><div class="biome-metric-label">Sleep</div><div class="biome-metric-val" id="mSleep">8.0h</div></div>
+          <div class="biome-metric"><div class="biome-metric-label">Recovery</div><div class="biome-metric-val" id="mRecovery">92% · Rested</div></div>
+          <div class="biome-metric"><div class="biome-metric-label">Step Load</div><div class="biome-metric-val" id="mSleep">8,600 / 11,000</div></div>
         </div>
         <div class="biome-receipt is-hidden" id="healthReceipt"></div>
       </section>
 
       <section id="csub-dial" class="biome-card accent-cyan">
-        <div class="biome-card-head">
-          <div>
-            <div class="biome-card-title">Circadian Routine · 24H Dial</div>
-            <div class="biome-row-meta" id="dialLunarNote">Waning Gibbous · Tap anchors or flex slots to filter</div>
-          </div>
-          <span class="biome-pill ok" id="dialAlignPill">94% Aligned</span>
-        </div>
-
         <div class="biome-dial-wrap">
-          <svg id="biomeDialSvg" class="biome-dial-svg" viewBox="0 0 420 420"></svg>
+          <svg id="biomeDialSvg" class="biome-dial-svg" viewBox="0 0 440 440"></svg>
 
           <div class="biome-legend-bar" role="group" aria-label="Dial slot filters">
             <button class="biome-legend-btn is-active" data-dial-mode="all" type="button">● All</button>
@@ -71,7 +63,7 @@
 
           <div class="biome-align-box">
             <div class="biome-align-head">
-              <span>CIRCADIAN ALIGNMENT</span>
+              <span>CIRCADIAN ALIGNMENT:</span>
               <span id="dialAlignPctText">94%</span>
             </div>
             <div class="biome-meter"><span id="dialAlignMeter" style="width:94%;"></span></div>
@@ -79,24 +71,20 @@
 
           <div class="biome-summary-grid">
             <div class="biome-summary-box sleep">
-              <div class="biome-summary-k">Sleep</div>
-              <div class="biome-summary-v" id="sumSleepVal">8.0h</div>
-              <div class="biome-summary-sub" id="sumSleepSub">REM 1.8h · Deep 1.6h</div>
+              <div class="biome-summary-k">Sleep: <span id="sumSleepVal">8.0h</span></div>
+              <div class="biome-summary-sub" id="sumSleepSub">REM 1.8h · Deep 1.6h · Sleep 86</div>
             </div>
             <div class="biome-summary-box work">
-              <div class="biome-summary-k">Work</div>
-              <div class="biome-summary-v" id="sumWorkVal">7.5h</div>
+              <div class="biome-summary-k">Work: <span id="sumWorkVal">7.5h</span></div>
               <div class="biome-summary-sub">4.0h Focus · 3.5h Flex</div>
             </div>
             <div class="biome-summary-box move">
-              <div class="biome-summary-k">Movement</div>
-              <div class="biome-summary-v" id="sumMoveVal">1.5h</div>
-              <div class="biome-summary-sub" id="sumMoveSub">7d Pool: 0 steps</div>
+              <div class="biome-summary-k">Movement: <span id="sumMoveVal">1.5h</span></div>
+              <div class="biome-summary-sub" id="sumMoveSub">Optimal timing 17:00 · 520 kcal</div>
             </div>
             <div class="biome-summary-box leisure">
-              <div class="biome-summary-k">Leisure</div>
-              <div class="biome-summary-v" id="sumLeisureVal">4.5h</div>
-              <div class="biome-summary-sub" id="sumLeisureSub">Recovery 92%</div>
+              <div class="biome-summary-k">Leisure: <span id="sumLeisureVal">4.5h</span></div>
+              <div class="biome-summary-sub" id="sumLeisureSub">Rest &amp; Family · Recovery 92%</div>
             </div>
           </div>
         </div>
@@ -260,11 +248,11 @@
   </div>
 
   <nav class="biome-bottom-nav" aria-label="Primary navigation">
-    <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Dial</span></button>
-    <button data-screen="habits" type="button"><span>✓</span><span>Habits</span></button>
-    <button data-screen="tasks" type="button"><span>☰</span><span>Tasks</span></button>
-    <button data-screen="meals" type="button"><span>🍽</span><span>Meals</span></button>
-    <button data-screen="cycle" type="button"><span>☾</span><span>Cycle</span></button>
+    <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Home (Dial)</span></button>
+    <button data-screen="habits" type="button"><span>〰</span><span>Rhythms</span></button>
+    <button data-screen="tasks" type="button"><span>✎</span><span>Log Activity</span></button>
+    <button data-screen="meals" type="button"><span>▤</span><span>Insights</span></button>
+    <button data-screen="cycle" type="button"><span>◔</span><span>Profile</span></button>
   </nav>
 
   <script src="./biome-engine.js"></script>
@@ -309,28 +297,23 @@
 
         const tag = S.dayOffset === 0 ? "TODAY" : (S.dayOffset < 0 ? `${Math.abs(S.dayOffset)}d AGO` : `+${S.dayOffset}d`);
         document.getElementById("datePillBtn").textContent = `${tag} · ${E.fmtDate(dk).replace(", 2026", "")}`;
-        document.getElementById("healthBridgeStatus").textContent = `✓ HEALTH EXPORT · ${S.syncMeta?.health_export_status || "READY"}`;
+        document.getElementById("healthBridgeStatus").textContent = `↻ HEALTH SYNC · ${S.syncMeta?.health_export_status || "FITBIT & GOOGLE HEALTH ✓"}`;
 
         const fit = S.fitnessByDay[dk] || { readiness: 88, hrvMs: 68, recoveryPct: 92 };
         const slp = S.sleepMetrics[dk] || { sleepHours: 8.0, remMin: 108, deepMin: 96 };
-        document.getElementById("mReadiness").textContent = fit.readiness;
+        const stepsToday = Number(S.stepsByDay[dk] || 8600);
+        document.getElementById("mReadiness").textContent = `${fit.readiness} (Optimal)`;
         document.getElementById("mHrv").textContent = `${fit.hrvMs} ms`;
-        document.getElementById("mRecovery").textContent = `${fit.recoveryPct}%`;
-        document.getElementById("mSleep").textContent = `${slp.sleepHours}h`;
+        document.getElementById("mRecovery").textContent = `${fit.recoveryPct}% · Rested`;
+        document.getElementById("mSleep").textContent = `${stepsToday.toLocaleString()} / ${Number(S.stepGoal || 11000).toLocaleString()}`;
 
         const sl = S.sleepByDay[dk] || { startHour: 22, endHour: 5 };
         document.getElementById("sleepStartSelect").value = String(sl.startHour);
         document.getElementById("sleepEndSelect").value = String(sl.endHour);
 
-        const stepPool7d = [0, 1, 2, 3, 4, 5, 6].reduce((acc, idx) => {
-          const d = new Date(dk + "T12:00:00");
-          d.setDate(d.getDate() - idx);
-          return acc + Number(S.stepsByDay[d.toISOString().slice(0, 10)] || 0);
-        }, 0);
         document.getElementById("sumSleepVal").textContent = `${slp.sleepHours || 8.0}h`;
-        document.getElementById("sumSleepSub").textContent = `REM ${((slp.remMin || 108) / 60).toFixed(1)}h · Deep ${((slp.deepMin || 96) / 60).toFixed(1)}h`;
-        document.getElementById("sumMoveSub").textContent = `7d Pool: ${stepPool7d.toLocaleString()} steps`;
-        document.getElementById("sumLeisureSub").textContent = `Recovery ${fit.recoveryPct || 92}%`;
+        document.getElementById("sumSleepSub").textContent = `REM ${((slp.remMin || 108) / 60).toFixed(1)}h · Deep ${((slp.deepMin || 96) / 60).toFixed(1)}h · Sleep 86`;
+        document.getElementById("sumLeisureSub").textContent = `Rest & Family · Recovery ${fit.recoveryPct || 92}%`;
 
         E.renderCircadianDial("biomeDialSvg", dk, dialMode);
         E.renderEnergyCurve("biomeCurveSvg");
