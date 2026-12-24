@@ -325,7 +325,7 @@
       on("addClipBtn", () => { const title = byId("clipTitleInput").value.trim(); if (!title) return; S.savedNews.unshift({ id: "sv_" + Date.now(), source: "Saved Clip", title, url: "" }); byId("clipTitleInput").value = ""; E.saveLocal(); render(); E.setReceipt("newsReceipt", "Added clip to queue."); });
       on("saveNewsBtn", () => E.postBox("saveNews", { savedNews: S.savedNews }, "News queue", "newsReceipt"));
       on("exportDataBtn", () => { const dk = E.activeKey(); const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `jenny-hub-${dk}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
-      on("purgeCacheBtn", () => { localStorage.removeItem(E.STORAGE_KEY); E.setReceipt("newsReceipt", "Local cache purged. Reload to re-seed."); });
+      on("purgeCacheBtn", () => { E.purgeLocal(); E.setReceipt("newsReceipt", "Local cache purged. Reload to re-seed."); });
 
       render();
       E.startAutoSync();
