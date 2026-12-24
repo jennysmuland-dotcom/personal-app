@@ -29,9 +29,9 @@
     <main id="screen-circadian">
       <nav class="biome-subtabs">
         <button class="biome-subtab is-active" data-csub="dial" type="button">[ 24H Dial ]</button>
-        <button class="biome-subtab" data-csub="curve" type="button">[ Energy Curve ]</button>
-        <button class="biome-subtab" data-csub="analytics" type="button">[ Analytics ]</button>
-        <button class="biome-subtab" data-csub="schedule" type="button">[ Schedule ]</button>
+        <button class="biome-subtab" data-csub="curve" type="button">[ * Energy Curve * ]</button>
+        <button class="biome-subtab" data-csub="analytics" type="button">[ * Analytics * ]</button>
+        <button class="biome-subtab" data-csub="schedule" type="button">[ * Schedule * ]</button>
       </nav>
       <section class="biome-card accent-teal">
         <div class="biome-sync-strip">
@@ -177,7 +177,7 @@
 
   <nav class="biome-bottom-nav">
     <button class="is-active" data-screen="circadian" type="button"><span>◔</span><span>Home (Dial)</span></button>
-    <button data-screen="habits" type="button"><span>〰</span><span>Rhythms</span></button>
+    <button data-screen="habits" type="button"><span>〰</span><span>Habits</span></button>
     <button data-screen="tasks" type="button"><span>✎</span><span>Tasks</span></button>
     <button data-screen="meals" type="button"><span>▤</span><span>Meals</span></button>
     <button data-screen="cycle" type="button"><span>☾</span><span>Journal</span></button>
@@ -314,7 +314,7 @@
       on("addLearningBtn", () => { const s = prompt("Learning note:"); if (!s) return; S.learningMemory.push({ id: "mem_" + Date.now(), dateKey: E.activeKey(), domain: "circadian", summary: s }); E.postBox("recordLearning", { payload: { dateKey: E.activeKey(), sourceAgent: "app", domain: "circadian", summary: s, confidence: 0.8 } }, "Learning note", "learningReceipt"); render(); });
       on("saveSleepBtn", () => { const dk = E.activeKey(), sl = { startHour: Number(byId("sleepStartSelect").value), endHour: Number(byId("sleepEndSelect").value) }; S.sleepByDay[dk] = sl; E.postBox("saveSleepWindow", { payload: Object.assign({ dateKey: dk }, sl) }, "Sleep window", "scheduleReceipt"); });
       on("addSlotBtn", () => { const dk = E.activeKey(), title = byId("slotTitleInput").value.trim(), h = Number(byId("slotStartSelect").value); if (!title) return; const cat = E.resolveCategory(title); S.adhocByDay[dk] = S.adhocByDay[dk] || []; S.adhocByDay[dk].push({ id: "slot_" + Date.now(), title, categoryId: cat.id, hour: h, endHour: Math.min(23, h + 1), accepted: false }); byId("slotTitleInput").value = ""; E.saveLocal(); render(); });
-      on("saveSlotsBtn", () => E.postBox("saveSlots", { calendarSlots: S.adhocByDay }, "Proposed slots", "scheduleReceipt"));
+      on("saveSlotsBtn", () => E.postBox("saveSlots", { calendarSlots: S.adhocByDay }, "Proposed slots", "scheduleReceipt");
       on("addTaskBtn", () => { const t = byId("newTaskInput").value.trim(); if (!t) return; S.selfTasks.unshift({ id: "man_" + Date.now(), title: t, cue: "Note", source: "self_note" }); byId("newTaskInput").value = ""; E.saveLocal(); render(); });
       byId("taskFilterInput")?.addEventListener("input", (e) => { taskQuery = e.target.value.trim().toLowerCase(); render(); });
       on("saveTasksBoxBtn", () => E.postBox("saveTasks", { userState: { manualTasks: S.selfTasks, completedIds: S.completedTaskIds, dismissedIds: S.clearedTaskIds } }, "Tasks box", "tasksReceipt"));
